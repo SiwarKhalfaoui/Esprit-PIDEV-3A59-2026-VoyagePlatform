@@ -1,0 +1,46 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Search Book{% endblock %}
+
+{% block body %}
+<style>
+    .example-wrapper { margin: 1em auto; max-width: 800px; width: 95%; font: 18px/1.5 sans-serif; }
+    .example-wrapper code { background: #F5F5F5; padding: 2px 6px; }
+</style>
+
+<!-- Form for book selection -->
+<form method="POST" action="{{ path('BorrowingBook') }}">
+    {{ form_start(form) }}
+    {{ form_widget(form) }} <input type="submit" class="btn btn-danger text-dark" value="Search">
+    {{ form_end(form) }}
+</form>
+
+<div class="example-wrapper">
+    <h1>Borrowed Books</h1>
+    <table class="table table-striped">
+        <thead>
+            <tr>
+                <td>Student name</td>
+                <td>Student surname</td>
+                <td>Date borrowed</td>
+                <td>Book Returned</td>
+            </tr>
+        </thead>
+        <tbody>
+            {% for borrowing in borrowings %}
+                <tr>
+                    <td>{{ borrowing.student.name }}</td>
+                    <td>{{ borrowing.student.surname }}</td>
+                    <td>{{ borrowing.dateBorrowed|date('Y-m-d') }}</td>
+                    <td>{{ borrowing.bookReturned ? 'Yes' : 'No' }}</td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    <a href="{{ path('app_book_index') }}" class="btn btn-secondary">Back to List</a>
+</div>
+</body>
+</html>
+
+
+{% endblock %}

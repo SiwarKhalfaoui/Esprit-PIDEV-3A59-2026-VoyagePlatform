@@ -1,0 +1,52 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Accueil - Plateforme de Voyage{% endblock %}
+
+{% block body %}
+<section style="min-height: 80vh; background: linear-gradient(rgba(0,0,0,0.5), rgba(0,0,0,0.5)), url('{{ asset('assets/img/hero-bg.jpg') }}'); background-size: cover; background-position: center;" class="d-flex align-items-center justify-content-center">
+    <div class="container text-center text-white">
+        <h1 class="display-3 mb-4">Bienvenue sur VoyagePlatform</h1>
+        <p class="lead mb-4">Votre assistant intelligent de voyage</p>
+        <a href="#about" class="btn btn-primary btn-lg">
+            <i class='bx bx-world'></i> Découvrir
+        </a>
+    </div>
+</section>
+
+<section id="about" class="container my-5">
+    <div class="row">
+        <div class="col-12 text-center mb-4">
+            <h2>Nos Services</h2>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-4 mb-3">
+            <div class="card h-100 text-center">
+                <div class="card-body">
+                    <i class='bx bx-map' style="font-size: 3rem; color: #007bff;"></i>
+                    <h5 class="card-title mt-3">Destinations</h5>
+                    <p class="card-text">Découvrez les plus belles destinations du monde</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4 mb-3">
+            <div class="card h-100 text-center">
+                <div class="card-body">
+                    <i class='bx bx-hotel' style="font-size: 3rem; color: #28a745;"></i>
+                    <h5 class="card-title mt-3">Hébergements</h5>
+                    <p class="card-text">Trouvez l'hébergement parfait pour votre séjour</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4 mb-3">
+            <div class="card h-100 text-center">
+                <div class="card-body">
+                    <i class='bx bx-bus' style="font-size: 3rem; color: #ffc107;"></i>
+                    <h5 class="card-title mt-3">Transports</h5>
+                    <p class="card-text">Réservez vos moyens de transport facilement</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

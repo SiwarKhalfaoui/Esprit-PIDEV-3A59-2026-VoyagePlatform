@@ -86,10 +86,10 @@
 
     <div id="schedules-container" 
          data-index="{{ form.schedules|length }}" 
-         data-prototype="{{ include('transport/_schedule_item.html.twig', {'form': form.schedules.vars.prototype, 'index': '__name__'})|e('html_attr') }}">
+         data-prototype="{{ include('BackOffice/transport/_schedule_item.html.twig', {'form': form.schedules.vars.prototype, 'index': '__name__'})|e('html_attr') }}">
         
         {% for scheduleForm in form.schedules %}
-            {{ include('transport/_schedule_item.html.twig', {'form': scheduleForm, 'index': loop.index}) }}
+            {{ include('BackOffice/transport/_schedule_item.html.twig', {'form': scheduleForm, 'index': loop.index}) }}
         {% endfor %}
     </div>
 </div>

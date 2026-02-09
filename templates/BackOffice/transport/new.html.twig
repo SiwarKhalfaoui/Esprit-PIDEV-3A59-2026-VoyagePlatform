@@ -1,11 +1,11 @@
 {% extends 'base_admin.html.twig' %}
 
-{% block title %}Modifier Transport{% endblock %}
+{% block title %}Nouveau Transport{% endblock %}
 
 {% block body %}
 <div class="content-header">
     <div class="container-fluid">
-        <h1 class="m-0">Modifier le transport</h1>
+        <h1 class="m-0">Ajouter un nouveau transport</h1>
     </div>
 </div>
 
@@ -13,17 +13,14 @@
     <div class="container-fluid">
         <div class="row justify-content-center">
             <div class="col-lg-10">
-                <div class="card card-warning">
+                <div class="card card-primary">
                     <div class="card-header">
                         <h3 class="card-title">
-                            <i class="fas fa-edit"></i> Formulaire de modification
+                            <i class="fas fa-plus"></i> Formulaire de création
                         </h3>
                     </div>
                     <div class="card-body">
-                        {{ include('transport/_form.html.twig', {'button_label': 'Mettre à jour'}) }}
-                    </div>
-                    <div class="card-footer">
-                        {{ include('transport/_delete_form.html.twig') }}
+                        {{ include('BackOffice/transport/_form.html.twig', {'button_label': 'Créer le transport'}) }}
                     </div>
                 </div>
             </div>

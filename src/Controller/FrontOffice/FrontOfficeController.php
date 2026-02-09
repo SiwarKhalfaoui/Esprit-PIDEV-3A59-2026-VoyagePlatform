@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Controller;
+namespace App\Controller\FrontOffice;
 
 use App\Repository\TransportRepository;
 use App\Service\WeatherService;
@@ -32,7 +32,7 @@ class FrontOfficeController extends AbstractController
             order: 'ASC'
         );
 
-        return $this->render('front_office/transports.html.twig', [
+        return $this->render('FrontOffice/transports.html.twig', [
             'transports' => $transports,
             'currentType' => $type,
             'currentQuery' => $query,
@@ -54,7 +54,7 @@ class FrontOfficeController extends AbstractController
         // Get weather for destination
         $weather = $weatherService->getWeather($transport->getArrivalCity());
 
-        return $this->render('front_office/transport_detail.html.twig', [
+        return $this->render('FrontOffice/transport_detail.html.twig', [
             'transport' => $transport,
             'weather' => $weather,
         ]);

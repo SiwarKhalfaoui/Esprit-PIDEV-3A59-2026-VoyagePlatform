@@ -1,9 +1,9 @@
 <?php
 
-namespace App\Controller;
+namespace App\Controller\BackOffice;
 
 use App\Entity\Transport;
-use App\Form\TransportType;
+use App\Form\BackOffice\TransportType;
 use App\Repository\TransportRepository;
 use App\Service\TransportExportService;
 use App\Service\TransportStatisticsService;
@@ -46,7 +46,7 @@ class TransportController extends AbstractController
             );
         }
 
-        return $this->render('transport/index.html.twig', [
+        return $this->render('BackOffice/transport/index.html.twig', [
             'transports' => $transports,
             'currentQuery' => $query,
             'currentType' => $type,
@@ -64,7 +64,7 @@ class TransportController extends AbstractController
     {
         $stats = $statsService->getStatistics();
         
-        return $this->render('transport/dashboard.html.twig', [
+        return $this->render('BackOffice/transport/dashboard.html.twig', [
             'stats' => $stats,
         ]);
     }
@@ -113,7 +113,7 @@ class TransportController extends AbstractController
             return $this->redirectToRoute('app_transport_index', [], Response::HTTP_SEE_OTHER);
         }
 
-        return $this->render('transport/new.html.twig', [
+        return $this->render('BackOffice/transport/new.html.twig', [
             'transport' => $transport,
             'form' => $form,
         ]);
@@ -122,7 +122,7 @@ class TransportController extends AbstractController
     #[Route('/{id}', name: 'app_transport_show', methods: ['GET'])]
     public function show(Transport $transport): Response
     {
-        return $this->render('transport/show.html.twig', [
+        return $this->render('BackOffice/transport/show.html.twig', [
             'transport' => $transport,
         ]);
     }
@@ -146,7 +146,7 @@ class TransportController extends AbstractController
             return $this->redirectToRoute('app_transport_index', [], Response::HTTP_SEE_OTHER);
         }
 
-        return $this->render('transport/edit.html.twig', [
+        return $this->render('BackOffice/transport/edit.html.twig', [
             'transport' => $transport,
             'form' => $form,
         ]);

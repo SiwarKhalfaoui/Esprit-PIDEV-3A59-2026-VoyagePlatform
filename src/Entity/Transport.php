@@ -8,8 +8,11 @@ use Doctrine\Common\Collections\Collection;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Component\Validator\Constraints as Assert;
+use Symfony\Component\HttpFoundation\File\File;
+use Vich\UploaderBundle\Mapping\Annotation as Vich;
 
 #[ORM\Entity(repositoryClass: TransportRepository::class)]
+#[Vich\Uploadable]
 class Transport
 {
     #[ORM\Id]
@@ -77,6 +80,18 @@ class Transport
     #[ORM\Column(length: 500, nullable: true)]
     #[Assert\Url(message: "URL invalide")]
     private ?string $imageUrl = null;
+
+    #[Vich\UploadableField(mapping: 'transport_images', fileNameProperty: 'imageName', size: 'imageSize')]
+    private ?File $imageFile = null;
+
+    #[ORM\Column(nullable: true)]
+    private ?string $imageName = null;
+
+    #[ORM\Column(nullable: true)]
+    private ?int $imageSize = null;
+
+    #[ORM\Column(nullable: true)]
+    private ?\DateTimeImmutable $updatedAt = null;
 
     #[ORM\OneToMany(mappedBy: 'transport', targetEntity: TransportSchedule::class, cascade: ['persist', 'remove'], orphanRemoval: true)]
     private Collection $schedules;
@@ -257,5 +272,61 @@ class Transport
         ];
 
         return $types[$this->type] ?? $this->type;
+    }
+
+    public function setImageFile(?File $imageFile = null): void
+    {
+        $this->imageFile = $imageFile;
+
+        if (null !== $imageFile) {
+            // Il faut mettre à jour updatedAt pour que Doctrine détecte le changement
+            $this->updatedAt = new \DateTimeImmutable();
+        }
+    }
+
+    public function getImageFile(): ?File
+    {
+        return $this->imageFile;
+    }
+
+    public function setImageName(?string $imageName): void
+    {
+        $this->imageName = $imageName;
+    }
+
+    public function getImageName(): ?string
+    {
+        return $this->imageName;
+    }
+
+    public function setImageSize(?int $imageSize): void
+    {
+        $this->imageSize = $imageSize;
+    }
+
+    public function getImageSize(): ?int
+    {
+        return $this->imageSize;
+    }
+
+    public function getUpdatedAt(): ?\DateTimeImmutable
+    {
+        return $this->updatedAt;
+    }
+
+    public function setUpdatedAt(?\DateTimeImmutable $updatedAt): void
+    {
+        $this->updatedAt = $updatedAt;
+    }
+
+    // Méthode helper pour obtenir l'URL de l'image
+    public function getImagePath(): ?string
+    {
+        if ($this->imageName) {
+            return '/uploads/transports/' . $this->imageName;
+        }
+        
+        // Fallback sur imageUrl si pas d'upload
+        return $this->imageUrl;
     }
 }

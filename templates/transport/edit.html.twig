@@ -1,0 +1,33 @@
+{% extends 'base_admin.html.twig' %}
+
+{% block title %}Modifier Transport{% endblock %}
+
+{% block body %}
+<div class="content-header">
+    <div class="container-fluid">
+        <h1 class="m-0">Modifier le transport</h1>
+    </div>
+</div>
+
+<section class="content">
+    <div class="container-fluid">
+        <div class="row justify-content-center">
+            <div class="col-lg-10">
+                <div class="card card-warning">
+                    <div class="card-header">
+                        <h3 class="card-title">
+                            <i class="fas fa-edit"></i> Formulaire de modification
+                        </h3>
+                    </div>
+                    <div class="card-body">
+                        {{ include('transport/_form.html.twig', {'button_label': 'Mettre à jour'}) }}
+                    </div>
+                    <div class="card-footer">
+                        {{ include('transport/_delete_form.html.twig') }}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

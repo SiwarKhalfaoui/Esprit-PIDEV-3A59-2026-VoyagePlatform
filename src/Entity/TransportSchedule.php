@@ -17,44 +17,32 @@ class TransportSchedule
 
     #[ORM\ManyToOne(inversedBy: 'schedules')]
     #[ORM\JoinColumn(nullable: false)]
-    #[Assert\NotNull(message: "Le transport est obligatoire")]
     private ?Transport $transport = null;
+
+    #[ORM\Column(type: Types::DATE_MUTABLE)]
+    #[Assert\NotBlank(message: "La date de départ est obligatoire")]
+    private ?\DateTimeInterface $departureDate = null;
 
     #[ORM\Column(type: Types::DATETIME_MUTABLE)]
     #[Assert\NotBlank(message: "L'heure de départ est obligatoire")]
-    #[Assert\Type(\DateTimeInterface::class)]
     private ?\DateTimeInterface $departureTime = null;
 
     #[ORM\Column(type: Types::DATETIME_MUTABLE)]
     #[Assert\NotBlank(message: "L'heure d'arrivée est obligatoire")]
-    #[Assert\Type(\DateTimeInterface::class)]
-    #[Assert\GreaterThan(
-        propertyPath: 'departureTime',
-        message: "L'heure d'arrivée doit être après l'heure de départ"
-    )]
     private ?\DateTimeInterface $arrivalTime = null;
 
     #[ORM\Column]
-    #[Assert\NotBlank]
-    #[Assert\PositiveOrZero]
-    #[Assert\Range(min: 0, max: 500)]
+    #[Assert\NotBlank(message: "Le nombre de places est obligatoire")]
+    #[Assert\PositiveOrZero(message: "Le nombre de places doit être positif")]
     private ?int $availableSeats = null;
 
     #[ORM\Column(length: 50)]
-    #[Assert\NotBlank]
+    #[Assert\NotBlank(message: "Le statut est obligatoire")]
     #[Assert\Choice(
         choices: ['scheduled', 'delayed', 'cancelled', 'completed'],
         message: 'Statut invalide'
     )]
     private ?string $status = 'scheduled';
-
-    #[ORM\Column(type: Types::DATE_MUTABLE)]
-    #[Assert\NotBlank]
-    #[Assert\GreaterThanOrEqual(
-        value: 'today',
-        message: 'La date ne peut pas être dans le passé'
-    )]
-    private ?\DateTimeInterface $departureDate = null;
 
     public function getId(): ?int
     {
@@ -69,6 +57,17 @@ class TransportSchedule
     public function setTransport(?Transport $transport): static
     {
         $this->transport = $transport;
+        return $this;
+    }
+
+    public function getDepartureDate(): ?\DateTimeInterface
+    {
+        return $this->departureDate;
+    }
+
+    public function setDepartureDate(\DateTimeInterface $departureDate): static
+    {
+        $this->departureDate = $departureDate;
         return $this;
     }
 
@@ -116,18 +115,7 @@ class TransportSchedule
         return $this;
     }
 
-    public function getDepartureDate(): ?\DateTimeInterface
-    {
-        return $this->departureDate;
-    }
-
-    public function setDepartureDate(\DateTimeInterface $departureDate): static
-    {
-        $this->departureDate = $departureDate;
-        return $this;
-    }
-
-    // Méthode utile
+    // Méthode pour afficher le statut en français
     public function getStatusLabel(): string
     {
         $statuses = [

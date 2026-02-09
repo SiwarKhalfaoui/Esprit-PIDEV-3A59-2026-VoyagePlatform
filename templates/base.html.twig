@@ -25,6 +25,15 @@
             <nav id="navbar" class="navbar">
                 <ul>
                     <li><a class="nav-link scrollto" href="{{ path('app_home') }}">Accueil</a></li>
+                    <li><a href="{{ path('front_transport_list') }}">Réserver un transport</a></li>
+                    <li class="drop-down">
+                        <a href="#"><span>Administration</span> <i class="bx bx-chevron-down"></i></a>
+                        <ul>
+                            <li><a href="{{ path('app_transport_dashboard') }}"><i class='bx bx-bar-chart'></i> Tableau de bord</a></li>
+                            <li><a href="{{ path('app_transport_index') }}"><i class='bx bx-cog'></i> Gestion Transports</a></li>
+                            <li><a href="{{ path('app_transport_new') }}"><i class='bx bx-plus'></i> Nouveau Transport</a></li>
+                        </ul>
+                    </li>
                 </ul>
             </nav>
         </div>
@@ -50,7 +59,7 @@
             <div class="copyright">
                 &copy; Copyright <strong><span>VoyagePlatform</span></strong>. Tous droits réservés
             </div>
-            <div class="credits">Projet PI - ESPRIT 2025</div>
+            <div class="credits">Projet PI - ESPRIT 2026</div>
         </div>
     </footer>
 
@@ -58,6 +67,6 @@
     <script src="{{ asset('assets/libraries/bootstrap/js/bootstrap.bundle.min.js') }}"></script>
     <script src="{{ asset('assets/js/main.js') }}"></script>
 
-    {% block js %}{% endblock %}
+    {% block javascripts %}{% endblock %}
 </body>
 </html>

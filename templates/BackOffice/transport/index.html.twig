@@ -1,0 +1,251 @@
+{% extends 'base_admin.html.twig' %}
+
+{% block title %}Gestion des Transports - Back Office{% endblock %}
+
+{% block body %}
+<div class="content-header">
+    <div class="container-fluid">
+        <div class="row mb-2">
+            <div class="col-sm-6">
+                <h1 class="m-0">Gestion des Transports</h1>
+                <p class="text-muted">{{ transports|length }} transport(s) trouvé(s)</p>
+            </div>
+            <div class="col-sm-6">
+                <div class="float-right">
+                    <a href="{{ path('app_transport_export_csv') }}" class="btn btn-success">
+                        <i class="fas fa-file-csv"></i> Export CSV
+                    </a>
+                    <a href="{{ path('app_transport_export_pdf') }}" class="btn btn-danger">
+                        <i class="fas fa-file-pdf"></i> Export PDF
+                    </a>
+                    <a href="{{ path('app_transport_new') }}" class="btn btn-primary">
+                        <i class="fas fa-plus"></i> Nouveau
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<section class="content">
+    <div class="container-fluid">
+        
+        <!-- Advanced Search & Filters -->
+        <div class="card mb-4 shadow-sm">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0"><i class='bx bx-search'></i> Recherche avancée</h5>
+            </div>
+            <div class="card-body">
+                <form method="get" action="{{ path('app_transport_index') }}">
+                    <div class="row g-3">
+                        <!-- Search Query -->
+                        <div class="col-md-4">
+                            <label class="form-label">Rechercher</label>
+                            <input type="text" name="q" class="form-control" 
+                                   placeholder="Compagnie, ville de départ/arrivée..." 
+                                   value="{{ currentQuery ?? '' }}">
+                        </div>
+
+                        <!-- Type Filter -->
+                        <div class="col-md-2">
+                            <label class="form-label">Type</label>
+                            <select name="type" class="form-select">
+                                <option value="">Tous</option>
+                                <option value="plane" {{ currentType == 'plane' ? 'selected' : '' }}>✈️ Avion</option>
+                                <option value="train" {{ currentType == 'train' ? 'selected' : '' }}>🚆 Train</option>
+                                <option value="bus" {{ currentType == 'bus' ? 'selected' : '' }}>🚌 Bus</option>
+                                <option value="ferry" {{ currentType == 'ferry' ? 'selected' : '' }}>⛴️ Ferry</option>
+                                <option value="car_rental" {{ currentType == 'car_rental' ? 'selected' : '' }}>🚗 Location</option>
+                            </select>
+                        </div>
+
+                        <!-- Sort By -->
+                        <div class="col-md-2">
+                            <label class="form-label">Trier par</label>
+                            <select name="sort" class="form-select">
+                                <option value="id" {{ currentSort == 'id' ? 'selected' : '' }}>Plus récent</option>
+                                <option value="price" {{ currentSort == 'price' ? 'selected' : '' }}>Prix</option>
+                                <option value="companyName" {{ currentSort == 'companyName' ? 'selected' : '' }}>Compagnie</option>
+                                <option value="durationMinutes" {{ currentSort == 'durationMinutes' ? 'selected' : '' }}>Durée</option>
+                                <option value="availableSeats" {{ currentSort == 'availableSeats' ? 'selected' : '' }}>Sièges</option>
+                            </select>
+                        </div>
+
+                        <!-- Order -->
+                        <div class="col-md-2">
+                            <label class="form-label">Ordre</label>
+                            <select name="order" class="form-select">
+                                <option value="ASC" {{ currentOrder == 'ASC' ? 'selected' : '' }}>Croissant</option>
+                                <option value="DESC" {{ currentOrder == 'DESC' ? 'selected' : '' }}>Décroissant</option>
+                            </select>
+                        </div>
+
+                        <!-- Submit -->
+                        <div class="col-md-2 d-flex align-items-end">
+                            <button type="submit" class="btn btn-primary w-100">
+                                <i class='bx bx-search'></i> Rechercher
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Price Range -->
+                    <div class="row g-3 mt-2">
+                        <div class="col-md-2">
+                            <label class="form-label">Prix min (€)</label>
+                            <input type="number" name="minPrice" class="form-control" 
+                                   placeholder="0" step="0.01" value="{{ minPrice ?? '' }}">
+                        </div>
+                        <div class="col-md-2">
+                            <label class="form-label">Prix max (€)</label>
+                            <input type="number" name="maxPrice" class="form-control" 
+                                   placeholder="1000" step="0.01" value="{{ maxPrice ?? '' }}">
+                        </div>
+
+                        <!-- Date Range for Schedules -->
+                        <div class="col-md-3">
+                            <label class="form-label">Date début horaires</label>
+                            <input type="date" name="startDate" class="form-control" value="{{ startDate ?? '' }}">
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">Date fin horaires</label>
+                            <input type="date" name="endDate" class="form-control" value="{{ endDate ?? '' }}">
+                        </div>
+
+                        <div class="col-md-2 d-flex align-items-end">
+                            <a href="{{ path('app_transport_index') }}" class="btn btn-outline-secondary w-100">
+                                <i class='bx bx-reset'></i> Réinitialiser
+                            </a>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Transport Cards -->
+        <div class="row">
+            {% for transport in transports %}
+            <div class="col-md-6 col-lg-4 mb-4">
+                <div class="card h-100 shadow-sm hover-shadow">
+                    <!-- Image -->
+                    {% if transport.imageName %}
+                    <img src="{{ asset('uploads/transports/' ~ transport.imageName) }}" class="card-img-top" alt="{{ transport.companyName }}" style="height: 200px; object-fit: cover;">
+                    {% elseif transport.imageUrl %}
+                    <img src="{{ transport.imageUrl }}" class="card-img-top" alt="{{ transport.companyName }}" style="height: 200px; object-fit: cover;">
+                    {% else %}
+                    <div class="bg-gradient text-white d-flex align-items-center justify-content-center" style="height: 200px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+                        <i class='bx bx-bus' style="font-size: 4rem;"></i>
+                    </div>
+                    {% endif %}
+
+                    <!-- Badge Type -->
+                    <div class="position-absolute top-0 end-0 m-3">
+                        {% if transport.type == 'plane' %}
+                            <span class="badge bg-primary">✈️ Avion</span>
+                        {% elseif transport.type == 'train' %}
+                            <span class="badge bg-success">🚆 Train</span>
+                        {% elseif transport.type == 'bus' %}
+                            <span class="badge bg-warning">🚌 Bus</span>
+                        {% elseif transport.type == 'ferry' %}
+                            <span class="badge bg-info">⛴️ Ferry</span>
+                        {% else %}
+                            <span class="badge bg-danger">🚗 Location</span>
+                        {% endif %}
+                    </div>
+
+                    <div class="card-body">
+                        <h5 class="card-title">{{ transport.companyName }}</h5>
+                        
+                        <!-- Route -->
+                        <div class="mb-2">
+                            <i class='bx bx-map-pin text-success'></i> 
+                            <strong>{{ transport.departureCity }}</strong>
+                            <i class='bx bx-right-arrow-alt'></i>
+                            <i class='bx bx-map-pin text-danger'></i> 
+                            <strong>{{ transport.arrivalCity }}</strong>
+                        </div>
+
+                        <!-- Info -->
+                        <div class="d-flex justify-content-between mb-2">
+                            <span>
+                                <i class='bx bx-money'></i> 
+                                <strong class="text-primary">{{ transport.price }}€</strong>
+                            </span>
+                            {% if transport.durationMinutes %}
+                            <span>
+                                <i class='bx bx-time'></i> 
+                                {{ transport.durationFormatted }}
+                            </span>
+                            {% endif %}
+                        </div>
+
+                        <div class="mb-2">
+                            <i class='bx bx-user'></i> 
+                            <span class="badge bg-secondary">{{ transport.availableSeats }} sièges</span>
+                        </div>
+
+                        <!-- Schedules Count -->
+                        {% if transport.schedules|length > 0 %}
+                        <div class="mb-3">
+                            <i class='bx bx-calendar'></i>
+                            <span class="badge bg-info">{{ transport.schedules|length }} horaire(s)</span>
+                        </div>
+                        {% else %}
+                        <div class="mb-3">
+                            <i class='bx bx-calendar'></i>
+                            <span class="badge bg-warning text-dark">Aucun horaire</span>
+                        </div>
+                        {% endif %}
+
+                        {% if transport.description %}
+                        <p class="card-text text-muted small">
+                            {{ transport.description|length > 80 ? transport.description|slice(0, 80) ~ '...' : transport.description }}
+                        </p>
+                        {% endif %}
+                    </div>
+
+                    <!-- Actions -->
+                    <div class="card-footer bg-transparent">
+                        <div class="d-flex gap-1 mb-2">
+                            <a href="{{ path('app_transport_show', {'id': transport.id}) }}" class="btn btn-sm btn-outline-primary flex-fill">
+                                <i class='bx bx-show'></i> Voir
+                            </a>
+                            <a href="{{ path('app_transport_edit', {'id': transport.id}) }}" class="btn btn-sm btn-outline-warning flex-fill">
+                                <i class='bx bx-edit'></i> Modifier
+                            </a>
+                        </div>
+                        <form method="post" action="{{ path('app_transport_delete', {'id': transport.id}) }}" class="d-inline w-100" onsubmit="return confirm('Êtes-vous sûr de vouloir supprimer ce transport et tous ses horaires ?');">
+                            <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ transport.id) }}">
+                            <button type="submit" class="btn btn-sm btn-outline-danger w-100">
+                                <i class='bx bx-trash'></i> Supprimer
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+            {% else %}
+            <div class="col-12">
+                <div class="alert alert-info text-center">
+                    <i class='bx bx-info-circle' style="font-size: 3rem;"></i>
+                    <h4 class="mt-3">Aucun transport trouvé</h4>
+                    <p>Essayez de modifier vos critères de recherche ou ajoutez un nouveau transport.</p>
+                    <a href="{{ path('app_transport_new') }}" class="btn btn-primary">
+                        <i class='bx bx-plus'></i> Ajouter un transport
+                    </a>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        
+    </div>
+</section>
+
+<style>
+.hover-shadow {
+    transition: all 0.3s ease;
+}
+.hover-shadow:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 10px 30px rgba(0,0,0,0.2) !important;
+}
+</style>
+{% endblock %}

@@ -22,8 +22,8 @@ class Room
     #[ORM\Column]
     private ?float $price = null;
 
-    #[ORM\Column]
-    private ?bool $isavailble = null;
+    #[ORM\Column(name: 'is_available')]
+    private ?bool $isAvailable = null;
 
     #[ORM\ManyToOne(inversedBy: 'rooms')]
     #[ORM\JoinColumn(nullable: false)]
@@ -70,14 +70,14 @@ class Room
         return $this;
     }
 
-    public function isavailble(): ?bool
+    public function isAvailable(): ?bool
     {
-        return $this->isavailble;
+        return $this->isAvailable;
     }
 
-    public function setIsavailble(bool $isavailble): static
+    public function setIsAvailable(bool $isAvailable): static
     {
-        $this->isavailble = $isavailble;
+        $this->isAvailable = $isAvailable;
 
         return $this;
     }

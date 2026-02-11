@@ -7,6 +7,7 @@ use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\OptionsResolver\OptionsResolver;
 use Symfony\Component\Form\Extension\Core\Type\TextType;
+use Symfony\Component\Validator\Constraints as Assert;
 
 class AmenityType extends AbstractType
 {
@@ -15,6 +16,22 @@ class AmenityType extends AbstractType
         $builder
             ->add('name', TextType::class, [
                 'label' => 'Name',
+                'required' => true,
+                'constraints' => [
+                    new Assert\NotBlank([
+                        'message' => 'Amenity name is required.',
+                    ]),
+                    new Assert\Length([
+                        'min' => 2,
+                        'max' => 100,
+                        'minMessage' => 'Amenity name must be at least {{ limit }} characters.',
+                        'maxMessage' => 'Amenity name cannot be longer than {{ limit }} characters.',
+                    ]),
+                    new Assert\Regex([
+                        'pattern' => '/^[a-zA-ZÀ-ÿ0-9\s\-]+$/',
+                        'message' => 'Amenity name contains invalid characters.',
+                    ]),
+                ],
             ]);
     }
 

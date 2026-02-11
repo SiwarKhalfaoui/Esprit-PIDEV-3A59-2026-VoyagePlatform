@@ -12,6 +12,21 @@
 <section class="content">
     <div class="container-fluid">
         <div class="card shadow">
+
+            {# ✅ Image / Placeholder #}
+            <div>
+                {% if accommodation.imageName %}
+                    <img src="{{ vich_uploader_asset(accommodation, 'imageFile') }}"
+                         alt="{{ accommodation.name }}"
+                         style="width:100%; max-height:320px; object-fit:cover;">
+                {% else %}
+                    <div class="d-flex align-items-center justify-content-center text-white"
+                         style="height:320px; background: linear-gradient(135deg,#667eea,#764ba2);">
+                        <i class="bx bx-home" style="font-size:4rem;"></i>
+                    </div>
+                {% endif %}
+            </div>
+
             <div class="card-body">
                 <table class="table">
                     <tr>
@@ -47,6 +62,10 @@
                     <tr>
                         <th>Nombre de chambres</th>
                         <td>{{ accommodation.rooms|length }}</td>
+                    </tr>
+                    <tr>
+                        <th>ImageName (DB)</th>
+                        <td>{{ accommodation.imageName ?? '—' }}</td>
                     </tr>
                 </table>
 

@@ -74,6 +74,16 @@
                                 </div>
                             </div>
 
+                            {# ✅ Image upload field (Vich) #}
+                            <div class="col-md-12">
+                                <div class="form-group">
+                                    {{ form_label(form.imageFile) }}
+                                    {{ form_widget(form.imageFile, {'attr': {'class': 'form-control'}}) }}
+                                    {{ form_errors(form.imageFile) }}
+                                    <small class="text-muted">Formats: JPG / PNG / WEBP</small>
+                                </div>
+                            </div>
+
                         </div>
 
                         <div class="mt-4">

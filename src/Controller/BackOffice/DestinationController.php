@@ -13,6 +13,7 @@ use App\Form\AccommodationType;
 use App\Form\RoomType;
 use App\Form\AmenityType;
 use App\Form\AccommodationAmenityType;
+use App\Form\AccommodationAmenitiesManageType;
 
 use App\Repository\DestinationRepository;
 use App\Repository\AccommodationRepository;
@@ -49,11 +50,12 @@ class DestinationController extends AbstractController
         if ($form->isSubmitted() && $form->isValid()) {
             $em->persist($destination);
             $em->flush();
+
             return $this->redirectToRoute('dest_destinations_index');
         }
 
         return $this->render('back_office/destinations/new.html.twig', [
-            'form' => $form,
+            'form' => $form->createView(),
         ]);
     }
 
@@ -77,7 +79,7 @@ class DestinationController extends AbstractController
         }
 
         return $this->render('back_office/destinations/edit.html.twig', [
-            'form' => $form,
+            'form' => $form->createView(),
             'destination' => $destination,
         ]);
     }
@@ -112,11 +114,12 @@ class DestinationController extends AbstractController
         if ($form->isSubmitted() && $form->isValid()) {
             $em->persist($accommodation);
             $em->flush();
+
             return $this->redirectToRoute('dest_accommodations_index');
         }
 
         return $this->render('back_office/accommodations/new.html.twig', [
-            'form' => $form,
+            'form' => $form->createView(),
         ]);
     }
 
@@ -140,7 +143,7 @@ class DestinationController extends AbstractController
         }
 
         return $this->render('back_office/accommodations/edit.html.twig', [
-            'form' => $form,
+            'form' => $form->createView(),
             'accommodation' => $accommodation,
         ]);
     }
@@ -153,6 +156,75 @@ class DestinationController extends AbstractController
             $em->flush();
         }
         return $this->redirectToRoute('dest_accommodations_index');
+    }
+
+    /**
+     * ✅ NEW: Manage amenities for ONE accommodation (checkboxes)
+     * URL: /dest/accommodations/{id}/amenities
+     */
+    #[Route('/accommodations/{id}/amenities', name: 'dest_accommodations_manage_amenities')]
+    public function manageAmenities(
+        Request $request,
+        Accommodation $accommodation,
+        AmenityRepository $amenityRepo,
+        AccommodationAmenityRepository $aaRepo,
+        EntityManagerInterface $em
+    ): Response {
+        // all amenities (for checkbox list)
+        $allAmenities = $amenityRepo->findAll();
+
+        // current selected amenity IDs
+        $existingLinks = $aaRepo->findBy(['accommodation' => $accommodation]);
+        $selectedAmenities = [];
+        foreach ($existingLinks as $link) {
+            if ($link->getAmenity()) {
+                $selectedAmenities[] = $link->getAmenity();
+            }
+        }
+
+        // build the form with preselected amenities
+        $form = $this->createForm(AccommodationAmenitiesManageType::class, [
+            'amenities' => $selectedAmenities,
+        ]);
+        $form->handleRequest($request);
+
+        if ($form->isSubmitted() && $form->isValid()) {
+            /** @var Amenity[] $newSelected */
+            $newSelected = $form->get('amenities')->getData() ?? [];
+
+            // convert to id arrays
+            $newIds = array_map(fn(Amenity $a) => $a->getId(), $newSelected);
+            $oldIds = array_map(fn(AccommodationAmenity $aa) => $aa->getAmenity()->getId(), $existingLinks);
+
+            // 1) remove unchecked
+            foreach ($existingLinks as $link) {
+                $amenityId = $link->getAmenity()?->getId();
+                if ($amenityId && !in_array($amenityId, $newIds, true)) {
+                    $em->remove($link);
+                }
+            }
+
+            // 2) add newly checked
+            foreach ($newSelected as $amenity) {
+                if (!in_array($amenity->getId(), $oldIds, true)) {
+                    $link = new AccommodationAmenity();
+                    $link->setAccommodation($accommodation);
+                    $link->setAmenity($amenity);
+                    $em->persist($link);
+                }
+            }
+
+            $em->flush();
+            $this->addFlash('success', 'Amenities updated successfully.');
+
+            return $this->redirectToRoute('dest_accommodations_show', ['id' => $accommodation->getId()]);
+        }
+
+        return $this->render('back_office/accommodations/manage_amenities.html.twig', [
+            'accommodation' => $accommodation,
+            'form' => $form->createView(),
+            'allAmenities' => $allAmenities,
+        ]);
     }
 
     /* ======================= ROOMS ======================= */
@@ -179,7 +251,7 @@ class DestinationController extends AbstractController
         }
 
         return $this->render('back_office/rooms/new.html.twig', [
-            'form' => $form,
+            'form' => $form->createView(),
         ]);
     }
 
@@ -203,7 +275,7 @@ class DestinationController extends AbstractController
         }
 
         return $this->render('back_office/rooms/edit.html.twig', [
-            'form' => $form,
+            'form' => $form->createView(),
             'room' => $room,
         ]);
     }
@@ -242,7 +314,7 @@ class DestinationController extends AbstractController
         }
 
         return $this->render('back_office/amenities/new.html.twig', [
-            'form' => $form,
+            'form' => $form->createView(),
         ]);
     }
 
@@ -266,7 +338,7 @@ class DestinationController extends AbstractController
         }
 
         return $this->render('back_office/amenities/edit.html.twig', [
-            'form' => $form,
+            'form' => $form->createView(),
             'amenity' => $amenity,
         ]);
     }
@@ -281,15 +353,16 @@ class DestinationController extends AbstractController
         return $this->redirectToRoute('dest_amenities_index');
     }
 
-    /* ======================= ACCOMMODATION AMENITIES ======================= */
+    /* ======================= ACCOMMODATION AMENITIES (OLD CRUD KEEP) ======================= */
 
     #[Route('/accommodation-amenities', name: 'dest_accommodation_amenities_index')]
-    public function accommodationAmenitiesIndex(AccommodationAmenityRepository $repo): Response
+    public function accommodationAmenitiesIndex(AccommodationRepository $repo): Response
     {
-        return $this->render('back_office/accommodation_amenities/index.html.twig', [
-            'accommodation_amenities' => $repo->findAll(),
-        ]);
+    return $this->render('back_office/accommodation_amenities/index.html.twig', [
+        'accommodations' => $repo->findAll(),
+    ]);
     }
+
 
     #[Route('/accommodation-amenities/new', name: 'dest_accommodation_amenities_new')]
     public function accommodationAmenitiesNew(Request $request, EntityManagerInterface $em): Response
@@ -305,7 +378,7 @@ class DestinationController extends AbstractController
         }
 
         return $this->render('back_office/accommodation_amenities/new.html.twig', [
-            'form' => $form,
+            'form' => $form->createView(),
         ]);
     }
 
@@ -329,7 +402,7 @@ class DestinationController extends AbstractController
         }
 
         return $this->render('back_office/accommodation_amenities/edit.html.twig', [
-            'form' => $form,
+            'form' => $form->createView(),
             'accommodation_amenity' => $aa,
         ]);
     }

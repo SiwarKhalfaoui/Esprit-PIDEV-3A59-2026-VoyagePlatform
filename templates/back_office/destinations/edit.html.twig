@@ -25,6 +25,20 @@
 
                     <div class="card-body">
 
+                        {# Preview current image #}
+                        <div class="mb-3">
+                            {% if destination.imageName %}
+                                <img src="{{ vich_uploader_asset(destination, 'imageFile') }}"
+                                     alt="{{ destination.name }}"
+                                     style="width:100%; max-height:260px; object-fit:cover; border-radius:8px;">
+                            {% else %}
+                                <div class="d-flex align-items-center justify-content-center text-white"
+                                     style="height:260px; border-radius:8px; background: linear-gradient(135deg,#667eea,#764ba2);">
+                                    <i class="bx bx-map-pin" style="font-size:4rem;"></i>
+                                </div>
+                            {% endif %}
+                        </div>
+
                         {{ form_start(form, {
                             'attr': {
                                 'class': 'needs-validation',
@@ -71,6 +85,16 @@
                                         }
                                     }) }}
                                     {{ form_errors(form.description) }}
+                                </div>
+                            </div>
+
+                            {# ✅ Image upload field (Vich) #}
+                            <div class="col-md-12">
+                                <div class="form-group">
+                                    {{ form_label(form.imageFile) }}
+                                    {{ form_widget(form.imageFile, {'attr': {'class': 'form-control'}}) }}
+                                    {{ form_errors(form.imageFile) }}
+                                    <small class="text-muted">Formats: JPG / PNG / WEBP</small>
                                 </div>
                             </div>
 

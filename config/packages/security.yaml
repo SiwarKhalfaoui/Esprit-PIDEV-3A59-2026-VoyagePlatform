@@ -1,0 +1,46 @@
+security:
+    # 1. Configuration du hachage des mots de passe
+    password_hashers:
+        Symfony\Component\Security\Core\User\PasswordAuthenticatedUserInterface: 'auto'
+    
+    # 2. Fournisseur d'utilisateurs (d'où viennent vos users)
+    providers:
+        app_user_provider:
+            entity:
+                class: App\Entity\User
+                property: email
+
+    firewalls:
+        dev:
+            pattern: ^/(_(profiler|wdt)|css|images|js)/
+            security: false
+
+        main:
+            lazy: true
+            provider: app_user_provider
+
+            # 3. Activation de votre Authenticator personnalisé
+            # Cela remplace "form_login"
+            custom_authenticator: App\Security\AppCustomAuthenticator
+
+            # 4. Point d'entrée (Entry Point)
+            # Indispensable quand on n'utilise pas form_login standard.
+            # C'est ce qui dit à Symfony : "Si un non-connecté essaie d'aller sur /admin, redirige-le via la méthode start() de mon authenticator"
+            entry_point: App\Security\AppCustomAuthenticator
+
+            # 5. Déconnexion
+            logout:
+                path: app_logout
+                # Où aller après la déconnexion
+                target: app_login 
+
+            # (Optionnel) Limiter le nombre de tentatives de connexion
+            # login_throttling:
+            #     max_attempts: 3
+
+    # 6. Contrôle d'accès (Ordre : du plus restrictif au moins restrictif)
+    access_control:
+        - { path: ^/admin, roles: ROLE_ADMIN }
+        # Note : Pas besoin de bloquer /login ou /register ici, car les firewalls laissent passer les anonymes par défaut s'il n'y a pas de règle 'PUBLIC_ACCESS' explicite contraire, mais c'est une bonne pratique de les laisser ouverts.
+        - { path: ^/login, roles: PUBLIC_ACCESS }
+        - { path: ^/register, roles: PUBLIC_ACCESS }

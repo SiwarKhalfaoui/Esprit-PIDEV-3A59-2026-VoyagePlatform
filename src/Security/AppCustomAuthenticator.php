@@ -55,8 +55,8 @@ public function onAuthenticationSuccess(Request $request, TokenInterface $token,
         return new RedirectResponse($this->urlGenerator->generate('app_user_dashboard'));
     }
 
-    // Vers ta page home pour les simples utilisateurs
-    return new RedirectResponse($this->urlGenerator->generate('app_home'));
+    // Vers la page d'accueil FrontOffice pour les simples utilisateurs
+    return new RedirectResponse($this->urlGenerator->generate('fo_home'));
 }
 
     protected function getLoginUrl(Request $request): string

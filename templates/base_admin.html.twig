@@ -25,7 +25,7 @@
                 <a class="nav-link" data-widget="pushmenu" href="#" role="button"><i class="fas fa-bars"></i></a>
             </li>
             <li class="nav-item d-none d-sm-inline-block">
-                <a href="#" class="nav-link">Accueil</a>
+                <a href="{{ path('fo_home') }}" class="nav-link">Accueil</a>
             </li>
         </ul>
 
@@ -92,11 +92,31 @@
 
                     <li class="nav-header">AUTRES MODULES</li>
                     
-                    <li class="nav-item">
-                        <a href="#" class="nav-link">
+                    <li class="nav-item {{ app.request.get('_route') starts with 'app_transport' ? 'menu-open' : '' }}">
+                        <a href="#" class="nav-link {{ app.request.get('_route') starts with 'app_transport' ? 'active' : '' }}">
                             <i class="nav-icon fas fa-bus"></i>
-                            <p>Transports</p>
+                            <p>Transports <i class="right fas fa-angle-left"></i></p>
                         </a>
+                        <ul class="nav nav-treeview">
+                            <li class="nav-item">
+                                <a href="{{ path('app_transport_index') }}" class="nav-link {{ app.request.get('_route') == 'app_transport_index' ? 'active' : '' }}">
+                                    <i class="far fa-circle nav-icon"></i>
+                                    <p>Liste des transports</p>
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="{{ path('app_transport_new') }}" class="nav-link {{ app.request.get('_route') == 'app_transport_new' ? 'active' : '' }}">
+                                    <i class="far fa-circle nav-icon"></i>
+                                    <p>Ajouter un transport</p>
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="{{ path('app_transport_dashboard') }}" class="nav-link {{ app.request.get('_route') == 'app_transport_dashboard' ? 'active' : '' }}">
+                                    <i class="far fa-circle nav-icon"></i>
+                                    <p>Statistiques</p>
+                                </a>
+                            </li>
+                        </ul>
                     </li>
 
                     <li class="nav-item">

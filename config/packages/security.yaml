@@ -42,7 +42,14 @@ security:
     # 6. Contrôle d'accès (Ordre : du plus restrictif au moins restrictif)
     access_control:
         - { path: ^/admin, roles: ROLE_ADMIN }
-        # Note : Pas besoin de bloquer /login ou /register ici, car les firewalls laissent passer les anonymes par défaut s'il n'y a pas de règle 'PUBLIC_ACCESS' explicite contraire, mais c'est une bonne pratique de les laisser ouverts.
+        - { path: ^/transport, roles: ROLE_ADMIN }
+        - { path: ^/user, roles: ROLE_ADMIN }
         - { path: ^/login, roles: PUBLIC_ACCESS }
         - { path: ^/register, roles: PUBLIC_ACCESS }
         - { path: ^/connect, roles: PUBLIC_ACCESS }
+        - { path: ^/front, roles: PUBLIC_ACCESS }
+        - { path: ^/about, roles: PUBLIC_ACCESS }
+        - { path: ^/contact, roles: PUBLIC_ACCESS }
+        - { path: ^/blog, roles: PUBLIC_ACCESS }
+        - { path: ^/hotel, roles: PUBLIC_ACCESS }
+        - { path: ^/tour, roles: PUBLIC_ACCESS }

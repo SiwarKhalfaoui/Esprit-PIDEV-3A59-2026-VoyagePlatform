@@ -13,6 +13,7 @@
         "knpuniversity/oauth2-client-bundle": "^2.20",
         "league/oauth2-facebook": "^2.2",
         "league/oauth2-google": "^4.1",
+        "symfony/asset": "6.4.*",
         "symfony/console": "6.4.*",
         "symfony/dotenv": "6.4.*",
         "symfony/flex": "^2",
@@ -25,7 +26,9 @@
         "symfony/twig-bundle": "6.4.*",
         "symfony/validator": "6.4.*",
         "symfony/yaml": "6.4.*",
-        "symfonycasts/verify-email-bundle": "*"
+        "symfonycasts/verify-email-bundle": "*",
+        "tecnickcom/tcpdf": "*",
+        "vich/uploader-bundle": "*"
     },
     "config": {
         "allow-plugins": {

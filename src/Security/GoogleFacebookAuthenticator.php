@@ -91,7 +91,7 @@ class GoogleFacebookAuthenticator extends OAuth2Authenticator implements Authent
         if (in_array('ROLE_ADMIN', $user->getRoles())) {
             return new RedirectResponse($this->router->generate('app_user_dashboard'));
         }
-        return new RedirectResponse($this->router->generate('app_home'));
+        return new RedirectResponse($this->router->generate('fo_home'));
     }
 
     public function onAuthenticationFailure(Request $request, AuthenticationException $exception): ?Response

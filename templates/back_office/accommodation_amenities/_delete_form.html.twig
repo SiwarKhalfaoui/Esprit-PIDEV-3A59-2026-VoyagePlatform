@@ -1,0 +1,9 @@
+<form method="post"
+      action="{{ path('dest_accommodation_amenities_delete', {id: accommodation_amenity.id}) }}"
+      style="display:inline-block"
+      onsubmit="return confirm('Confirmer la suppression ?');">
+    <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ accommodation_amenity.id) }}">
+    <button class="btn btn-sm btn-danger w-100">
+        <i class="bx bx-trash"></i> Supprimer
+    </button>
+</form>

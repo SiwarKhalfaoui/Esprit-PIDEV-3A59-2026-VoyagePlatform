@@ -1,0 +1,66 @@
+{% extends 'base_admin.html.twig' %}
+
+{% block title %}Détails hébergement{% endblock %}
+
+{% block body %}
+<div class="content-header">
+    <div class="container-fluid">
+        <h1>Détails de l'hébergement</h1>
+    </div>
+</div>
+
+<section class="content">
+    <div class="container-fluid">
+        <div class="card shadow">
+            <div class="card-body">
+                <table class="table">
+                    <tr>
+                        <th>ID</th>
+                        <td>{{ accommodation.id }}</td>
+                    </tr>
+                    <tr>
+                        <th>Nom</th>
+                        <td>{{ accommodation.name ?? '—' }}</td>
+                    </tr>
+                    <tr>
+                        <th>Type</th>
+                        <td>{{ accommodation.type ?? '—' }}</td>
+                    </tr>
+                    <tr>
+                        <th>Adresse</th>
+                        <td>{{ accommodation.address ?? '—' }}</td>
+                    </tr>
+                    <tr>
+                        <th>Prix par nuit</th>
+                        <td>{{ accommodation.price ?? '—' }}€</td>
+                    </tr>
+                    <tr>
+                        <th>Destination</th>
+                        <td>
+                            {% if accommodation.destination %}
+                                {{ accommodation.destination.name }}
+                            {% else %}
+                                —
+                            {% endif %}
+                        </td>
+                    </tr>
+                    <tr>
+                        <th>Nombre de chambres</th>
+                        <td>{{ accommodation.rooms|length }}</td>
+                    </tr>
+                </table>
+
+                <div class="mt-3">
+                    <a href="{{ path('dest_accommodations_edit', {id: accommodation.id}) }}" class="btn btn-warning">
+                        <i class="bx bx-edit"></i> Modifier
+                    </a>
+                    <a href="{{ path('dest_accommodations_index') }}" class="btn btn-secondary">
+                        Retour
+                    </a>
+                    {{ include('back_office/accommodations/_delete_form.html.twig', {accommodation: accommodation}) }}
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

@@ -32,7 +32,7 @@
                 </a>
             </li>
             <li class="nav-item d-none d-sm-inline-block">
-                <a href="{{ path('app_home') }}" class="nav-link">
+                <a href="#" class="nav-link">
                     <i class="fas fa-home"></i> Voir le site
                 </a>
             </li>
@@ -114,12 +114,65 @@
                         </a>
                     </li>
 
-                    <li class="nav-item">
-                        <a href="#" class="nav-link">
-                            <i class="nav-icon fas fa-map-marked-alt"></i>
-                            <p>Destinations</p>
-                        </a>
-                    </li>
+                    <!-- Gestion Destinations -->
+<!-- Gestion Destinations -->
+<li class="nav-item 
+    {{ app.request.get('_route') starts with 'dest_'
+        ? 'menu-open' : '' }}">
+
+    <a href="#" class="nav-link">
+        <i class="nav-icon fas fa-map-marked-alt"></i>
+        <p>
+            Destinations
+            <i class="right fas fa-angle-left"></i>
+        </p>
+    </a>
+
+    <ul class="nav nav-treeview">
+
+        <li class="nav-item">
+            <a href="{{ path('dest_destinations_index') }}"
+               class="nav-link {{ app.request.get('_route') starts with 'dest_destinations' ? 'active' : '' }}">
+                <i class="far fa-circle nav-icon"></i>
+                <p>Destination</p>
+            </a>
+        </li>
+
+        <li class="nav-item">
+            <a href="{{ path('dest_accommodations_index') }}"
+               class="nav-link {{ app.request.get('_route') starts with 'dest_accommodations' ? 'active' : '' }}">
+                <i class="far fa-circle nav-icon"></i>
+                <p>Accommodation</p>
+            </a>
+        </li>
+
+        <li class="nav-item">
+            <a href="{{ path('dest_rooms_index') }}"
+               class="nav-link {{ app.request.get('_route') starts with 'dest_rooms' ? 'active' : '' }}">
+                <i class="far fa-circle nav-icon"></i>
+                <p>Room</p>
+            </a>
+        </li>
+
+        <li class="nav-item">
+            <a href="{{ path('dest_amenities_index') }}"
+               class="nav-link {{ app.request.get('_route') starts with 'dest_amenities' ? 'active' : '' }}">
+                <i class="far fa-circle nav-icon"></i>
+                <p>Amenity</p>
+            </a>
+        </li>
+
+        <li class="nav-item">
+            <a href="{{ path('dest_accommodation_amenities_index') }}"
+               class="nav-link {{ app.request.get('_route') starts with 'dest_accommodation_amenities' ? 'active' : '' }}">
+                <i class="far fa-circle nav-icon"></i>
+                <p>Accommodation Amenity</p>
+            </a>
+        </li>
+
+    </ul>
+</li>
+
 
                     <li class="nav-item">
                         <a href="#" class="nav-link">
@@ -173,7 +226,7 @@
 
     <!-- Footer -->
     <footer class="main-footer">
-        <strong>Copyright &copy; {{ "now"|date("Y") }} <a href="{{ path('app_home') }}">VoyagePlatform</a>.</strong>
+        <strong>Copyright &copy; {{ "now"|date("Y") }} <a href="#">VoyagePlatform</a>.</strong>
         Tous droits réservés.
         <div class="float-right d-none d-sm-inline-block">
             <b>Projet PI</b> ESPRIT

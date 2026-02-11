@@ -1,56 +1,101 @@
-{% extends 'base.html.twig' %}
-
-{% block title %}{{ destination.name }}{% endblock %}
+{% extends 'FrontOffice/base_front.html.twig' %}
 
 {% block body %}
 
-<section class="bg-primary text-white py-5">
-    <div class="container text-center">
-        <h1 class="display-4">{{ destination.name }}</h1>
-        <p class="lead">{{ destination.country }}</p>
+<div class="hero-wrap js-fullheight"
+     style="background-image: url('{{ destination.imageName ? vich_uploader_asset(destination, 'imageFile') : asset('FrontOffice/images/bg_5.jpg') }}');">
+  <div class="overlay"></div>
+  <div class="container">
+    <div class="row no-gutters slider-text js-fullheight align-items-center justify-content-center">
+      <div class="col-md-9 ftco-animate text-center">
+        <h1 class="mb-3 bread">{{ destination.name }}</h1>
+        <p class="breadcrumbs">
+          <span class="mr-2"><a href="{{ path('front_destinations') }}">Destinations</a></span>
+          <span>{{ destination.country }}</span>
+        </p>
+      </div>
     </div>
-</section>
+  </div>
+</div>
 
-<section class="container my-5">
-    <h2 class="mb-4">Hébergements disponibles</h2>
-
+<section class="ftco-section ftco-degree-bg">
+  <div class="container">
     <div class="row">
-        {% for accommodation in accommodations %}
-        <div class="col-md-6 col-lg-4 mb-4">
-            <div class="card h-100 shadow-sm hover-card">
 
-                {% if accommodation.imageName %}
-                    <img src="{{ asset('uploads/accommodations/' ~ accommodation.imageName) }}"
-                         class="card-img-top"
-                         style="height: 220px; object-fit: cover;">
-                {% else %}
-                    <div class="bg-gradient-primary text-white d-flex align-items-center justify-content-center"
-                         style="height: 220px;">
-                        <i class='bx bx-building-house' style="font-size: 4rem;"></i>
-                    </div>
-                {% endif %}
+      <!-- LEFT: Destination info -->
+      <div class="col-lg-3 sidebar">
+        <div class="sidebar-wrap bg-light ftco-animate">
+          <h3 class="heading mb-4">About this destination</h3>
 
-                <div class="card-body">
-                    <h5 class="card-title">{{ accommodation.name }}</h5>
-                    <p class="text-muted">{{ accommodation.description|slice(0,100) }}...</p>
-                </div>
+          <p><strong>Country:</strong> {{ destination.country }}</p>
 
-                <div class="card-footer bg-transparent">
-                    <a href="{{ path('front_accommodation_show', {id: accommodation.id}) }}"
-                       class="btn btn-primary w-100">
-                        <i class='bx bx-right-arrow-circle'></i> Voir détails
+          {% if destination.description %}
+            <p class="mt-3">{{ destination.description }}</p>
+          {% else %}
+            <p class="mt-3 text-muted">No description available.</p>
+          {% endif %}
+        </div>
+      </div>
+
+      <!-- RIGHT: Accommodations list -->
+      <div class="col-lg-9">
+        <div class="row">
+          <div class="col-md-12 ftco-animate mb-4">
+            <h3 class="mb-3">Accommodations in {{ destination.name }}</h3>
+          </div>
+
+          {% for accommodation in accommodations %}
+            {% set accImage = accommodation.imageName ? vich_uploader_asset(accommodation, 'imageFile') : asset('FrontOffice/images/hotel-1.jpg') %}
+
+            <div class="col-md-4 ftco-animate">
+              <div class="destination">
+                <a href="{{ path('front_accommodation_show', {id: accommodation.id}) }}"
+                   class="img img-2 d-flex justify-content-center align-items-center"
+                   style="background-image: url('{{ accImage }}');">
+                  <div class="icon d-flex justify-content-center align-items-center">
+                    <span class="icon-search2"></span>
+                  </div>
+                </a>
+
+                <div class="text p-3">
+                  <h3>
+                    <a href="{{ path('front_accommodation_show', {id: accommodation.id}) }}">
+                      {{ accommodation.name }}
                     </a>
+                  </h3>
+
+                  <p class="mb-1">
+                    <i class="icon-home"></i> {{ accommodation.type }}
+                  </p>
+
+                  <p class="mb-1">
+                    <i class="icon-map-o"></i> {{ accommodation.address }}
+                  </p>
+
+                  <p class="price">
+                    <span class="from">From</span>
+                    <span class="price-per-price">{{ accommodation.price }}€</span>
+                    <span class="per">/night</span>
+                  </p>
+
+                  <p class="mt-2 mb-0">
+                    <small class="text-muted">
+                      {{ accommodation.rooms|length }} room(s)
+                    </small>
+                  </p>
                 </div>
+              </div>
             </div>
-        </div>
-        {% else %}
-        <div class="col-12">
-            <div class="alert alert-warning text-center">
-                Aucun hébergement disponible
+          {% else %}
+            <div class="col-12 ftco-animate">
+              <p>No accommodations available for this destination.</p>
             </div>
+          {% endfor %}
         </div>
-        {% endfor %}
+      </div>
+
     </div>
+  </div>
 </section>
 
 {% endblock %}

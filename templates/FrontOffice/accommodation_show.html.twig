@@ -1,62 +1,103 @@
-{% extends 'base.html.twig' %}
-
-{% block title %}{{ accommodation.name }}{% endblock %}
+{% extends 'FrontOffice/base_front.html.twig' %}
 
 {% block body %}
 
-<section class="bg-primary text-white py-5">
-    <div class="container text-center">
-        <h1 class="display-4">{{ accommodation.name }}</h1>
-        <p class="lead">{{ accommodation.destination.name }}</p>
+{% set accImage = accommodation.imageName ? vich_uploader_asset(accommodation, 'imageFile') : asset('FrontOffice/images/hotel-1.jpg') %}
+
+<div class="hero-wrap js-fullheight" style="background-image: url('{{ accImage }}');">
+  <div class="overlay"></div>
+  <div class="container">
+    <div class="row no-gutters slider-text js-fullheight align-items-center justify-content-center">
+      <div class="col-md-9 ftco-animate text-center">
+        <h1 class="mb-3 bread">{{ accommodation.name }}</h1>
+        <p class="breadcrumbs">
+          {% if accommodation.destination %}
+            <span class="mr-2">
+              <a href="{{ path('front_destination_show', {id: accommodation.destination.id}) }}">
+                {{ accommodation.destination.name }}
+              </a>
+            </span>
+          {% endif %}
+          <span>{{ accommodation.type }}</span>
+        </p>
+      </div>
     </div>
-</section>
+  </div>
+</div>
 
-<section class="container my-5">
+<section class="ftco-section ftco-degree-bg">
+  <div class="container">
+    <div class="row">
 
-    <!-- Description -->
-    <div class="mb-5">
-        <h3>Description</h3>
-        <p>{{ accommodation.description }}</p>
-    </div>
+      <!-- LEFT INFO -->
+      <div class="col-lg-4 sidebar ftco-animate">
+        <div class="sidebar-wrap bg-light">
+          <h3 class="heading mb-4">Details</h3>
 
-    <!-- Amenities -->
-    <div class="mb-5">
-        <h3>Équipements</h3>
-        <div class="row">
-            {% for aa in amenities %}
-            <div class="col-md-4 mb-2">
-                <span class="badge bg-primary p-2 w-100">
-                    <i class='bx bx-check'></i> {{ aa.amenity.name }}
-                </span>
-            </div>
-            {% else %}
-            <p>Aucun équipement disponible</p>
-            {% endfor %}
+          <p><strong>Type:</strong> {{ accommodation.type }}</p>
+          <p><strong>Address:</strong> {{ accommodation.address }}</p>
+          <p><strong>Price:</strong> {{ accommodation.price }}€ / night</p>
+
+          {% if accommodation.destination %}
+            <p><strong>Destination:</strong> {{ accommodation.destination.name }}</p>
+          {% endif %}
+
+          <hr>
+
+          <h4 class="mb-2">Amenities</h4>
+          {% if amenities and amenities|length > 0 %}
+            <ul class="list-unstyled">
+              {# AccommodationAmenity objects: try to display amenity name if exists #}
+              {% for aa in amenities %}
+                <li>
+                  <i class="icon-check"></i>
+                  {% if aa.amenity is defined and aa.amenity %}
+                    {{ aa.amenity.name ?? 'Amenity' }}
+                  {% else %}
+                    Amenity
+                  {% endif %}
+                </li>
+              {% endfor %}
+            </ul>
+          {% else %}
+            <p class="text-muted">No amenities listed.</p>
+          {% endif %}
         </div>
-    </div>
+      </div>
 
-    <!-- Rooms -->
-    <div>
-        <h3>Chambres disponibles</h3>
-        <div class="row">
+      <!-- RIGHT ROOMS -->
+      <div class="col-lg-8 ftco-animate">
+        <h3 class="mb-4">Available rooms</h3>
+
+        {% if rooms and rooms|length > 0 %}
+          <div class="row">
             {% for room in rooms %}
-            <div class="col-md-4 mb-4">
-                <div class="card shadow-sm hover-card">
-                    <div class="card-body">
-                        <h5 class="card-title">{{ room.name }}</h5>
-                        <p class="text-muted">{{ room.capacity }} personnes</p>
-                        <h4 class="text-primary">{{ room.price }}€ / nuit</h4>
-                    </div>
-                </div>
-            </div>
-            {% else %}
-            <div class="alert alert-warning">
-                Aucune chambre disponible
-            </div>
-            {% endfor %}
-        </div>
-    </div>
+              <div class="col-md-6 mb-4">
+                <div class="hotel-room rounded bg-light p-3">
+                  <h5 class="mb-2">{{ room.name ?? 'Room' }}</h5>
 
+                  {% if room.price is defined %}
+                    <p class="mb-1"><strong>{{ room.price }}€</strong> / night</p>
+                  {% endif %}
+
+                  {% if room.capacity is defined %}
+                    <p class="mb-1">Capacity: {{ room.capacity }}</p>
+                  {% endif %}
+
+                  {% if room.description is defined and room.description %}
+                    <p class="text-muted small mb-0">{{ room.description }}</p>
+                  {% endif %}
+                </div>
+              </div>
+            {% endfor %}
+          </div>
+        {% else %}
+          <p>No available rooms right now.</p>
+        {% endif %}
+      </div>
+
+    </div>
+  </div>
 </section>
 
 {% endblock %}

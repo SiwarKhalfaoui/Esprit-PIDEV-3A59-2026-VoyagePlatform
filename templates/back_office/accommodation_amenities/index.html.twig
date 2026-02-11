@@ -1,19 +1,19 @@
 {% extends 'base_admin.html.twig' %}
 
-{% block title %}Gestion des Hébergements{% endblock %}
+{% block title %}Équipements par Hébergement{% endblock %}
 
 {% block body %}
 <div class="content-header">
     <div class="container-fluid">
         <div class="row mb-2">
             <div class="col-sm-6">
-                <h1 class="m-0">Gestion des Hébergements</h1>
-                <p class="text-muted">{{ accommodations|length }} hébergement(s) trouvé(s)</p>
+                <h1 class="m-0">Équipements par Hébergement</h1>
+                <p class="text-muted">{{ accommodations|length }} hébergement(s)</p>
             </div>
             <div class="col-sm-6">
                 <div class="float-right">
-                    <a href="{{ path('dest_accommodations_new') }}" class="btn btn-primary">
-                        <i class="bx bx-plus"></i> Nouvel hébergement
+                    <a href="{{ path('dest_accommodations_index') }}" class="btn btn-secondary">
+                        <i class="bx bx-building-house"></i> Tous les hébergements
                     </a>
                 </div>
             </div>
@@ -23,100 +23,93 @@
 
 <section class="content">
     <div class="container-fluid">
+        <div class="card shadow-sm">
+            <div class="card-body">
 
-        <div class="row">
-            {% for accommodation in accommodations %}
-                <div class="col-md-6 col-lg-4 mb-4">
-                    <div class="card h-100 shadow-sm hover-shadow">
+                {% if accommodations|length > 0 %}
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle">
+                            <thead>
+                                <tr>
+                                    <th>Hébergement</th>
+                                    <th>Destination</th>
+                                    <th>Équipements</th>
+                                    <th class="text-end">Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for accommodation in accommodations %}
+                                    <tr>
+                                        <td>
+                                            <div class="d-flex align-items-center gap-2">
+                                                {% if accommodation.imageName %}
+                                                    <img src="{{ vich_uploader_asset(accommodation, 'imageFile') }}"
+                                                         alt="{{ accommodation.name }}"
+                                                         style="width:48px;height:48px;object-fit:cover;border-radius:8px;">
+                                                {% else %}
+                                                    <div class="d-flex align-items-center justify-content-center text-white"
+                                                         style="width:48px;height:48px;border-radius:8px;background:linear-gradient(135deg,#667eea,#764ba2);">
+                                                        <i class="bx bx-home"></i>
+                                                    </div>
+                                                {% endif %}
 
-                        <!-- Accommodation Image -->
-                        {% if accommodation.imageName %}
-                            <img src="{{ vich_uploader_asset(accommodation, 'imageFile') }}" 
-                                 class="card-img-top" 
-                                 alt="{{ accommodation.name }}"
-                                 style="height:200px; object-fit:cover;">
-                        {% else %}
-                            <div class="d-flex align-items-center justify-content-center text-white"
-                                 style="height:200px; background: linear-gradient(135deg,#667eea,#764ba2);">
-                                <i class="bx bx-home" style="font-size:4rem;"></i>
-                            </div>
-                        {% endif %}
+                                                <div>
+                                                    <div class="fw-bold">{{ accommodation.name }}</div>
+                                                    <small class="text-muted">{{ accommodation.type }}</small>
+                                                </div>
+                                            </div>
+                                        </td>
 
-                        <!-- Badge Type -->
-                        <div class="position-absolute top-0 end-0 m-3">
-                            <span class="badge bg-info">{{ accommodation.type }}</span>
-                        </div>
+                                        <td>
+                                            {% if accommodation.destination %}
+                                                <span class="badge bg-secondary">{{ accommodation.destination.name }}</span>
+                                            {% else %}
+                                                —
+                                            {% endif %}
+                                        </td>
 
-                        <div class="card-body">
-                            <h5 class="card-title">{{ accommodation.name }}</h5>
+                                        <td>
+                                            {# accommodation.amenity is a collection of AccommodationAmenity #}
+                                            {% if accommodation.amenity is defined and accommodation.amenity|length > 0 %}
+                                                {% for aa in accommodation.amenity %}
+                                                    {% if aa.amenity %}
+                                                        <span class="badge bg-info mb-1">{{ aa.amenity.name }}</span>
+                                                    {% endif %}
+                                                {% endfor %}
+                                            {% else %}
+                                                <span class="text-muted">Aucun équipement</span>
+                                            {% endif %}
+                                        </td>
 
-                            <!-- Info -->
-                            <div class="mb-2">
-                                <i class="bx bx-map-pin text-primary"></i>
-                                <small class="text-muted">{{ accommodation.address }}</small>
-                            </div>
+                                        <td class="text-end">
+                                            <a href="{{ path('dest_accommodations_manage_amenities', {id: accommodation.id}) }}"
+                                               class="btn btn-sm btn-primary">
+                                                <i class="bx bx-cog"></i> Gérer
+                                            </a>
 
-                            <div class="mb-2">
-                                <i class="bx bx-money text-success"></i>
-                                <strong class="text-primary">{{ accommodation.price }}€</strong> / nuit
-                            </div>
-
-                            {% if accommodation.destination %}
-                            <div class="mb-2">
-                                <i class="bx bx-location-plus text-warning"></i>
-                                <span class="badge bg-secondary">{{ accommodation.destination.name }}</span>
-                            </div>
-                            {% endif %}
-
-                            <div class="mb-2">
-                                <i class="bx bx-door-open"></i>
-                                <span class="badge bg-info">{{ accommodation.rooms|length }} chambre(s)</span>
-                            </div>
-                        </div>
-
-                        <!-- Actions -->
-                        <div class="card-footer bg-transparent">
-                            <div class="d-flex gap-1 mb-2">
-                                <a href="{{ path('dest_accommodations_show', {id: accommodation.id}) }}"
-                                   class="btn btn-sm btn-outline-primary flex-fill">
-                                    <i class="bx bx-show"></i> Voir
-                                </a>
-
-                                <a href="{{ path('dest_accommodations_edit', {id: accommodation.id}) }}"
-                                   class="btn btn-sm btn-outline-warning flex-fill">
-                                    <i class="bx bx-edit"></i> Modifier
-                                </a>
-                            </div>
-
-                            {{ include('back_office/accommodations/_delete_form.html.twig', { accommodation: accommodation }) }}
-                        </div>
-
+                                            <a href="{{ path('dest_accommodations_show', {id: accommodation.id}) }}"
+                                               class="btn btn-sm btn-outline-primary">
+                                                <i class="bx bx-show"></i> Voir
+                                            </a>
+                                        </td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
                     </div>
-                </div>
-            {% else %}
-                <div class="col-12">
-                    <div class="alert alert-info text-center">
+                {% else %}
+                    <div class="alert alert-info text-center mb-0">
                         <i class="bx bx-info-circle" style="font-size:3rem;"></i>
                         <h4 class="mt-3">Aucun hébergement trouvé</h4>
-                        <p>Ajoutez votre premier hébergement pour commencer.</p>
+                        <p>Créez d'abord un hébergement, ensuite vous pourrez lui ajouter des équipements.</p>
                         <a href="{{ path('dest_accommodations_new') }}" class="btn btn-primary">
                             <i class="bx bx-plus"></i> Ajouter un hébergement
                         </a>
                     </div>
-                </div>
-            {% endfor %}
-        </div>
+                {% endif %}
 
+            </div>
+        </div>
     </div>
 </section>
-
-<style>
-.hover-shadow {
-    transition: all 0.3s ease;
-}
-.hover-shadow:hover {
-    transform: translateY(-5px);
-    box-shadow: 0 10px 30px rgba(0,0,0,0.2) !important;
-}
-</style>
 {% endblock %}

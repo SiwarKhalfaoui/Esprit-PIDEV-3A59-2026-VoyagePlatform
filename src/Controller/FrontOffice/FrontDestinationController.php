@@ -41,7 +41,7 @@ class FrontDestinationController extends AbstractController
             'destination' => $destination
         ]);
 
-        return $this->render('front_office/destinations/show.html.twig', [
+        return $this->render('FrontOffice/destination_show.html.twig', [
             'destination' => $destination,
             'accommodations' => $accommodations,
         ]);
@@ -65,7 +65,7 @@ class FrontDestinationController extends AbstractController
             'isAvailable' => true
         ]);
 
-        return $this->render('front_office/accommodations/show.html.twig', [
+        return $this->render('FrontOffice/accommodation_show.html.twig', [
             'accommodation' => $accommodation,
             'rooms' => $availableRooms,
             'amenities' => $accommodation->getAmenity(), // AccommodationAmenity relation

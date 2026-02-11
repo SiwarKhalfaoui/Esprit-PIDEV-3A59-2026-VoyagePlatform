@@ -5,8 +5,11 @@ namespace App\Entity;
 use App\Repository\DestinationRepository;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
+use Symfony\Component\HttpFoundation\File\File;
+use Vich\UploaderBundle\Mapping\Annotation as Vich;
 
 #[ORM\Entity(repositoryClass: DestinationRepository::class)]
+#[Vich\Uploadable]
 class Destination
 {
     #[ORM\Id]
@@ -23,8 +26,32 @@ class Destination
     #[ORM\Column(type: Types::TEXT, nullable: true)]
     private ?string $description = null;
 
+    /**
+     * ✅ Stored in DB (this is what Twig was calling: destination.imageName)
+     */
+    #[ORM\Column(length: 255, nullable: true)]
+    private ?string $imageName = null;
+
+    /**
+     * ✅ Not stored in DB. Vich uses it to upload.
+     */
+    #[Vich\UploadableField(mapping: 'destination_images', fileNameProperty: 'imageName')]
+    private ?File $imageFile = null;
+
+    /**
+     * ✅ Needed so Doctrine detects changes when uploading a new file
+     */
+    #[ORM\Column(type: Types::DATETIME_MUTABLE, nullable: true)]
+    private ?\DateTimeInterface $updatedAt = null;
+
     #[ORM\Column(nullable: true)]
     private ?\DateTime $createdat = null;
+
+    public function __construct()
+    {
+        $this->createdat = new \DateTime();
+        $this->updatedAt = new \DateTime();
+    }
 
     public function getId(): ?int
     {
@@ -39,7 +66,6 @@ class Destination
     public function setName(string $name): static
     {
         $this->name = $name;
-
         return $this;
     }
 
@@ -51,7 +77,6 @@ class Destination
     public function setCountry(string $country): static
     {
         $this->country = $country;
-
         return $this;
     }
 
@@ -63,7 +88,45 @@ class Destination
     public function setDescription(?string $description): static
     {
         $this->description = $description;
+        return $this;
+    }
 
+    public function getImageName(): ?string
+    {
+        return $this->imageName;
+    }
+
+    public function setImageName(?string $imageName): static
+    {
+        $this->imageName = $imageName;
+        return $this;
+    }
+
+    public function getImageFile(): ?File
+    {
+        return $this->imageFile;
+    }
+
+    public function setImageFile(?File $imageFile = null): static
+    {
+        $this->imageFile = $imageFile;
+
+        if ($imageFile !== null) {
+            // ✅ forces Doctrine update
+            $this->updatedAt = new \DateTime();
+        }
+
+        return $this;
+    }
+
+    public function getUpdatedAt(): ?\DateTimeInterface
+    {
+        return $this->updatedAt;
+    }
+
+    public function setUpdatedAt(?\DateTimeInterface $updatedAt): static
+    {
+        $this->updatedAt = $updatedAt;
         return $this;
     }
 
@@ -75,7 +138,6 @@ class Destination
     public function setCreatedat(?\DateTime $createdat): static
     {
         $this->createdat = $createdat;
-
         return $this;
     }
 }

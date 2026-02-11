@@ -3,6 +3,8 @@
 namespace App\Entity;
 
 use App\Repository\UserRepository;
+use Doctrine\Common\Collections\ArrayCollection;
+use Doctrine\Common\Collections\Collection;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Bridge\Doctrine\Validator\Constraints\UniqueEntity;
 use Symfony\Component\Security\Core\User\PasswordAuthenticatedUserInterface;
@@ -49,6 +51,31 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
 
     #[ORM\Column]
     private bool $isVerified = false;
+
+    /**
+     * @var Collection<int, UserPreference>
+     */
+    #[ORM\OneToMany(targetEntity: UserPreference::class, mappedBy: 'user')]
+    private Collection $userPreferences;
+
+    /**
+     * @var Collection<int, UserBehavior>
+     */
+    #[ORM\OneToMany(targetEntity: UserBehavior::class, mappedBy: 'user')]
+    private Collection $userBehaviors;
+
+    /**
+     * @var Collection<int, Recommendation>
+     */
+    #[ORM\OneToMany(targetEntity: Recommendation::class, mappedBy: 'user')]
+    private Collection $recommendations;
+
+    public function __construct()
+    {
+        $this->userPreferences = new ArrayCollection();
+        $this->userBehaviors = new ArrayCollection();
+        $this->recommendations = new ArrayCollection();
+    }
 
     // --- GETTERS & SETTERS ---
 
@@ -97,6 +124,96 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     public function setIsVerified(bool $isVerified): static
     {
         $this->isVerified = $isVerified;
+
+        return $this;
+    }
+
+    /**
+     * @return Collection<int, UserPreference>
+     */
+    public function getUserPreferences(): Collection
+    {
+        return $this->userPreferences;
+    }
+
+    public function addUserPreference(UserPreference $userPreference): static
+    {
+        if (!$this->userPreferences->contains($userPreference)) {
+            $this->userPreferences->add($userPreference);
+            $userPreference->setUser($this);
+        }
+
+        return $this;
+    }
+
+    public function removeUserPreference(UserPreference $userPreference): static
+    {
+        if ($this->userPreferences->removeElement($userPreference)) {
+            // set the owning side to null (unless already changed)
+            if ($userPreference->getUser() === $this) {
+                $userPreference->setUser(null);
+            }
+        }
+
+        return $this;
+    }
+
+    /**
+     * @return Collection<int, UserBehavior>
+     */
+    public function getUserBehaviors(): Collection
+    {
+        return $this->userBehaviors;
+    }
+
+    public function addUserBehavior(UserBehavior $userBehavior): static
+    {
+        if (!$this->userBehaviors->contains($userBehavior)) {
+            $this->userBehaviors->add($userBehavior);
+            $userBehavior->setUser($this);
+        }
+
+        return $this;
+    }
+
+    public function removeUserBehavior(UserBehavior $userBehavior): static
+    {
+        if ($this->userBehaviors->removeElement($userBehavior)) {
+            // set the owning side to null (unless already changed)
+            if ($userBehavior->getUser() === $this) {
+                $userBehavior->setUser(null);
+            }
+        }
+
+        return $this;
+    }
+
+    /**
+     * @return Collection<int, Recommendation>
+     */
+    public function getRecommendations(): Collection
+    {
+        return $this->recommendations;
+    }
+
+    public function addRecommendation(Recommendation $recommendation): static
+    {
+        if (!$this->recommendations->contains($recommendation)) {
+            $this->recommendations->add($recommendation);
+            $recommendation->setUser($this);
+        }
+
+        return $this;
+    }
+
+    public function removeRecommendation(Recommendation $recommendation): static
+    {
+        if ($this->recommendations->removeElement($recommendation)) {
+            // set the owning side to null (unless already changed)
+            if ($recommendation->getUser() === $this) {
+                $recommendation->setUser(null);
+            }
+        }
 
         return $this;
     }

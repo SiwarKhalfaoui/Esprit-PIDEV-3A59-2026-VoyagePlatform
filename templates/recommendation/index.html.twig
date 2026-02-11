@@ -1,0 +1,23 @@
+<h1>My Recommendations</h1>
+
+<table border="1">
+    <tr>
+        <th>User</th>
+        <th>Destination</th>
+        <th>Score</th>
+    </tr>
+
+    {% for rec in recommendations %}
+        <tr>
+            <td>{{ rec.user.email }}</td>
+            <td>{{ rec.destination.name }}</td>
+            <td>{{ rec.score }}</td>
+            <td>
+    <a href="{{ path('app_recommendation_edit', {id: rec.id}) }}">Edit</a>
+    <a href="{{ path('app_recommendation_delete', {id: rec.id}) }}"
+       onclick="return confirm('Are you sure?')">Delete</a>
+</td>
+
+        </tr>
+    {% endfor %}
+</table>

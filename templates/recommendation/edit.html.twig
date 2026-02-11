@@ -1,0 +1,13 @@
+<h1>Edit Recommendation</h1>
+
+<form method="post">
+    <label>Score</label>
+    <input type="number" name="score" value="{{ rec.score }}" step="0.1">
+
+    <label>Reason</label>
+    <input type="text" name="reason" value="{{ rec.reason }}">
+
+    <button type="submit">Update</button>
+</form>
+
+

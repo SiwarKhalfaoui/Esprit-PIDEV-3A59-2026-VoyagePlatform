@@ -1,0 +1,44 @@
+{% extends 'base_admin.html.twig' %}
+
+{% block title %}Détails équipement{% endblock %}
+
+{% block body %}
+<div class="content-header">
+    <div class="container-fluid">
+        <h1>Détails de l'équipement</h1>
+    </div>
+</div>
+
+<section class="content">
+    <div class="container-fluid">
+        <div class="card shadow">
+            <div class="card-body">
+                <table class="table">
+                    <tr>
+                        <th>ID</th>
+                        <td>{{ amenity.id }}</td>
+                    </tr>
+                    <tr>
+                        <th>Nom</th>
+                        <td>{{ amenity.name ?? '—' }}</td>
+                    </tr>
+                    <tr>
+                        <th>Nombre d'hébergements</th>
+                        <td>{{ amenity.accommodationAmenities|length }}</td>
+                    </tr>
+                </table>
+
+                <div class="mt-3">
+                    <a href="{{ path('dest_amenities_edit', {id: amenity.id}) }}" class="btn btn-warning">
+                        <i class="bx bx-edit"></i> Modifier
+                    </a>
+                    <a href="{{ path('dest_amenities_index') }}" class="btn btn-secondary">
+                        Retour
+                    </a>
+                    {{ include('back_office/amenities/_delete_form.html.twig', {amenity: amenity}) }}
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

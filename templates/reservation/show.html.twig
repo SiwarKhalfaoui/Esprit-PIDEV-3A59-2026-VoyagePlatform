@@ -1,0 +1,103 @@
+{% extends 'base.html.twig' %}
+{% block title %}Réservation #{{ reservation.id }}{% endblock %}
+
+{# Use a full-page layout instead of the 2‑panel card from base.html.twig #}
+{% block layout %}
+
+<div class="container py-5">
+
+  {# Header #}
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+      <h1 class="fw-bold mb-0">🧾 Réservation #{{ reservation.id }}</h1>
+      <p class="text-muted mb-0">Détails de votre réservation</p>
+    </div>
+
+    <div class="d-flex gap-2">
+      <a href="{{ path('app_reservation_index') }}" class="btn btn-outline-secondary">
+        <i class="bi bi-arrow-left"></i> Retour à la liste
+      </a>
+      <a href="{{ path('app_reservation_edit', {'id': reservation.id}) }}" class="btn btn-accent">
+        <i class="bi bi-pencil"></i> Modifier
+      </a>
+    </div>
+  </div>
+
+  {# Card with details #}
+  <div class="card shadow-sm border-0">
+    <div class="card-body p-4">
+      <div class="row g-4">
+
+        <div class="col-md-6">
+          <h6 class="text-muted mb-1">Voyage</h6>
+          <div class="fw-semibold">
+            {{ reservation.trip ? reservation.trip.destination : '—' }}
+          </div>
+        </div>
+
+        <div class="col-md-3">
+          <h6 class="text-muted mb-1">Date de réservation</h6>
+          <div>
+            {{ reservation.dateReservation ? reservation.dateReservation|date('Y-m-d H:i') : '—' }}
+          </div>
+        </div>
+
+        <div class="col-md-3">
+          <h6 class="text-muted mb-1">Statut</h6>
+          <div>
+            {% set badge = {
+              'pending':'warning text-dark',
+              'confirmed':'success',
+              'cancelled':'danger'
+            }[reservation.status]|default('secondary') %}
+            <span class="badge bg-{{ badge }}">{{ reservation.status|capitalize }}</span>
+          </div>
+        </div>
+
+        <div class="col-md-3">
+          <h6 class="text-muted mb-1">Nombre de personnes</h6>
+          <div class="fw-semibold">{{ reservation.nbPersons }}</div>
+        </div>
+
+        <div class="col-md-3">
+          <h6 class="text-muted mb-1">Méthode de paiement</h6>
+          <div>{{ reservation.paymentMethod|capitalize }}</div>
+        </div>
+
+        <div class="col-md-3">
+          <h6 class="text-muted mb-1">Total</h6>
+          <div class="fw-bold">{{ reservation.totalPrice }} <span class="text-muted">DT</span></div>
+        </div>
+
+      </div>
+
+      {# Divider #}
+      <hr class="my-4">
+
+      {# Actions #}
+      <div class="d-flex gap-2">
+        <a href="{{ path('app_reservation_edit', {'id': reservation.id}) }}" class="btn btn-accent">
+          <i class="bi bi-pencil"></i> Modifier
+        </a>
+
+        <form
+          method="post"
+          action="{{ path('app_reservation_delete', {'id': reservation.id}) }}"
+          onsubmit="return confirm('Confirmer la suppression ?');"
+          class="d-inline-block"
+        >
+          <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ reservation.id) }}">
+          <button class="btn btn-outline-danger">
+            <i class="bi bi-trash"></i> Supprimer
+          </button>
+        </form>
+
+        <a href="{{ path('app_reservation_index') }}" class="btn btn-outline-secondary ms-auto">
+          <i class="bi bi-arrow-left"></i> Retour à la liste
+        </a>
+      </div>
+    </div>
+  </div>
+</div>
+
+{% endblock %}

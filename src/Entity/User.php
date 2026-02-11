@@ -27,7 +27,6 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     private array $roles = [];
 
     #[ORM\Column]
-    #[Assert\NotBlank(message: "Le mot de passe est obligatoire")]
     #[Assert\Length(min: 6, minMessage: "Le mot de passe doit faire au moins 6 caractères")]
     private ?string $password = null;
 
@@ -39,9 +38,14 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     #[Assert\NotBlank(message: "Le prénom est obligatoire")]
     private ?string $prenom = null;
 
-    #[ORM\Column(length: 20)]
-    #[Assert\NotBlank(message: "Le téléphone est obligatoire")]
+    #[ORM\Column(length: 20, nullable: true)]
     private ?string $tel = null;
+
+    #[ORM\Column(length: 100, nullable: true)]
+    private ?string $googleId = null;
+
+    #[ORM\Column(length: 100, nullable: true)]
+    private ?string $facebookId = null;
 
     #[ORM\Column]
     private bool $isVerified = false;
@@ -66,7 +70,11 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     public function getPrenom(): ?string { return $this->prenom; }
     public function setPrenom(string $prenom): static { $this->prenom = $prenom; return $this; }
     public function getTel(): ?string { return $this->tel; }
-    public function setTel(string $tel): static { $this->tel = $tel; return $this; }
+    public function setTel(?string $tel): static { $this->tel = $tel; return $this; }
+    public function getGoogleId(): ?string { return $this->googleId; }
+    public function setGoogleId(?string $googleId): static { $this->googleId = $googleId; return $this; }
+    public function getFacebookId(): ?string { return $this->facebookId; }
+    public function setFacebookId(?string $facebookId): static { $this->facebookId = $facebookId; return $this; }
 
     // --- MAGIE POUR LE FORMULAIRE (RÔLE UNIQUE) ---
 

@@ -19,9 +19,10 @@ security:
             lazy: true
             provider: app_user_provider
 
-            # 3. Activation de votre Authenticator personnalisé
-            # Cela remplace "form_login"
-            custom_authenticator: App\Security\AppCustomAuthenticator
+            # 3. Activation des Authenticators (formulaire + OAuth Google/Facebook)
+            custom_authenticators:
+                - App\Security\AppCustomAuthenticator
+                - App\Security\GoogleFacebookAuthenticator
 
             # 4. Point d'entrée (Entry Point)
             # Indispensable quand on n'utilise pas form_login standard.
@@ -44,3 +45,4 @@ security:
         # Note : Pas besoin de bloquer /login ou /register ici, car les firewalls laissent passer les anonymes par défaut s'il n'y a pas de règle 'PUBLIC_ACCESS' explicite contraire, mais c'est une bonne pratique de les laisser ouverts.
         - { path: ^/login, roles: PUBLIC_ACCESS }
         - { path: ^/register, roles: PUBLIC_ACCESS }
+        - { path: ^/connect, roles: PUBLIC_ACCESS }

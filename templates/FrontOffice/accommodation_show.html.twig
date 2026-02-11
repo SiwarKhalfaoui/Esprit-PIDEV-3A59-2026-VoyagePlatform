@@ -1,0 +1,62 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ accommodation.name }}{% endblock %}
+
+{% block body %}
+
+<section class="bg-primary text-white py-5">
+    <div class="container text-center">
+        <h1 class="display-4">{{ accommodation.name }}</h1>
+        <p class="lead">{{ accommodation.destination.name }}</p>
+    </div>
+</section>
+
+<section class="container my-5">
+
+    <!-- Description -->
+    <div class="mb-5">
+        <h3>Description</h3>
+        <p>{{ accommodation.description }}</p>
+    </div>
+
+    <!-- Amenities -->
+    <div class="mb-5">
+        <h3>Équipements</h3>
+        <div class="row">
+            {% for aa in amenities %}
+            <div class="col-md-4 mb-2">
+                <span class="badge bg-primary p-2 w-100">
+                    <i class='bx bx-check'></i> {{ aa.amenity.name }}
+                </span>
+            </div>
+            {% else %}
+            <p>Aucun équipement disponible</p>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- Rooms -->
+    <div>
+        <h3>Chambres disponibles</h3>
+        <div class="row">
+            {% for room in rooms %}
+            <div class="col-md-4 mb-4">
+                <div class="card shadow-sm hover-card">
+                    <div class="card-body">
+                        <h5 class="card-title">{{ room.name }}</h5>
+                        <p class="text-muted">{{ room.capacity }} personnes</p>
+                        <h4 class="text-primary">{{ room.price }}€ / nuit</h4>
+                    </div>
+                </div>
+            </div>
+            {% else %}
+            <div class="alert alert-warning">
+                Aucune chambre disponible
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+</section>
+
+{% endblock %}

@@ -24,6 +24,7 @@ use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\HttpFoundation\File\Exception\FileException;
 use Symfony\Component\Routing\Annotation\Route;
 
 #[Route('/dest')]
@@ -110,6 +111,10 @@ class DestinationController extends AbstractController
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {
+            $imageFile = $form->get('imageFile')->getData();
+            if ($imageFile) {
+                $accommodation->setImageFile($imageFile);
+            }
             $em->persist($accommodation);
             $em->flush();
             return $this->redirectToRoute('dest_accommodations_index');
@@ -135,6 +140,10 @@ class DestinationController extends AbstractController
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {
+            $imageFile = $form->get('imageFile')->getData();
+            if ($imageFile) {
+                $accommodation->setImageFile($imageFile);
+            }
             $em->flush();
             return $this->redirectToRoute('dest_accommodations_index');
         }

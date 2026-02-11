@@ -10,6 +10,7 @@ use Symfony\Component\OptionsResolver\OptionsResolver;
 use Symfony\Component\Form\Extension\Core\Type\TextType;
 use Symfony\Component\Form\Extension\Core\Type\NumberType;
 use Symfony\Bridge\Doctrine\Form\Type\EntityType;
+use Vich\UploaderBundle\Form\Type\VichFileType;
 
 class AccommodationType extends AbstractType
 {
@@ -31,8 +32,17 @@ class AccommodationType extends AbstractType
             ])
             ->add('destination', EntityType::class, [
                 'class' => Destination::class,
-                'choice_label' => 'name', // Display destination name in select
+                'choice_label' => 'name',
                 'label' => 'Destination',
+            ])
+            ->add('imageFile', VichFileType::class, [
+                'label' => 'Image (JPG, PNG)',
+                'required' => false,
+                'allow_delete' => true,
+                'delete_label' => 'Supprimer l\'image',
+                'download_uri' => false,
+                'image_uri' => true,
+                'asset_helper' => true,
             ]);
     }
 

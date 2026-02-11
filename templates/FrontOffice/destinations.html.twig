@@ -1,0 +1,68 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Destinations{% endblock %}
+
+{% block body %}
+
+<!-- Hero Section -->
+<section class="bg-primary text-white py-5">
+    <div class="container text-center">
+        <h1 class="display-4">Explorez nos destinations</h1>
+        <p class="lead">Découvrez les plus beaux endroits pour votre séjour</p>
+    </div>
+</section>
+
+<section class="container my-5">
+    <div class="row">
+        {% for destination in destinations %}
+        <div class="col-md-6 col-lg-4 mb-4">
+            <div class="card h-100 shadow-sm hover-card">
+
+                {% if destination.imageName %}
+                    <img src="{{ asset('uploads/destinations/' ~ destination.imageName) }}"
+                         class="card-img-top"
+                         style="height: 220px; object-fit: cover;">
+                {% else %}
+                    <div class="bg-gradient-primary text-white d-flex align-items-center justify-content-center"
+                         style="height: 220px;">
+                        <i class='bx bx-map' style="font-size: 4rem;"></i>
+                    </div>
+                {% endif %}
+
+                <div class="card-body">
+                    <h5 class="card-title">{{ destination.name }}</h5>
+                    <p class="text-muted">{{ destination.country }}</p>
+                </div>
+
+                <div class="card-footer bg-transparent">
+                    <a href="{{ path('front_destination_show', {id: destination.id}) }}"
+                       class="btn btn-primary w-100">
+                        <i class='bx bx-right-arrow-circle'></i> Voir les hébergements
+                    </a>
+                </div>
+            </div>
+        </div>
+        {% else %}
+        <div class="col-12">
+            <div class="alert alert-info text-center">
+                <h4>Aucune destination disponible</h4>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</section>
+
+<style>
+.hover-card {
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+.hover-card:hover {
+    transform: translateY(-10px);
+    box-shadow: 0 15px 40px rgba(0,0,0,0.15) !important;
+}
+.bg-gradient-primary {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+}
+</style>
+
+{% endblock %}

@@ -1,0 +1,131 @@
+{% extends 'base_admin.html.twig' %}
+
+{% block title %}Modifier chambre{% endblock %}
+
+{% block body %}
+
+<div class="content-header">
+    <div class="container-fluid">
+        <h1 class="m-0">Modifier la chambre</h1>
+    </div>
+</div>
+
+<section class="content">
+    <div class="container-fluid">
+        <div class="row justify-content-center">
+            <div class="col-lg-10">
+
+                <div class="card card-warning">
+
+                    <div class="card-header">
+                        <h3 class="card-title">
+                            <i class="fas fa-edit"></i> Formulaire de modification
+                        </h3>
+                    </div>
+
+                    <div class="card-body">
+
+                        {{ form_start(form, {
+                            'attr': {
+                                'class': 'needs-validation',
+                                'novalidate': 'novalidate'
+                            }
+                        }) }}
+
+                        <div class="row">
+
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    {{ form_label(form.roomnumber) }}
+                                    {{ form_widget(form.roomnumber, {
+                                        'attr': {
+                                            'class': 'form-control',
+                                            'placeholder': 'Numéro de chambre'
+                                        }
+                                    }) }}
+                                    {{ form_errors(form.roomnumber) }}
+                                </div>
+                            </div>
+
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    {{ form_label(form.capacity) }}
+                                    {{ form_widget(form.capacity, {
+                                        'attr': {
+                                            'class': 'form-control',
+                                            'placeholder': 'Capacité (nombre de personnes)'
+                                        }
+                                    }) }}
+                                    {{ form_errors(form.capacity) }}
+                                </div>
+                            </div>
+
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    {{ form_label(form.price) }}
+                                    {{ form_widget(form.price, {
+                                        'attr': {
+                                            'class': 'form-control',
+                                            'placeholder': 'Prix par nuit',
+                                            'step': '0.01'
+                                        }
+                                    }) }}
+                                    {{ form_errors(form.price) }}
+                                </div>
+                            </div>
+
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    {{ form_label(form.accommodation) }}
+                                    {{ form_widget(form.accommodation, {
+                                        'attr': {
+                                            'class': 'form-control'
+                                        }
+                                    }) }}
+                                    {{ form_errors(form.accommodation) }}
+                                </div>
+                            </div>
+
+                            <div class="col-md-12">
+                                <div class="form-group">
+                                    <div class="form-check">
+                                        {{ form_widget(form.isAvailable, {
+                                            'attr': {
+                                                'class': 'form-check-input'
+                                            }
+                                        }) }}
+                                        {{ form_label(form.isAvailable, null, {
+                                            'label_attr': {
+                                                'class': 'form-check-label'
+                                            }
+                                        }) }}
+                                    </div>
+                                    {{ form_errors(form.isAvailable) }}
+                                </div>
+                            </div>
+
+                        </div>
+
+                        <div class="mt-4">
+                            <button type="submit" class="btn btn-warning">
+                                <i class="bx bx-edit"></i> Mettre à jour
+                            </button>
+
+                            <a href="{{ path('dest_rooms_index') }}"
+                               class="btn btn-secondary ml-2">
+                                Annuler
+                            </a>
+                        </div>
+
+                        {{ form_end(form) }}
+
+                    </div>
+
+                </div>
+
+            </div>
+        </div>
+    </div>
+</section>
+
+{% endblock %}

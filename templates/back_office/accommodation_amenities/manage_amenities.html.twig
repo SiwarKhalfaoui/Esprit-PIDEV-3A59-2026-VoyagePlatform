@@ -1,0 +1,40 @@
+{% extends 'base_admin.html.twig' %}
+
+{% block title %}Gérer les équipements{% endblock %}
+
+{% block body %}
+<div class="content-header">
+    <div class="container-fluid">
+        <h1 class="m-0">Gérer les équipements</h1>
+        <p class="text-muted mb-0">{{ accommodation.name }} ({{ accommodation.type }})</p>
+    </div>
+</div>
+
+<section class="content">
+    <div class="container-fluid">
+        <div class="card shadow-sm">
+            <div class="card-body">
+
+                {{ form_start(form) }}
+
+                <div class="mb-3">
+                    <h5 class="mb-3">Select amenities for this accommodation:</h5>
+                    {{ form_widget(form.amenities) }}
+                    {{ form_errors(form.amenities) }}
+                </div>
+
+                <button class="btn btn-primary">
+                    <i class="bx bx-save"></i> Save amenities
+                </button>
+
+                <a href="{{ path('dest_accommodations_show', {id: accommodation.id}) }}" class="btn btn-secondary ms-2">
+                    Back
+                </a>
+
+                {{ form_end(form) }}
+
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

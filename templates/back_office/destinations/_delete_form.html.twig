@@ -1,0 +1,9 @@
+<form method="post"
+      action="{{ path('dest_destinations_delete', {id: destination.id}) }}"
+      style="display:inline-block"
+      onsubmit="return confirm('Confirmer la suppression ?');">
+    <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ destination.id) }}">
+    <button class="btn btn-sm btn-danger">
+        <i class="bx bx-trash"></i>
+    </button>
+</form>

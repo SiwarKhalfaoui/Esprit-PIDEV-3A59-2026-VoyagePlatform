@@ -1,0 +1,68 @@
+{% extends 'base_admin.html.twig' %}
+
+{% block title %}Détails chambre{% endblock %}
+
+{% block body %}
+<div class="content-header">
+    <div class="container-fluid">
+        <h1>Détails de la chambre</h1>
+    </div>
+</div>
+
+<section class="content">
+    <div class="container-fluid">
+        <div class="card shadow">
+            <div class="card-body">
+                <table class="table">
+                    <tr>
+                        <th>ID</th>
+                        <td>{{ room.id }}</td>
+                    </tr>
+                    <tr>
+                        <th>Numéro de chambre</th>
+                        <td>{{ room.roomnumber ?? '—' }}</td>
+                    </tr>
+                    <tr>
+                        <th>Capacité</th>
+                        <td>{{ room.capacity ?? '—' }} personne(s)</td>
+                    </tr>
+                    <tr>
+                        <th>Prix par nuit</th>
+                        <td>{{ room.price ?? '—' }}€</td>
+                    </tr>
+                    <tr>
+                        <th>Disponibilité</th>
+                        <td>
+                            {% if room.isAvailable %}
+                                <span class="badge bg-success">✓ Disponible</span>
+                            {% else %}
+                                <span class="badge bg-danger">✗ Occupée</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    <tr>
+                        <th>Hébergement</th>
+                        <td>
+                            {% if room.accommodation %}
+                                {{ room.accommodation.name }}
+                            {% else %}
+                                —
+                            {% endif %}
+                        </td>
+                    </tr>
+                </table>
+
+                <div class="mt-3">
+                    <a href="{{ path('dest_rooms_edit', {id: room.id}) }}" class="btn btn-warning">
+                        <i class="bx bx-edit"></i> Modifier
+                    </a>
+                    <a href="{{ path('dest_rooms_index') }}" class="btn btn-secondary">
+                        Retour
+                    </a>
+                    {{ include('back_office/rooms/_delete_form.html.twig', {room: room}) }}
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

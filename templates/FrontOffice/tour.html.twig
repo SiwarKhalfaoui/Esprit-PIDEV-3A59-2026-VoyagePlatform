@@ -18,41 +18,15 @@
 <section class="ftco-section ftco-degree-bg">
   <div class="container">
     <div class="row">
+
+      {# Sidebar #}
       <div class="col-lg-3 sidebar ftco-animate">
         <div class="sidebar-wrap bg-light ftco-animate">
           <h3 class="heading mb-4">Find City</h3>
-          <form action="#">
+          <form action="{{ path('fo_tour_list') }}" method="get">
             <div class="fields">
               <div class="form-group">
-                <input type="text" class="form-control" placeholder="Destination, City">
-              </div>
-              <div class="form-group">
-                <div class="select-wrap one-third">
-                  <div class="icon"><span class="ion-ios-arrow-down"></span></div>
-                  <select name="" id="" class="form-control" placeholder="Keyword search">
-                    <option value="">Select Location</option>
-                    <option value="">San Francisco USA</option>
-                    <option value="">Berlin Germany</option>
-                    <option value="">London United Kingdom</option>
-                    <option value="">Paris Italy</option>
-                  </select>
-                </div>
-              </div>
-              <div class="form-group">
-                <input type="text" id="checkin_date_from" class="form-control" placeholder="Date from">
-              </div>
-              <div class="form-group">
-                <input type="text" id="checkin_date_to" class="form-control" placeholder="Date to">
-              </div>
-              <div class="form-group">
-                <div class="range-slider">
-                  <span>
-                    <input type="number" value="25000" min="0" max="120000"/> -
-                    <input type="number" value="50000" min="0" max="120000"/>
-                  </span>
-                  <input value="1000" min="0" max="120000" step="500" type="range"/>
-                  <input value="50000" min="0" max="120000" step="500" type="range"/>
-                </div>
+                <input type="text" name="location" class="form-control" placeholder="Destination, City" value="{{ location|default('') }}">
               </div>
               <div class="form-group">
                 <input type="submit" value="Search" class="btn btn-primary py-3 px-5">
@@ -60,36 +34,16 @@
             </div>
           </form>
         </div>
-
-        <div class="sidebar-wrap bg-light ftco-animate">
-          <h3 class="heading mb-4">Star Rating</h3>
-          <form method="post" class="star-rating">
-            {% for i in 0..4 %}
-              <div class="form-check">
-                <input type="checkbox" class="form-check-input" id="star{{ i }}">
-                <label class="form-check-label" for="star{{ i }}">
-                  <p class="rate">
-                    {% for j in 0..4 %}
-                      {% if j <= 4 - i %}
-                        <i class="icon-star"></i>
-                      {% else %}
-                        <i class="icon-star-o"></i>
-                      {% endif %}
-                    {% endfor %}
-                  </p>
-                </label>
-              </div>
-            {% endfor %}
-          </form>
-        </div>
       </div>
 
+      {# Tours Listing #}
       <div class="col-lg-9">
         <div class="row">
-          {% for num in 1..6 %}
-            <div class="col-md-4 ftco-animate">
+          {% for tour in tours %}
+            <div class="col-md-4 ftco-animate mb-4">
               <div class="destination">
-                <a href="#" class="img img-2 d-flex justify-content-center align-items-center" style="background-image: url('{{ asset('FrontOffice/images/destination-' ~ num ~ '.jpg') }}');">
+                <a href="#" class="img img-2 d-flex justify-content-center align-items-center"
+                   style="background-image: url('{{ tour.photos|first ? asset('uploads/tours/' ~ tour.photos|first.image) : asset('FrontOffice/images/default-tour.jpg') }}');">
                   <div class="icon d-flex justify-content-center align-items-center">
                     <span class="icon-search2"></span>
                   </div>
@@ -97,46 +51,82 @@
                 <div class="text p-3">
                   <div class="d-flex">
                     <div class="one">
-                      <h3><a href="#">Paris, Italy</a></h3>
+                      <h3><a href="#">{{ tour.title }}</a></h3>
                       <p class="rate">
-                        <i class="icon-star"></i><i class="icon-star"></i><i class="icon-star"></i><i class="icon-star"></i><i class="icon-star-o"></i>
-                        <span>8 Rating</span>
+                        {% for i in 1..5 %}
+                          {% if i <= tour.rating|default(0) %}
+                            <i class="icon-star"></i>
+                          {% else %}
+                            <i class="icon-star-o"></i>
+                          {% endif %}
+                        {% endfor %}
+                        <span>{{ tour.rating|default('No rating') }} Rating</span>
                       </p>
                     </div>
                     <div class="two">
-                      <span class="price">$200</span>
+                      <span class="price">${{ tour.price }}</span>
                     </div>
                   </div>
-                  <p>Far far away, behind the word mountains, far from the countries</p>
-                  <p class="days"><span>2 days 3 nights</span></p>
+
+                  <p>{{ tour.description|slice(0, 100) ~ (tour.description|length > 100 ? '...' : '') }}</p>
+                  <p class="days"><span>{{ tour.duration }} days</span></p>
                   <hr>
                   <p class="bottom-area d-flex">
-                    <span><i class="icon-map-o"></i> San Francisco, CA</span> 
-                    <span class="ml-auto"><a href="#">Discover</a></span>
+                    <span><i class="icon-map-o"></i> {{ tour.location }}</span>
+                    <span class="ml-auto"><a href="{{ path('fo_tour_detail', {'id': tour.id}) }}">Discover</a>
+
+</span>
                   </p>
                 </div>
               </div>
             </div>
+          {% else %}
+            <div class="col-12 text-center text-muted">
+              No tours found.
+            </div>
           {% endfor %}
         </div>
 
+        {# Pagination #}
         <div class="row mt-5">
           <div class="col text-center">
             <div class="block-27">
               <ul>
-                <li><a href="#">&lt;</a></li>
-                <li class="active"><span>1</span></li>
-                <li><a href="#">2</a></li>
-                <li><a href="#">3</a></li>
-                <li><a href="#">4</a></li>
-                <li><a href="#">5</a></li>
-                <li><a href="#">&gt;</a></li>
+                {# Previous page #}
+                {% if tours.currentPageNumber > 1 %}
+                  <li>
+                    <a href="{{ path('fo_tour_list', {'page': tours.currentPageNumber - 1, 'location': location|default('')}) }}">&lt;</a>
+                  </li>
+                {% else %}
+                  <li class="disabled"><span>&lt;</span></li>
+                {% endif %}
+
+                {# Page numbers #}
+                {% for page in 1..tours.pageCount %}
+                  {% if page == tours.currentPageNumber %}
+                    <li class="active"><span>{{ page }}</span></li>
+                  {% else %}
+                    <li>
+                      <a href="{{ path('fo_tour_list', {'page': page, 'location': location|default('')}) }}">{{ page }}</a>
+                    </li>
+                  {% endif %}
+                {% endfor %}
+
+                {# Next page #}
+                {% if tours.currentPageNumber < tours.pageCount %}
+                  <li>
+                    <a href="{{ path('fo_tour_list', {'page': tours.currentPageNumber + 1, 'location': location|default('')}) }}">&gt;</a>
+                  </li>
+                {% else %}
+                  <li class="disabled"><span>&gt;</span></li>
+                {% endif %}
               </ul>
             </div>
           </div>
         </div>
+
       </div> <!-- .col-lg-9 -->
-    </div>
-  </div>
-</section> <!-- .ftco-section -->
+    </div> <!-- .row -->
+  </div> <!-- .container -->
+</section>
 {% endblock %}

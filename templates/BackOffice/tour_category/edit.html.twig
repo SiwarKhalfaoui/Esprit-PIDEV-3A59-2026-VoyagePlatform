@@ -1,0 +1,13 @@
+{% extends 'base_admin.html.twig' %}
+
+{% block title %}Edit TourCategory{% endblock %}
+
+{% block body %}
+    <h1>Edit TourCategory</h1>
+
+    {{ include('BackOffice/tour_category/_form.html.twig', {'button_label': 'Update'}) }}
+
+    <a href="{{ path('app_tour_category_index') }}">back to list</a>
+
+    {{ include('BackOffice/tour_category/_delete_form.html.twig') }}
+{% endblock %}

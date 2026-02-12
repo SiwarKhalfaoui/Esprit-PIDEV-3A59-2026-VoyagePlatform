@@ -1,0 +1,147 @@
+{{ form_start(form) }}
+
+{# ===== GLOBAL ERROR ALERT ===== #}
+{% if not form.vars.valid %}
+<div class="alert alert-danger mb-4">
+    Please fix the errors below.
+    {{ form_errors(form) }}
+</div>
+{% endif %}
+
+<style>
+.saas-card {
+    border: none;
+    border-radius: 16px;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.05);
+    background: #fff;
+}
+.saas-header {
+    font-weight: 600;
+    font-size: 16px;
+    padding: 18px 24px;
+    border-bottom: 1px solid #f1f1f1;
+}
+.saas-body { padding: 24px; }
+
+.form-control {
+    border-radius: 10px;
+    border: 1px solid #e5e7eb;
+}
+.form-control:focus {
+    border-color: #6366f1;
+    box-shadow: 0 0 0 3px rgba(99,102,241,0.15);
+}
+
+.is-invalid {
+    border-color: #dc3545 !important;
+}
+
+.form-error-message,
+.invalid-feedback {
+    display: block;
+    color: #dc3545;
+    font-size: 13px;
+    margin-top: 6px;
+}
+
+.saas-btn-primary {
+    background: linear-gradient(135deg,#6366f1,#4f46e5);
+    border: none;
+    border-radius: 10px;
+    padding: 10px 25px;
+    font-weight: 600;
+}
+</style>
+
+<!-- ================= GUIDE INFO ================= -->
+
+<div class="card saas-card mb-4">
+<div class="saas-header">Guide Information</div>
+
+<div class="saas-body">
+
+<div class="row">
+
+<div class="col-md-6 mb-3">
+{% set error = form.firstName.vars.errors|length ? 'is-invalid' : '' %}
+{{ form_label(form.firstName) }}
+{{ form_widget(form.firstName, {'attr': {'class':'form-control ' ~ error}}) }}
+{{ form_errors(form.firstName) }}
+</div>
+
+<div class="col-md-6 mb-3">
+{% set error = form.lastName.vars.errors|length ? 'is-invalid' : '' %}
+{{ form_label(form.lastName) }}
+{{ form_widget(form.lastName, {'attr': {'class':'form-control ' ~ error}}) }}
+{{ form_errors(form.lastName) }}
+</div>
+
+</div>
+
+<div class="mb-3">
+{% set error = form.bio.vars.errors|length ? 'is-invalid' : '' %}
+{{ form_label(form.bio) }}
+{{ form_widget(form.bio, {
+    'attr': {
+        'class':'form-control ' ~ error,
+        'rows':4,
+        'placeholder':'Guide biography'
+    }
+}) }}
+{{ form_errors(form.bio) }}
+</div>
+
+<div class="row">
+
+<div class="col-md-6 mb-3">
+{% set error = form.languages.vars.errors|length ? 'is-invalid' : '' %}
+{{ form_label(form.languages) }}
+{{ form_widget(form.languages, {
+    'attr': {'class':'form-control ' ~ error, 'placeholder':'Arabic, English...'}
+}) }}
+{{ form_errors(form.languages) }}
+</div>
+
+<div class="col-md-6 mb-3">
+{% set error = form.email.vars.errors|length ? 'is-invalid' : '' %}
+{{ form_label(form.email) }}
+{{ form_widget(form.email, {'attr': {'class':'form-control ' ~ error}}) }}
+{{ form_errors(form.email) }}
+</div>
+
+</div>
+
+<div class="row">
+
+<div class="col-md-6 mb-3">
+{% set error = form.phone.vars.errors|length ? 'is-invalid' : '' %}
+{{ form_label(form.phone) }}
+{{ form_widget(form.phone, {'attr': {'class':'form-control ' ~ error}}) }}
+{{ form_errors(form.phone) }}
+</div>
+
+<div class="col-md-6 mb-3">
+{% set error = form.createdAt.vars.errors|length ? 'is-invalid' : '' %}
+{{ form_label(form.createdAt) }}
+{{ form_widget(form.createdAt, {'attr': {'class':'form-control ' ~ error}}) }}
+{{ form_errors(form.createdAt) }}
+</div>
+
+</div>
+
+</div>
+</div>
+
+<!-- ================= ACTIONS ================= -->
+
+<div class="d-flex justify-content-between mt-4">
+<a href="{{ path('app_guide_index') }}" class="btn btn-light">
+    Cancel
+</a>
+
+<button type="submit" class="btn saas-btn-primary">
+    {{ button_label|default('Save Guide') }}
+</button>
+</div>
+
+{{ form_end(form) }}

@@ -1,0 +1,145 @@
+{% extends 'base_admin.html.twig' %}
+
+{% block title %}Guides{% endblock %}
+
+{% block body %}
+<div class="content">
+    <div class="container-fluid">
+
+        <!-- Page Header -->
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h1 class="m-0 text-dark">Guides</h1>
+            <a href="{{ path('app_guide_new') }}" class="btn btn-primary">
+                <i class="fas fa-plus"></i> Add Guide
+            </a>
+        </div>
+
+        <!-- Card -->
+        <div class="card">
+            <div class="card-body table-responsive p-0">
+
+                <table class="table table-hover text-nowrap">
+                    <thead class="thead-light">
+                        <tr>
+                            <th>ID</th>
+                            <th>Full Name</th>
+                            <th>Languages</th>
+                            <th>Email</th>
+                            <th>Phone</th>
+                            <th>Created</th>
+                            <th width="150">Actions</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                    {% for guide in guides %}
+                        <tr>
+                            <td>{{ guide.id }}</td>
+
+                            <!-- Name + Bio Preview -->
+                            <td>
+                                <strong>{{ guide.firstName }} {{ guide.lastName }}</strong>
+                                <br>
+                                <small class="text-muted">
+                                    {{ guide.bio ? guide.bio|slice(0, 50) ~ (guide.bio|length > 50 ? '...' : '') : '' }}
+                                </small>
+                            </td>
+
+                            <td>
+                                {% if guide.languages is iterable %}
+                                    {{ guide.languages|join(', ') }}
+                                {% else %}
+                                    {{ guide.languages }}
+                                {% endif %}
+                            </td>
+
+                            <td>{{ guide.email }}</td>
+                            <td>{{ guide.phone }}</td>
+
+                            <td>
+                                {{ guide.createdAt ? guide.createdAt|date('d/m/Y') : '' }}
+                            </td>
+
+                            <td>
+                                <!-- View -->
+                                <a href="{{ path('app_guide_show', {'id': guide.id}) }}"
+                                   class="btn btn-sm btn-info"
+                                   title="View">
+                                    <i class="fas fa-eye"></i>
+                                </a>
+
+                                <!-- Edit -->
+                                <a href="{{ path('app_guide_edit', {'id': guide.id}) }}"
+                                   class="btn btn-sm btn-warning"
+                                   title="Edit">
+                                    <i class="fas fa-edit"></i>
+                                </a>
+
+                                <!-- Delete -->
+                                <form method="post"
+      action="{{ path('app_guide_delete', {'id': guide.id}) }}"
+      class="delete-guide-form"
+      data-id="{{ guide.id }}"
+      style="display:inline-block">
+
+    <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ guide.id) }}">
+    <button class="btn btn-sm btn-danger" title="Delete">
+        <i class="fas fa-trash"></i>
+    </button>
+</form>
+
+                            </td>
+                        </tr>
+
+                    {% else %}
+                        <tr>
+                            <td colspan="7" class="text-center text-muted">
+                                No guides found.
+                            </td>
+                        </tr>
+                    {% endfor %}
+                    </tbody>
+
+                </table>
+<div class="d-flex justify-content-center mt-3">
+{{ knp_pagination_render(guides, 'pagination.html.twig') }}
+        </div>
+            </div>
+        </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const forms = document.querySelectorAll('.delete-guide-form');
+
+    forms.forEach(form => {
+        form.addEventListener('submit', function (e) {
+            e.preventDefault(); // stop default submission
+
+            const guideId = form.dataset.id;
+
+            // AJAX request to check if guide has tours
+            fetch('/BackOffice/guide/' + guideId + '/check')
+                .then(res => res.json())
+                .then(data => {
+                    if (data.hasTours) {
+                        alert('Cannot delete this guide because it is associated with one or more tours.');
+                    } else {
+                        if (confirm('Delete this guide?')) {
+                            form.submit();
+                        }
+                    }
+                })
+                .catch(err => {
+                    console.error(err);
+                    alert('Error checking guide. Try again.');
+                });
+        });
+    });
+});
+</script>
+
+{% endblock %}

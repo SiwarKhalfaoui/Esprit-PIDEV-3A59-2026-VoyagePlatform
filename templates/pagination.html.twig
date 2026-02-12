@@ -1,0 +1,41 @@
+{# templates/pagination.html.twig #}
+
+<div class="d-flex justify-content-center mt-3">
+    <ul class="pagination">
+
+        {# Previous #}
+        {% if previous is defined %}
+            <li class="page-item">
+                <a class="page-link" href="{{ path(app.request.attributes.get('_route'), app.request.query.all | merge({'page': previous})) }}">
+                    &laquo;
+                </a>
+            </li>
+        {% else %}
+            <li class="page-item disabled">
+                <span class="page-link">&laquo;</span>
+            </li>
+        {% endif %}
+
+        {# Current page #}
+        <li class="page-item active">
+            <span class="page-link">
+                Page {{ current }} / {{ pageCount }}
+            </span>
+        </li>
+
+        {# Next #}
+        {% if next is defined %}
+            <li class="page-item">
+                <a class="page-link" href="{{ path(app.request.attributes.get('_route'), app.request.query.all | merge({'page': next})) }}">
+                    &raquo;
+                </a>
+            </li>
+        {% else %}
+            <li class="page-item disabled">
+                <span class="page-link">&raquo;</span>
+            </li>
+        {% endif %}
+
+    </ul>
+</div>
+

@@ -1,0 +1,11 @@
+{% extends 'base_admin.html.twig' %}
+
+{% block title %}New Guide{% endblock %}
+
+{% block body %}
+    <h1>Create new Guide</h1>
+
+{{ include('BackOffice/guide/_form.html.twig') }}
+
+    <a href="{{ path('app_guide_index') }}">back to list</a>
+{% endblock %}

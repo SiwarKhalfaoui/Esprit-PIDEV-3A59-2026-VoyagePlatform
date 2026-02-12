@@ -1,6 +1,5 @@
 vich_uploader:
   db_driver: orm
-
   mappings:
     destination_images:
       uri_prefix: /uploads/destinations

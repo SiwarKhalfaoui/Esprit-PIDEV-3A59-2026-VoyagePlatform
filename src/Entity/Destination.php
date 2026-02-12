@@ -3,6 +3,8 @@
 namespace App\Entity;
 
 use App\Repository\DestinationRepository;
+use Doctrine\Common\Collections\ArrayCollection;
+use Doctrine\Common\Collections\Collection;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Component\HttpFoundation\File\File;
@@ -47,10 +49,22 @@ class Destination
     #[ORM\Column(nullable: true)]
     private ?\DateTime $createdat = null;
 
+    /**
+     * @var Collection<int, UserBehavior>
+     */
+    #[ORM\OneToMany(targetEntity: UserBehavior::class, mappedBy: 'destination')]
+    private Collection $userBehaviors;
+
+    /**
+     * @var Collection<int, Recommendation>
+     */
+    #[ORM\OneToMany(targetEntity: Recommendation::class, mappedBy: 'destination')]
+    private Collection $recommendations;
+
     public function __construct()
     {
-        $this->createdat = new \DateTime();
-        $this->updatedAt = new \DateTime();
+        $this->userBehaviors = new ArrayCollection();
+        $this->recommendations = new ArrayCollection();
     }
 
     public function getId(): ?int
@@ -138,6 +152,66 @@ class Destination
     public function setCreatedat(?\DateTime $createdat): static
     {
         $this->createdat = $createdat;
+        return $this;
+    }
+
+    /**
+     * @return Collection<int, UserBehavior>
+     */
+    public function getUserBehaviors(): Collection
+    {
+        return $this->userBehaviors;
+    }
+
+    public function addUserBehavior(UserBehavior $userBehavior): static
+    {
+        if (!$this->userBehaviors->contains($userBehavior)) {
+            $this->userBehaviors->add($userBehavior);
+            $userBehavior->setDestination($this);
+        }
+
+        return $this;
+    }
+
+    public function removeUserBehavior(UserBehavior $userBehavior): static
+    {
+        if ($this->userBehaviors->removeElement($userBehavior)) {
+            // set the owning side to null (unless already changed)
+            if ($userBehavior->getDestination() === $this) {
+                $userBehavior->setDestination(null);
+            }
+        }
+
+        return $this;
+    }
+
+    /**
+     * @return Collection<int, Recommendation>
+     */
+    public function getRecommendations(): Collection
+    {
+        return $this->recommendations;
+    }
+
+    public function addRecommendation(Recommendation $recommendation): static
+    {
+        if (!$this->recommendations->contains($recommendation)) {
+            $this->recommendations->add($recommendation);
+            $recommendation->setDestination($this);
+        }
+
+        return $this;
+    }
+
+    public function removeRecommendation(Recommendation $recommendation): static
+    {
+        if ($this->recommendations->removeElement($recommendation)) {
+            // set the owning side to null (unless already changed)
+            if ($recommendation->getDestination() === $this) {
+                $recommendation->setDestination(null);
+            }
+        }
+
         return $this;
     }
 }

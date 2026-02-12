@@ -1,0 +1,130 @@
+{% extends 'FrontOffice/base_front.html.twig' %}
+
+{% block body %}
+
+<div class="hero-wrap js-fullheight" style="background-image: url('{{ asset('FrontOffice/images/bg_3.jpg') }}');">
+  <div class="overlay"></div>
+  <div class="container">
+    <div class="row no-gutters slider-text js-fullheight align-items-center justify-content-center" data-scrollax-parent="true">
+      <div class="col-md-9 ftco-animate text-center" data-scrollax=" properties: { translateY: '70%' }">
+        <p class="breadcrumbs" data-scrollax="properties: { translateY: '30%', opacity: 1.6 }">
+          <span class="mr-2"><a href="{{ path('fo_home') }}">Home</a></span> <span>Tour</span>
+        </p>
+        <h1 class="mb-3 bread" data-scrollax="properties: { translateY: '30%', opacity: 1.6 }">Destination</h1>
+      </div>
+    </div>
+  </div>
+</div>
+
+<section class="ftco-section ftco-degree-bg">
+  <div class="container">
+    <div class="row">
+
+      {# SIDEBAR GUIDE INFO #}
+      <div class="col-lg-3 sidebar">
+        <div class="sidebar-wrap bg-light ftco-animate">
+          <h3 class="heading mb-4">Guide Information</h3>
+
+          {% if tour.guide %}
+              <p><strong>{{ tour.guide.firstName }} {{ tour.guide.lastName }}</strong></p>
+              <p><strong>Email:</strong> {{ tour.guide.email }}</p>
+              <p><strong>Phone:</strong> {{ tour.guide.phone }}</p>
+              <p><strong>Languages:</strong> {{ tour.guide.languages }}</p>
+              <p><strong>Bio:</strong> {{ tour.guide.bio }}</p>
+          {% else %}
+              <p class="text-muted">No guide assigned to this tour.</p>
+          {% endif %}
+        </div>
+      </div>
+
+      {# MAIN CONTENT #}
+      <div class="col-lg-9">
+        <div class="row">
+
+          {# TOUR IMAGE SLIDER #}
+          <div class="col-md-12 ftco-animate">
+            <div class="single-slider owl-carousel">
+              {% for photo in tour.photos %}
+                <div class="item">
+                  <div class="hotel-img"
+                       style="background-image: url('{{ asset('uploads/tours/' ~ photo.image) }}');">
+                  </div>
+                </div>
+              {% else %}
+                <div class="item">
+                  <div class="hotel-img"
+                       style="background-image: url('{{ asset('FrontOffice/images/default-tour.jpg') }}');">
+                  </div>
+                </div>
+              {% endfor %}
+            </div>
+          </div>
+
+          {# TOUR DETAILS #}
+          <div class="col-md-12 hotel-single mt-4 mb-5 ftco-animate">
+            <span>Tour Package</span>
+            <h2>{{ tour.title }}</h2>
+
+            <p class="rate mb-4">
+              <span class="loc">
+                <i class="icon-map"></i> {{ tour.location }}
+              </span>
+              <span class="star">
+                <i class="icon-clock-o"></i> {{ tour.duration }} days
+              </span>
+            </p>
+
+            <p>{{ tour.description }}</p>
+
+            <hr>
+
+            <h4>Price</h4>
+            <p class="price per-price">
+              ${{ tour.price }}
+            </p>
+          </div>
+
+          {# RELATED TOURS #}
+          {% if relatedTours is defined and relatedTours|length > 1 %}
+          <div class="col-md-12 hotel-single ftco-animate mb-5 mt-5">
+            <h4 class="mb-4">Related Tours</h4>
+            <div class="row">
+
+              {% for related in relatedTours %}
+                {% if related.id != tour.id %}
+                <div class="col-md-4">
+                  <div class="destination">
+                    <a href="{{ path('fo_tour_detail', {'id': related.id}) }}"
+                       class="img img-2"
+                       style="background-image: url('{{ related.photos|first 
+                          ? asset('uploads/tours/' ~ related.photos|first.image) 
+                          : asset('FrontOffice/images/default-tour.jpg') }}');">
+                    </a>
+                    <div class="text p-3">
+                      <h3>
+                        <a href="{{ path('fo_tour_detail', {'id': related.id}) }}">
+                          {{ related.title }}
+                        </a>
+                      </h3>
+                      <span class="price">${{ related.price }}</span>
+                      <p class="bottom-area d-flex">
+                        <span><i class="icon-map-o"></i> {{ related.location }}</span>
+                      </p>
+                    </div>
+                  </div>
+                </div>
+                {% endif %}
+              {% endfor %}
+
+            </div>
+          </div>
+          {% endif %}
+
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+{% endblock %}

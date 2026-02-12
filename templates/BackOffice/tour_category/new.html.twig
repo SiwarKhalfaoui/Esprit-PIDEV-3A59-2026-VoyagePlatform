@@ -1,0 +1,11 @@
+{% extends 'base_admin.html.twig' %}
+
+{% block title %}New TourCategory{% endblock %}
+
+{% block body %}
+    <h1>Create new TourCategory</h1>
+
+    {{ include('BackOffice/tour_category/_form.html.twig') }}
+
+    <a href="{{ path('app_tour_category_index') }}">back to list</a>
+{% endblock %}

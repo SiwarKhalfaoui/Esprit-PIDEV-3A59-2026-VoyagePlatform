@@ -1,0 +1,14 @@
+<div class="card mb-3 photo-item">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <span><i class="bx bx-image"></i> Photo #{{ index|default('__name__') }}</span>
+        <button type="button" class="btn btn-sm btn-danger remove-collection-item-btn">
+            <i class="bx bx-trash"></i> Remove
+        </button>
+    </div>
+    <div class="card-body">
+        {{ form_label(form.imageFile) }}
+        {{ form_widget(form.imageFile, {'attr': {'class': 'form-control'}}) }}
+        <div class="form-text">{{ form_help(form.imageFile) }}</div>
+        <div class="invalid-feedback d-block">{{ form_errors(form.imageFile) }}</div>
+    </div>
+</div>

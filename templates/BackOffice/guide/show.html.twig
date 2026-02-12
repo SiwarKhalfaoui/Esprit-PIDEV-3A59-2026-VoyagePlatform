@@ -1,0 +1,145 @@
+{% extends 'base_admin.html.twig' %}
+
+{% block title %}Guide Details{% endblock %}
+
+{% block body %}
+<div class="content">
+<div class="container-fluid">
+
+<!-- HEADER -->
+<div class="d-flex justify-content-between align-items-center mb-4">
+<h2 class="m-0">Guide Details</h2>
+
+<div class="d-flex gap-2">
+
+<a href="{{ path('app_guide_index') }}" class="btn btn-light">
+<i class="fas fa-arrow-left"></i> Back
+</a>
+
+<a href="{{ path('app_guide_edit', {'id': guide.id}) }}" class="btn btn-warning">
+<i class="fas fa-edit"></i> Edit
+</a>
+
+<form method="post"
+      action="{{ path('app_guide_delete', {'id': guide.id}) }}"
+      class="delete-guide-form"
+      style="display:inline-block">
+
+    <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ guide.id) }}">
+
+    <button class="btn btn-danger">
+        <i class="fas fa-trash"></i> Delete
+    </button>
+</form>
+
+</div>
+</div>
+
+<!-- CARD -->
+<div class="card shadow-sm border-0">
+<div class="card-body p-4">
+
+<div class="row">
+
+<div class="col-md-8">
+
+<h3>{{ guide.firstName }} {{ guide.lastName }}</h3>
+
+<hr>
+
+<div class="row mt-4">
+
+<div class="col-md-6">
+<strong>Email</strong>
+<p>{{ guide.email }}</p>
+</div>
+
+<div class="col-md-6">
+<strong>Phone</strong>
+<p>{{ guide.phone }}</p>
+</div>
+
+</div>
+
+<div class="mt-3">
+<strong>Languages</strong>
+<p>{{ guide.languages ?: 'Not specified' }}</p>
+</div>
+
+<div class="mt-3">
+<strong>Bio</strong>
+<p class="text-muted">
+{{ guide.bio ?: 'No biography provided' }}
+</p>
+</div>
+
+<div class="mt-3">
+<strong>Created At</strong>
+<p>
+{{ guide.createdAt ? guide.createdAt|date('d/m/Y H:i') : '' }}
+</p>
+</div>
+
+</div>
+
+<!-- RIGHT SIDE -->
+<div class="col-md-4">
+
+<div class="card bg-light border-0 p-3">
+<h5>Guide Summary</h5>
+
+<p class="mb-1">
+<strong>ID:</strong> {{ guide.id }}
+</p>
+
+<p class="mb-1">
+<strong>Name:</strong><br>
+{{ guide.firstName }} {{ guide.lastName }}
+</p>
+
+<p class="mb-0">
+<strong>Status:</strong>
+<span class="badge badge-success">Active</span>
+</p>
+
+</div>
+
+</div>
+
+</div>
+
+</div>
+</div>
+
+</div>
+</div>
+
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const form = document.querySelector('.delete-guide-form');
+    
+    form.addEventListener('submit', function (e) {
+        e.preventDefault();
+
+        // AJAX request to check if guide has tours
+        fetch('{{ path("app_guide_check", {"id": guide.id}) }}')
+            .then(res => res.json())
+            .then(data => {
+                if (data.hasTours) {
+                    alert('Cannot delete this guide because it is associated with one or more tours.');
+                } else {
+                    if (confirm('Are you sure you want to delete this guide?')) {
+                        form.submit();
+                    }
+                }
+            })
+            .catch(err => {
+                console.error(err);
+                alert('Error checking guide. Try again.');
+            });
+    });
+});
+</script>
+
+{% endblock %}

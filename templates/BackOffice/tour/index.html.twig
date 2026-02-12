@@ -1,0 +1,142 @@
+{% extends 'base_admin.html.twig' %}
+
+{% block title %}Tours{% endblock %}
+
+{% block body %}
+<div class="content">
+    <div class="container-fluid">
+
+        <!-- Page Header -->
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h1 class="m-0 text-dark">Tours</h1>
+            <a href="{{ path('app_tour_new') }}" class="btn btn-primary">
+                <i class="fas fa-plus"></i> Add Tour
+            </a>
+        </div>
+
+        <!-- Card -->
+        <div class="card">
+            <div class="card-body table-responsive p-0">
+
+                <table class="table table-hover text-nowrap">
+                    <thead class="thead-light">
+                        <tr>
+                            <th>ID</th>
+                            <th>Image</th>
+                            <th>Title</th>
+                            <th>Price</th>
+                            <th>Duration</th>
+                            <th>Schedules</th>
+                            <th>Location</th>
+                            <th>Created</th>
+                            <th>Status</th>
+                            <th width="170">Actions</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                    {% for tour in tours %}
+                        <tr>
+
+                            <!-- 1 ID -->
+                            <td>{{ tour.id }}</td>
+
+                            <!-- 2 IMAGE -->
+                            <td>
+                                {% if tour.photos|length > 0 %}
+                                    {% set photo = tour.photos|first %}
+                                    <img src="{{ asset('uploads/tours/' ~ photo.image) }}"
+                                         width="60"
+                                         height="60"
+                                         style="object-fit:cover; border-radius:6px;"
+                                         class="img-fluid">
+                                {% else %}
+                                    <span class="text-muted">No image</span>
+                                {% endif %}
+                            </td>
+
+                            <!-- 3 TITLE -->
+                            <td>
+                                <strong>{{ tour.title }}</strong><br>
+                                <small class="text-muted">
+                                    {{ tour.description|slice(0, 50) }}
+                                    {% if tour.description|length > 50 %}...{% endif %}
+                                </small>
+                            </td>
+
+                            <!-- 4 PRICE -->
+                            <td>{{ tour.price }} TND</td>
+
+                            <!-- 5 DURATION -->
+                            <td>{{ tour.duration }} days</td>
+
+                            <!-- 6 SCHEDULES -->
+                            <td>
+                                {% if tour.schedules|length > 0 %}
+                                    {% for schedule in tour.schedules %}
+                                        <div>
+                                            {{ schedule.startTime|date('H:i') }}
+                                            -
+                                            {{ schedule.endTime|date('H:i') }}
+                                        </div>
+                                    {% endfor %}
+                                {% else %}
+                                    <span class="text-muted">No schedules</span>
+                                {% endif %}
+                            </td>
+
+                            <!-- 7 LOCATION -->
+                            <td>{{ tour.location }}</td>
+
+                            <!-- 8 CREATED -->
+                            <td>
+                                {{ tour.createdAt ? tour.createdAt|date('d/m/Y') : '' }}
+                            </td>
+
+                            <!-- 9 STATUS -->
+                            <td>
+                                {% if tour.isActive %}
+                                    <span class="badge badge-success">Active</span>
+                                {% else %}
+                                    <span class="badge badge-secondary">Inactive</span>
+                                {% endif %}
+                            </td>
+
+                            <!-- 10 ACTIONS -->
+                            <td>
+                                <a href="{{ path('app_tour_show', {'id': tour.id}) }}"
+                                   class="btn btn-sm btn-info"
+                                   title="View">
+                                    <i class="fas fa-eye"></i>
+                                </a>
+
+                                <a href="{{ path('app_tour_edit', {'id': tour.id}) }}"
+                                   class="btn btn-sm btn-warning"
+                                   title="Edit">
+                                    <i class="fas fa-edit"></i>
+                                </a>
+
+                                {{ include('BackOffice/tour/_delete_form.html.twig', {tour: tour}) }}
+                            </td>
+
+                        </tr>
+
+                    {% else %}
+                        <tr>
+                            <td colspan="10" class="text-center text-muted">
+                                No tours found.
+                            </td>
+                        </tr>
+                    {% endfor %}
+                    </tbody>
+
+                </table>
+<div class="d-flex justify-content-center mt-3">
+{{ knp_pagination_render(tours, 'pagination.html.twig') }}
+        </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+{% endblock %}

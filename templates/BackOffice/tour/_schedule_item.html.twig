@@ -1,0 +1,23 @@
+<div class="card mb-3 schedule-item">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <span><i class="bx bx-time"></i> Schedule #{{ index }}</span>
+        <button type="button" class="btn btn-sm btn-danger remove-schedule-btn">
+            <i class="bx bx-trash"></i> Remove
+        </button>
+    </div>
+
+    <div class="card-body">
+        <div class="row">
+            <div class="col-md-6 mb-3">
+                {{ form_label(form.startTime) }}
+                {{ form_widget(form.startTime, {'attr': {'class': 'form-control'}}) }}
+                <div class="invalid-feedback d-block">{{ form_errors(form.startTime) }}</div>
+            </div>
+            <div class="col-md-6 mb-3">
+                {{ form_label(form.endTime) }}
+                {{ form_widget(form.endTime, {'attr': {'class': 'form-control'}}) }}
+                <div class="invalid-feedback d-block">{{ form_errors(form.endTime) }}</div>
+            </div>
+        </div>
+    </div>
+</div>

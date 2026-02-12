@@ -224,8 +224,7 @@
                                     'attr': {
                                         'class': 'form-control passenger-input',
                                         'min': 1,
-                                        'value': 1,
-                                        'id': 'passenger-input'
+                                        'value': 1
                                     }
                                 }) }}
                                 {{ form_errors(bookingForm.numberOfPassengers) }}
@@ -350,7 +349,9 @@ document.addEventListener('DOMContentLoaded', function() {
     const bookingForm = document.getElementById('booking-form');
     const selectedScheduleInput = document.getElementById('selected-schedule-id');
     const selectedScheduleInfo = document.getElementById('selected-schedule-info');
-    const passengerInput = document.getElementById('passenger-input');
+    
+    // Use querySelector with the class instead of getElementById since Symfony overrides IDs
+    const passengerInput = document.querySelector('.passenger-input');
     const maxSeatsDisplay = document.getElementById('max-seats-display');
     const maxSeatsError = document.getElementById('max-seats-error');
     const totalPriceSpan = document.querySelector('.total-price');
@@ -376,45 +377,57 @@ document.addEventListener('DOMContentLoaded', function() {
             currentMaxSeats = maxSeats;
             maxSeatsDisplay.textContent = maxSeats;
             maxSeatsError.textContent = maxSeats;
-            passengerInput.max = maxSeats;
             
-            // Reset passenger input to 1
-            passengerInput.value = 1;
-            passengerInput.classList.remove('is-invalid');
-            errorMsg.style.display = 'none';
+            // Set max attribute using setAttribute (more reliable)
+            if (passengerInput) {
+                passengerInput.setAttribute('max', maxSeats);
+                passengerInput.value = 1;
+                passengerInput.classList.remove('is-invalid');
+            }
             
-            // Update form action
-            bookingForm.action = '{{ path('front_booking_create', {scheduleId: '__SCHEDULE_ID__'}) }}'.replace('__SCHEDULE_ID__', scheduleId);
+            if (errorMsg) {
+                errorMsg.style.display = 'none';
+            }
+            
+            // Update form action - FIXED
+            bookingForm.action = '/front/booking/create/' + scheduleId;
             
             // Show form and scroll to it
             bookingFormSection.style.display = 'block';
-            bookingFormSection.scrollIntoView({ behavior: 'smooth' });
+            bookingFormSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            
+            // Update price display
+            updatePrice(1);
         });
     });
 
-    // Price calculation
+    // Price calculation function
+    function updatePrice(passengers) {
+        const totalPrice = (basePrice * passengers).toFixed(2);
+        if (totalPriceSpan) totalPriceSpan.textContent = totalPrice;
+        if (passengerCountSpan) passengerCountSpan.textContent = passengers;
+        if (passengerPluralSpan) passengerPluralSpan.textContent = passengers > 1 ? 's' : '';
+    }
+
+    // Passenger input validation
     if (passengerInput) {
         passengerInput.addEventListener('input', function() {
             const value = parseInt(this.value) || 0;
+            const submitBtn = bookingForm.querySelector('button[type="submit"]');
             
             if (value > currentMaxSeats) {
                 this.classList.add('is-invalid');
-                errorMsg.style.display = 'block';
-                bookingForm.querySelector('button[type="submit"]').disabled = true;
+                if (errorMsg) errorMsg.style.display = 'block';
+                if (submitBtn) submitBtn.disabled = true;
             } else if (value < 1) {
                 this.classList.add('is-invalid');
-                errorMsg.style.display = 'none';
-                bookingForm.querySelector('button[type="submit"]').disabled = true;
+                if (errorMsg) errorMsg.style.display = 'none';
+                if (submitBtn) submitBtn.disabled = true;
             } else {
                 this.classList.remove('is-invalid');
-                errorMsg.style.display = 'none';
-                bookingForm.querySelector('button[type="submit"]').disabled = false;
-                
-                // Update price
-                const totalPrice = (basePrice * value).toFixed(2);
-                totalPriceSpan.textContent = totalPrice;
-                passengerCountSpan.textContent = value;
-                passengerPluralSpan.textContent = value > 1 ? 's' : '';
+                if (errorMsg) errorMsg.style.display = 'none';
+                if (submitBtn) submitBtn.disabled = false;
+                updatePrice(value);
             }
         });
     }

@@ -1,0 +1,42 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Trip{% endblock %}
+
+{% block body %}
+    <h1>Trip</h1>
+
+    <table class="table">
+        <tbody>
+            <tr>
+                <th>Id</th>
+                <td>{{ trip.id }}</td>
+            </tr>
+            <tr>
+                <th>Destination</th>
+                <td>{{ trip.destination }}</td>
+            </tr>
+            <tr>
+                <th>Price</th>
+                <td>{{ trip.price }}</td>
+            </tr>
+            <tr>
+                <th>StartDate</th>
+                <td>{{ trip.startDate ? trip.startDate|date('Y-m-d H:i:s') : '' }}</td>
+            </tr>
+            <tr>
+                <th>EndDate</th>
+                <td>{{ trip.endDate ? trip.endDate|date('Y-m-d H:i:s') : '' }}</td>
+            </tr>
+            <tr>
+                <th>Description</th>
+                <td>{{ trip.description }}</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <a href="{{ path('app_trip_index') }}">back to list</a>
+
+    <a href="{{ path('app_trip_edit', {'id': trip.id}) }}">edit</a>
+
+    {{ include('trip/_delete_form.html.twig') }}
+{% endblock %}

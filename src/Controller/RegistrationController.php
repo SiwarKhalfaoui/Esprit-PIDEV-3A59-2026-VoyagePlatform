@@ -26,9 +26,8 @@ class RegistrationController extends AbstractController
 
     if ($form->isSubmitted() && $form->isValid()) {
         
-        // C'EST ICI QU'ON PLACE LE CODE :
         
-        // 1. On récupère le texte clair (ex: 123456)
+        // 1. On récupère le texte clair 
         $plainPassword = $form->get('plainPassword')->getData();
 
         // 2. On le transforme en hachage sécurisé

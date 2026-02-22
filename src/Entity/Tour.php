@@ -14,9 +14,9 @@ class Tour
     #[ORM\GeneratedValue]
     #[ORM\Column]
     private ?int $id = null;
+#[ORM\Column(length: 150, unique: true)]
+private ?string $title = null;
 
-    #[ORM\Column(length: 150)]
-    private ?string $title = null;
 
     #[ORM\Column(type: 'text')]
     private ?string $description = null;

@@ -73,14 +73,14 @@ class TransportType extends AbstractType
                 'help' => 'Laissez vide si non applicable'
             ])
             ->add('availableSeats', IntegerType::class, [
-                'label' => 'Capacité totale',
+                'label' => 'Capacité totale du transport',
                 'attr' => [
                     'class' => 'form-control',
                     'placeholder' => 'Ex: 50',
                     'min' => 1,
                     'max' => 500
                 ],
-                'help' => 'Nombre de sièges par trajet'
+                'help' => 'Nombre total de sièges disponibles dans ce transport'
             ])
             ->add('description', TextareaType::class, [
                 'label' => 'Description',
@@ -91,6 +91,27 @@ class TransportType extends AbstractType
                     'placeholder' => 'Décrivez les services et commodités...'
                 ]
             ])
+            
+            // AMENITIES / SERVICES SELECTION
+            ->add('amenities', ChoiceType::class, [
+                'label' => 'Services inclus',
+                'choices' => [
+                    'Wi-Fi gratuit' => 'wifi',
+                    'Climatisation' => 'air_conditioning',
+                    'Sièges confortables' => 'comfortable_seats',
+                    'Toilettes à bord' => 'toilets',
+                    'Prises électriques' => 'power_outlets',
+                    'Bagages inclus' => 'luggage_included',
+                    'Service de repas' => 'meal_service',
+                    'Divertissement à bord' => 'entertainment',
+                ],
+                'multiple' => true,
+                'expanded' => true,
+                'required' => false,
+                'help' => 'Sélectionnez tous les services disponibles dans ce transport',
+                'label_attr' => ['class' => 'font-weight-bold'],
+            ])
+            
             ->add('imageFile', VichFileType::class, [
                 'label' => 'Image du transport',
                 'required' => false,

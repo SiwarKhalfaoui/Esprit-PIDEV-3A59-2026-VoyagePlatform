@@ -16,7 +16,6 @@
         <th>Liked</th>
         <th>Comment</th>
         <th>Date</th>
-        <th>Actions</th>
       </tr>
     </thead>
 
@@ -24,19 +23,9 @@
       {% for feedback in feedbacks %}
         <tr>
           <td>{{ feedback.id }}</td>
-
-          <td>
-            {{ feedback.recommendation.user.email }}
-          </td>
-
-          <td>
-            {{ feedback.recommendation.destination.name }}
-          </td>
-
-          <td>
-            {{ feedback.recommendation.score }}
-          </td>
-
+          <td>{{ feedback.user.email }}</td>
+          <td>{{ feedback.recommendation.destination.name }}</td>
+          <td>{{ feedback.recommendation.score }}</td>
           <td>
             {% if feedback.liked %}
               <span class="badge badge-success">👍 Like</span>
@@ -44,26 +33,12 @@
               <span class="badge badge-danger">👎 Dislike</span>
             {% endif %}
           </td>
-
-          <td>
-            {{ feedback.comment ?: '—' }}
-          </td>
-
-          <td>
-            {{ feedback.createdAt|date('Y-m-d H:i') }}
-          </td>
-
-          <td>
-            <a href="{{ path('admin_feedback_delete', {id: feedback.id}) }}"
-               class="btn btn-sm btn-danger"
-               onclick="return confirm('Delete this feedback?')">
-              Delete
-            </a>
-          </td>
+          <td>{{ feedback.comment ?: '—' }}</td>
+          <td>{{ feedback.createdAt|date('Y-m-d H:i') }}</td>
         </tr>
       {% else %}
         <tr>
-          <td colspan="8" class="text-center text-muted">
+          <td colspan="7" class="text-center text-muted">
             No feedback found
           </td>
         </tr>

@@ -48,9 +48,11 @@
         <div class="sidebar-wrap bg-light ftco-animate mt-4">
           <h3 class="heading mb-4">Quick Actions</h3>
           <ul class="list-unstyled">
-            <li><a href="{{ path('app_recommendation_new') }}" class="btn btn-success btn-block mb-2">
-              <i class="icon-plus"></i> Add New Recommendation
-            </a></li>
+            <li>
+              <a href="{{ path('app_recommendation_new') }}" class="btn btn-success btn-block mb-2">
+                <i class="icon-plus"></i> Add New Recommendation
+              </a>
+            </li>
           </ul>
         </div>
       </div>
@@ -58,267 +60,106 @@
       <!-- CONTENT -->
       <div class="col-lg-9">
         <div class="row">
-          {% if recommendations|length > 0 %}
-            {% for rec in recommendations %}
-              {% set bgImage = rec.destination.imageName ? vich_uploader_asset(rec.destination, 'imageFile') : asset('FrontOffice/images/hotel-1.jpg') %}
-              {% set scoreClass = rec.score >= 85 ? 'high-score' : (rec.score >= 70 ? 'medium-score' : 'low-score') %}
 
-              <div class="col-md-4 ftco-animate">
-                <div class="destination recommendation-card">
-                  <a href="{{ path('front_destination_show', {id: rec.destination.id}) }}"
-                     class="img img-2 d-flex justify-content-center align-items-center"
-                     style="background-image: url('{{ bgImage }}');">
-                    <div class="icon d-flex justify-content-center align-items-center">
-                      <span class="icon-search2"></span>
-                    </div>
-                  </a>
+          {% for rec in recommendations %}
+            {% set bgImage = rec.destination.imageName
+              ? vich_uploader_asset(rec.destination, 'imageFile')
+              : asset('FrontOffice/images/hotel-1.jpg') %}
 
-                  <div class="text p-3">
-                    <!-- Score Badge -->
+            {% set scoreClass = rec.score >= 85 ? 'high-score' : (rec.score >= 70 ? 'medium-score' : 'low-score') %}
 
-                   <div class="recommendation-meta">
-    <p class="mb-2">
-      <small><i class="icon-user"></i> {{ rec.user.email }}</small>
-    </p>
-    <p class="mb-3">
-      <small><i class="icon-lightbulb-o"></i> {{ rec.reason }}</small>
-    </p>
-  </div>
+            <div class="col-md-4 ftco-animate">
+              <div class="destination recommendation-card">
 
-  <!-- 🔽 ADD FEEDBACK CODE HERE (EXACTLY HERE) -->
-  {% if app.user %}
-    <form method="post"
-          action="{{ path('front_recommendation_feedback', {id: rec.id}) }}"
-          class="mt-3">
-
-      <div class="form-group mb-2">
-        <label class="small">Do you like this recommendation?</label>
-        <select name="liked" class="form-control form-control-sm" required>
-          <option value="1">👍 Like</option>
-          <option value="0">👎 Dislike</option>
-        </select>
-      </div>
-
-      <div class="form-group mb-2">
-        <textarea name="comment"
-                  class="form-control form-control-sm"
-                  placeholder="Your comment (optional)"></textarea>
-      </div>
-
-      <button type="submit" class="btn btn-success btn-sm">
-        Send feedback
-      </button>
-    </form>
-  {% else %}
-    <p class="text-muted mt-3">
-      <a href="{{ path('app_login') }}">Login</a> to leave feedback
-    </p>
-  {% endif %}
-
-  <!-- existing buttons -->
-  <div class="d-flex justify-content-between align-items-center mt-3">
-    <a href="{{ path('app_recommendation_edit', {id: rec.id}) }}"
-       class="btn btn-primary btn-sm">
-      <i class="icon-edit"></i> Edit
-    </a>
-    <a href="{{ path('app_recommendation_delete', {id: rec.id}) }}"
-       class="btn btn-danger btn-sm"
-       onclick="return confirm('Are you sure?')">
-      <i class="icon-trash"></i> Delete
-    </a>
-  </div>
-
-</div>
-
-
-
-                    <div class="score-badge {{ scoreClass }}">
-                      <span class="score-value">{{ rec.score }}</span>
-                      <span class="score-label">Match Score</span>
-                    </div>
-
-                    <h3>
-                      <a href="{{ path('front_destination_show', {id: rec.destination.id}) }}">
-                        {{ rec.destination.name }}
-                      </a>
-                    </h3>
-                    <p><i class="icon-map-o"></i> {{ rec.destination.country }}</p>
-                    
-                    <div class="recommendation-meta">
-                      <p class="mb-2"><small><i class="icon-user"></i> {{ rec.user.email }}</small></p>
-                      <p class="mb-3"><small><i class="icon-lightbulb-o"></i> {{ rec.reason }}</small></p>
-                    </div>
-
-                    <!-- Action Buttons -->
-                    <div class="d-flex justify-content-between align-items-center mt-3">
-                      <a href="{{ path('app_recommendation_edit', {id: rec.id}) }}" 
-                         class="btn btn-primary btn-sm">
-                        <i class="icon-edit"></i> Edit
-                      </a>
-                      <a href="{{ path('app_recommendation_delete', {id: rec.id}) }}"
-                         class="btn btn-danger btn-sm"
-                         onclick="return confirm('Are you sure you want to delete this recommendation?')">
-                        <i class="icon-trash"></i> Delete
-                      </a>
-                    </div>
+                <a href="{{ path('front_destination_show', {id: rec.destination.id}) }}"
+                   class="img img-2 d-flex justify-content-center align-items-center"
+                   style="background-image: url('{{ bgImage }}');">
+                  <div class="icon d-flex justify-content-center align-items-center">
+                    <span class="icon-search2"></span>
                   </div>
+                </a>
+
+                <div class="text p-3">
+
+                  <div class="score-badge {{ scoreClass }}">
+                    <span class="score-value">{{ rec.score }}</span>
+                    <span class="score-label">Match Score</span>
+                  </div>
+
+                  <h3>
+                    <a href="{{ path('front_destination_show', {id: rec.destination.id}) }}">
+                      {{ rec.destination.name }}
+                    </a>
+                  </h3>
+
+                  <p><i class="icon-map-o"></i> {{ rec.destination.country }}</p>
+
+                  <div class="recommendation-meta">
+                    <p class="mb-2">
+                      <small><i class="icon-user"></i> {{ rec.user.email }}</small>
+                    </p>
+                    <p class="mb-3">
+                      <small><i class="icon-lightbulb-o"></i> {{ rec.reason }}</small>
+                    </p>
+                  </div>
+
+                  {# ================= FEEDBACK (USERS) ================= #}
+                  {% if app.user %}
+                    <form method="post"
+                          action="{{ path('front_recommendation_feedback', {id: rec.id}) }}"
+                          class="mt-3">
+
+                      <div class="form-group mb-2">
+                        <select name="liked" class="form-control form-control-sm" required>
+                          <option value="1">👍 Like</option>
+                          <option value="0">👎 Dislike</option>
+                        </select>
+                      </div>
+
+                      <div class="form-group mb-2">
+                        <textarea name="comment"
+                                  class="form-control form-control-sm"
+                                  placeholder="Your comment (optional)"></textarea>
+                      </div>
+
+                      <button type="submit" class="btn btn-success btn-sm">
+                        Send feedback
+                      </button>
+                    </form>
+                  {% else %}
+                    <p class="text-muted mt-3">
+                      <a href="{{ path('app_login') }}">Login</a> to leave feedback
+                    </p>
+                  {% endif %}
+                  {# ==================================================== #}
+
+                  <!-- Owner Actions -->
+                  <div class="d-flex justify-content-between align-items-center mt-3">
+                    <a href="{{ path('app_recommendation_edit', {id: rec.id}) }}"
+                       class="btn btn-primary btn-sm">
+                      <i class="icon-edit"></i> Edit
+                    </a>
+                    <a href="{{ path('app_recommendation_delete', {id: rec.id}) }}"
+                       class="btn btn-danger btn-sm"
+                       onclick="return confirm('Are you sure?')">
+                      <i class="icon-trash"></i> Delete
+                    </a>
+                  </div>
+
                 </div>
               </div>
-            {% endfor %}
-          {% else %}
-            <div class="col-12">
-              <div class="alert alert-info text-center" role="alert">
-                <h4 class="alert-heading">No Recommendations Yet!</h4>
-                <p>You don't have any recommendations at the moment. Start by adding a new recommendation to discover personalized travel destinations.</p>
-                <hr>
-                <p class="mb-0">
-                  <a href="{{ path('app_recommendation_new') }}" class="btn btn-primary">
-                    <i class="icon-plus"></i> Create Your First Recommendation
-                  </a>
-                </p>
-              </div>
             </div>
-          {% endif %}
+          {% else %}
+            <div class="col-12 text-center text-muted">
+              No recommendations found
+            </div>
+          {% endfor %}
+
         </div>
       </div>
 
     </div>
   </div>
 </section>
-
-<style>
-  /* Recommendation Card Enhancements */
-  .recommendation-card {
-    position: relative;
-    transition: all 0.3s ease;
-  }
-
-  .recommendation-card:hover {
-    transform: translateY(-5px);
-    box-shadow: 0 10px 30px rgba(0,0,0,0.15);
-  }
-
-  /* Score Badge */
-  .score-badge {
-    position: absolute;
-    top: 15px;
-    right: 15px;
-    background: rgba(255, 255, 255, 0.95);
-    padding: 8px 15px;
-    border-radius: 20px;
-    text-align: center;
-    box-shadow: 0 4px 15px rgba(0,0,0,0.1);
-    z-index: 10;
-  }
-
-  .score-value {
-    display: block;
-    font-size: 24px;
-    font-weight: 800;
-    line-height: 1;
-    margin-bottom: 2px;
-  }
-
-  .score-label {
-    display: block;
-    font-size: 10px;
-    text-transform: uppercase;
-    font-weight: 600;
-    letter-spacing: 0.5px;
-    color: #666;
-  }
-
-  .high-score .score-value {
-    color: #10b981;
-  }
-
-  .medium-score .score-value {
-    color: #f59e0b;
-  }
-
-  .low-score .score-value {
-    color: #ef4444;
-  }
-
-  /* Recommendation Meta */
-  .recommendation-meta {
-    border-top: 1px solid #eee;
-    border-bottom: 1px solid #eee;
-    padding: 10px 0;
-    margin: 10px 0;
-  }
-
-  .recommendation-meta p {
-    margin-bottom: 5px;
-    color: #666;
-  }
-
-  .recommendation-meta i {
-    margin-right: 5px;
-    color: #01d28e;
-  }
-
-  /* Action Buttons */
-  .btn-sm {
-    padding: 8px 15px;
-    font-size: 12px;
-    border-radius: 4px;
-  }
-
-  .btn-sm i {
-    margin-right: 3px;
-  }
-
-  /* Sidebar Enhancements */
-  .sidebar-wrap ul li a {
-    transition: all 0.3s ease;
-  }
-
-  .sidebar-wrap ul li a:hover {
-    transform: translateX(5px);
-  }
-
-  /* Alert Styling */
-  .alert-info {
-    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-    color: white;
-    border: none;
-    border-radius: 10px;
-    padding: 40px;
-  }
-
-  .alert-info .alert-heading {
-    color: white;
-  }
-
-  .alert-info hr {
-    border-color: rgba(255,255,255,0.3);
-  }
-
-  .alert-info .btn-primary {
-    background: white;
-    color: #667eea;
-    border: none;
-  }
-
-  .alert-info .btn-primary:hover {
-    background: #f8f9fa;
-  }
-
-  /* Responsive */
-  @media (max-width: 768px) {
-    .score-badge {
-      padding: 6px 12px;
-    }
-    
-    .score-value {
-      font-size: 20px;
-    }
-    
-    .score-label {
-      font-size: 9px;
-    }
-  }
-</style>
 
 {% endblock %}

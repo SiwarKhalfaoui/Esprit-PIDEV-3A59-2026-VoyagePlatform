@@ -8,12 +8,12 @@ use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
-use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Component\Routing\Annotation\Route;
 
 class RecommendationFeedbackController extends AbstractController
 {
     #[Route('/recommendation/{id}/feedback', name: 'front_recommendation_feedback', methods: ['POST'])]
-    public function add(
+    public function submit(
         Recommendation $recommendation,
         Request $request,
         EntityManagerInterface $em
@@ -23,13 +23,13 @@ class RecommendationFeedbackController extends AbstractController
         $feedback = new RecommendationFeedback();
         $feedback->setRecommendation($recommendation);
         $feedback->setUser($this->getUser());
-        $feedback->setRating((int)$request->request->get('rating'));
+        $feedback->setLiked((bool) $request->request->get('liked'));
         $feedback->setComment($request->request->get('comment'));
-        $feedback->setCreatedAt(new \DateTimeImmutable());
+        $feedback->setCreatedAt(new \DateTime());
 
         $em->persist($feedback);
         $em->flush();
 
-        return $this->redirectToRoute('front_destinations');
+        return $this->redirectToRoute('front_recommendation_index');
     }
 }

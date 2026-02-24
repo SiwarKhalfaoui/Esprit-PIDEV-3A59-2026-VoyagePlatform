@@ -1,0 +1,27 @@
+{% extends 'base_admin.html.twig' %}
+
+{% block body %}
+<h1>Add Feedback</h1>
+
+<form method="post">
+
+    <select name="recommendation" class="form-control mb-2" required>
+        <option value="">Select Recommendation</option>
+        {% for rec in recommendations %}
+            <option value="{{ rec.id }}">
+                {{ rec.destination.name }} - {{ rec.user.email }}
+            </option>
+        {% endfor %}
+    </select>
+
+    <select name="liked" class="form-control mb-2">
+        <option value="1">Liked</option>
+        <option value="0">Not Liked</option>
+    </select>
+
+    <textarea name="comment" class="form-control mb-2"
+              placeholder="Comment (optional)"></textarea>
+
+    <button class="btn btn-success">Save</button>
+</form>
+{% endblock %}

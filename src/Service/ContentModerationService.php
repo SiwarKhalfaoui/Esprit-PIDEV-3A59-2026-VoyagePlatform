@@ -39,39 +39,16 @@ class ContentModerationService
                     ],
                 ]);
 
-                $status = $response->getStatusCode();
+                // Use getContent(false) so the client does not throw on 4xx/5xx
+                $body = $response->getContent(false);
+                $data = json_decode($body, true);
 
-                // Handle rate limiting
-                if ($status === 429) {
-                    $headers = $response->getHeaders(false);
-                    $retryAfter = null;
-                    if (!empty($headers['retry-after'][0])) {
-                        $retryAfter = $headers['retry-after'][0];
-                    }
-
-                    $sleep = is_numeric($retryAfter) ? (float) $retryAfter : $waitSeconds;
-                    usleep((int) ($sleep * 1_000_000));
-                    $waitSeconds *= 2;
-                    $attempt++;
-                    continue;
-                }
-
-                // Retry on server errors
-                if ($status >= 500) {
-                    usleep((int) ($waitSeconds * 1_000_000));
-                    $waitSeconds *= 2;
-                    $attempt++;
-                    continue;
-                }
-
-                $data = $response->toArray();
                 $flagged = $data['results'][0]['flagged'] ?? false;
 
                 if ($flagged) {
                     return true;
                 }
 
-                // If API says content is clean, run local fallback profanity check
                 return $this->profanityFallback($text);
 
             } catch (\Symfony\Contracts\HttpClient\Exception\TransportExceptionInterface $e) {
@@ -81,7 +58,23 @@ class ContentModerationService
                 $attempt++;
                 continue;
             } catch (\Throwable $e) {
-                // Unexpected error - break and fall through to safe default
+                // If the response is a 429 ClientException it may be thrown by the client.
+                // Try to detect rate limit info where possible and back off.
+                try {
+                    $lastResponse = $e instanceof \Symfony\Component\HttpClient\Exception\ClientException ? $e->getResponse() : null;
+                    $headers = $lastResponse ? $lastResponse->getHeaders(false) : [];
+                    $retryAfter = $headers['retry-after'][0] ?? null;
+                    $sleep = is_numeric($retryAfter) ? (float) $retryAfter : $waitSeconds;
+                    usleep((int) ($sleep * 1_000_000));
+                    $waitSeconds *= 2;
+                    $attempt++;
+                    if ($attempt < $maxAttempts) {
+                        continue;
+                    }
+                } catch (\Throwable $__) {
+                    // Fall through to safe default below
+                }
+
                 break;
             }
         }

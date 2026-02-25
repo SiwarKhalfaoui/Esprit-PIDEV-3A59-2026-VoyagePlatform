@@ -26,6 +26,12 @@ class RecommendationFeedback
 #[ORM\JoinColumn(nullable: false)]
 private ?User $user = null;
 
+#[ORM\Column]
+private bool $approved = true;
+
+#[ORM\Column(nullable: true)]
+private ?string $moderationReason = null;
+
 
     #[ORM\Column]
     private ?\DateTimeImmutable $createdAt = null;
@@ -82,6 +88,31 @@ public function setUser(?User $user): static
     $this->user = $user;
     return $this;
 }
+
+
+    public function isApproved(): bool
+    {
+        return $this->approved;
+    }
+
+    public function setApproved(bool $approved): static
+    {
+        $this->approved = $approved;
+
+        return $this;
+    }
+
+    public function getModerationReason(): ?string
+    {
+        return $this->moderationReason;
+    }
+
+    public function setModerationReason(?string $moderationReason): static
+    {
+        $this->moderationReason = $moderationReason;
+
+        return $this;
+    }
 
 
     public function getCreatedAt(): ?\DateTimeImmutable

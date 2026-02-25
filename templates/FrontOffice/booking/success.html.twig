@@ -1,0 +1,95 @@
+{% extends 'FrontOffice/base_front.html.twig' %}
+{% block title %}Réservation confirmée - {{ booking.bookingReference }}{% endblock %}
+
+{% block body %}
+<section class="ftco-section" style="padding: 80px 0; background: #f8f9fa;">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-lg-7">
+
+                <div class="text-center mb-4">
+                    <div style="width:80px;height:80px;background:#28a745;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;margin-bottom:20px;">
+                        <i class="ion-ios-checkmark" style="color:#fff;font-size:48px;line-height:1;"></i>
+                    </div>
+                    <h1 class="font-weight-bold text-success">Paiement réussi !</h1>
+                    <p class="text-muted lead">Votre réservation est confirmée. Un email de confirmation a été envoyé à <strong>{{ booking.customerEmail }}</strong>.</p>
+                </div>
+
+                <div class="card shadow-sm border-0 mb-4" style="border-radius:16px;overflow:hidden;">
+                    <div class="card-header text-white text-center py-3" style="background:linear-gradient(135deg,#667eea,#764ba2);">
+                        <small class="d-block mb-1" style="opacity:.8;">RÉFÉRENCE DE RÉSERVATION</small>
+                        <h2 class="mb-0 font-weight-bold">{{ booking.bookingReference }}</h2>
+                    </div>
+                    <div class="card-body p-4">
+                        <div class="row text-center mb-4">
+                            <div class="col-5">
+                                <p class="text-muted small mb-1">DÉPART</p>
+                                <h4 class="font-weight-bold mb-0">{{ booking.transport.departureCity }}</h4>
+                                <p class="text-primary mb-0">{{ booking.schedule.departureTime|date('H:i') }}</p>
+                            </div>
+                            <div class="col-2 align-self-center text-muted" style="font-size:24px;">→</div>
+                            <div class="col-5">
+                                <p class="text-muted small mb-1">ARRIVÉE</p>
+                                <h4 class="font-weight-bold mb-0">{{ booking.transport.arrivalCity }}</h4>
+                                <p class="text-primary mb-0">{{ booking.schedule.arrivalTime|date('H:i') }}</p>
+                            </div>
+                        </div>
+
+                        <hr>
+
+                        <div class="row">
+                            <div class="col-6 mb-3">
+                                <small class="text-muted d-block">Date</small>
+                                <strong>{{ booking.schedule.departureDate|date('d/m/Y') }}</strong>
+                            </div>
+                            <div class="col-6 mb-3">
+                                <small class="text-muted d-block">Passagers</small>
+                                <strong>{{ booking.numberOfPassengers }}</strong>
+                            </div>
+                            <div class="col-6 mb-3">
+                                <small class="text-muted d-block">Compagnie</small>
+                                <strong>{{ booking.transport.companyName }}</strong>
+                            </div>
+                            <div class="col-6 mb-3">
+                                <small class="text-muted d-block">Passager</small>
+                                <strong>{{ booking.customerName }}</strong>
+                            </div>
+                        </div>
+
+                        <hr>
+
+                        <div class="d-flex justify-content-between align-items-center">
+                            <span class="text-muted">Total payé</span>
+                            <span class="h4 text-success font-weight-bold mb-0">{{ booking.totalPrice }}€</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-6">
+                        <a href="{{ path('front_booking_ticket', {ref: booking.bookingReference}) }}"
+                           class="btn btn-primary btn-block py-3" target="_blank">
+                            <i class="ion-ios-download"></i> Télécharger le ticket PDF
+                        </a>
+                    </div>
+                    <div class="col-6">
+                        <a href="{{ path('front_transport_list') }}" class="btn btn-outline-secondary btn-block py-3">
+                            <i class="ion-ios-search"></i> Voir d'autres transports
+                        </a>
+                    </div>
+                </div>
+
+                <div class="alert alert-warning mt-4">
+                    <strong>⚠️ À ne pas oublier :</strong>
+                    <ul class="mb-0 mt-2">
+                        <li>Présentez-vous <strong>30 minutes avant le départ</strong></li>
+                        <li>Munissez-vous d'une <strong>pièce d'identité valide</strong></li>
+                        <li>Conservez votre référence : <strong>{{ booking.bookingReference }}</strong></li>
+                    </ul>
+                </div>
+
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

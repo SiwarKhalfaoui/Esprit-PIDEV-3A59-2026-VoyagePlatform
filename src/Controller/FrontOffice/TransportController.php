@@ -6,6 +6,7 @@ use App\Entity\Booking;
 use App\Entity\Transport;
 use App\Form\FrontOffice\BookingType;
 use App\Repository\TransportRepository;
+use App\Service\RouteRecommendationService;
 use App\Service\WeatherService;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
@@ -34,11 +35,9 @@ class TransportController extends AbstractController
 
         // Apply advanced search
         if ($date) {
-            // If date is specified, find transports with schedules on that date
             $searchDate = new \DateTime($date);
             $transports = $transportRepository->findByDateRange($searchDate, $searchDate);
         } else {
-            // Use advanced search
             $transports = $transportRepository->searchTransports(
                 query: $query,
                 type: $type,
@@ -82,44 +81,70 @@ class TransportController extends AbstractController
     }
 
     /**
+     * AI Route Planner page
+     */
+    #[Route('/planner', name: 'front_transport_planner', methods: ['GET'])]
+    public function planner(): Response
+    {
+        return $this->render('FrontOffice/transport/ai_planner.html.twig');
+    }
+
+    /**
+     * AI recommendation API endpoint (AJAX)
+     */
+    #[Route('/ai/recommend', name: 'front_transport_ai_recommend', methods: ['GET'])]
+    public function aiRecommend(
+        Request $request,
+        RouteRecommendationService $recommendationService
+    ): Response {
+        $destination = trim($request->query->get('destination', ''));
+
+        if (empty($destination)) {
+            return $this->json(['error' => 'Destination manquante'], 400);
+        }
+
+        $result = $recommendationService->recommend($destination);
+        return $this->json($result);
+    }
+
+    /**
      * Transport detail page with schedules and weather
      */
     #[Route('/{id}', name: 'front_transport_detail', methods: ['GET'])]
-public function detail(Transport $transport, WeatherService $weatherService): Response
-{
-    // Get weather for arrival city
-    $weather = $weatherService->getWeather($transport->getArrivalCity());
+    public function detail(Transport $transport, WeatherService $weatherService): Response
+    {
+        // Get weather for arrival city
+        $weather = $weatherService->getWeather($transport->getArrivalCity());
 
-    // Get available schedules (only scheduled, future dates, and available seats)
-    $today = new \DateTime('today');
-    $availableSchedules = [];
-    
-    foreach ($transport->getSchedules() as $schedule) {
-        // Convert departure date to DateTime for comparison
-        $scheduleDate = \DateTime::createFromInterface($schedule->getDepartureDate());
-        $scheduleDate->setTime(0, 0, 0);
-        
-        // Filter: scheduled status, future date, and available seats
-        if ($schedule->getStatus() === 'scheduled' 
-            && $scheduleDate >= $today
-            && $schedule->getAvailableSeats() > 0) {
-            $availableSchedules[] = $schedule;
+        // Get available schedules (only scheduled, future dates, and available seats)
+        $today = new \DateTime('today');
+        $availableSchedules = [];
+
+        foreach ($transport->getSchedules() as $schedule) {
+            $scheduleDate = \DateTime::createFromInterface($schedule->getDepartureDate());
+            $scheduleDate->setTime(0, 0, 0);
+
+            if ($schedule->getStatus() === 'scheduled'
+                && $scheduleDate >= $today
+                && $schedule->getAvailableSeats() > 0
+            ) {
+                $availableSchedules[] = $schedule;
+            }
         }
+
+        // Create booking form
+        $booking = new Booking();
+        $bookingForm = $this->createForm(BookingType::class, $booking, [
+            'include_schedule' => false
+        ]);
+
+        return $this->render('FrontOffice/transport/detail.html.twig', [
+            'transport' => $transport,
+            'weather' => $weather,
+            'availableSchedules' => $availableSchedules,
+            'bookingForm' => $bookingForm->createView(),
+        ]);
     }
-
-    // Create booking form
-    $booking = new Booking();
-    $bookingForm = $this->createForm(BookingType::class, $booking, [
-        'include_schedule' => false
-    ]);
-
-    return $this->render('FrontOffice/transport/detail.html.twig', [
-        'transport' => $transport,
-        'weather' => $weather,
-        'availableSchedules' => $availableSchedules,
-        'bookingForm' => $bookingForm->createView(),
-    ]);
-}
 
     /**
      * Search transports by route (departure -> arrival)
@@ -132,7 +157,6 @@ public function detail(Transport $transport, WeatherService $weatherService): Re
         $date = $request->request->get('date');
         $type = $request->request->get('type');
 
-        // Redirect to list with query parameters
         return $this->redirectToRoute('front_transport_list', [
             'departure' => $departure,
             'arrival' => $arrival,

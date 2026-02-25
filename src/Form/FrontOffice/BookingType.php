@@ -120,6 +120,7 @@ class BookingType extends AbstractType
         $resolver->setDefaults([
             'data_class' => Booking::class,
             'include_schedule' => false, // Set to true if you want schedule selector in form
+             'csrf_protection' => false,
         ]);
     }
 }

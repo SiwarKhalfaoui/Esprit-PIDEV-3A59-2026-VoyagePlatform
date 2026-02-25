@@ -1,0 +1,299 @@
+{% extends 'FrontOffice/base_front.html.twig' %}
+{% block title %}Planificateur de trajet intelligent — TRAVA{% endblock %}
+
+{% block body %}
+
+<div class="hero-wrap js-fullheight" style="background-image:url('{{ asset('FrontOffice/images/bg_3.jpg') }}');">
+    <div class="overlay"></div>
+    <div class="container">
+        <div class="row no-gutters slider-text js-fullheight align-items-end justify-content-center">
+            <div class="col-md-9 pb-5 text-center ftco-animate">
+                <p class="breadcrumbs">
+                    <span class="mr-2"><a href="{{ path('fo_home') }}">Accueil <i class="ion-ios-arrow-forward"></i></a></span>
+                    <span class="mr-2"><a href="{{ path('front_transport_list') }}">Transports <i class="ion-ios-arrow-forward"></i></a></span>
+                    <span>Planificateur IA</span>
+                </p>
+                <h1 class="mb-0 bread">Planificateur de trajet intelligent</h1>
+                <p style="color:#fff;font-size:18px;opacity:0.9;">Entrez votre destination, l'IA trouve le meilleur itinéraire</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<section class="ftco-section" style="padding:60px 0;">
+<div class="container">
+
+    <div class="row justify-content-center mb-5">
+        <div class="col-lg-8">
+            <div class="card border-0 shadow-lg" style="border-radius:20px;overflow:hidden;">
+                <div class="card-body p-5">
+                    <div class="text-center mb-4">
+                        <span style="font-size:48px;">🤖</span>
+                        <h2 class="font-weight-bold mt-2" style="background:linear-gradient(135deg,#667eea,#764ba2);-webkit-background-clip:text;-webkit-text-fill-color:transparent;">
+                            Où voulez-vous aller ?
+                        </h2>
+                        <p class="text-muted">Notre IA analyse le réseau de transports et trouve le meilleur itinéraire pour vous</p>
+                    </div>
+
+                    <div class="input-group" style="border-radius:50px;overflow:hidden;box-shadow:0 4px 20px rgba(102,126,234,0.3);">
+                        <input type="text" id="destination-input"
+                            class="form-control border-0 py-4 px-4"
+                            placeholder="Ex: Paris, Djerba, Sousse, Marseille..."
+                            style="font-size:16px;"
+                            onkeydown="if(event.key==='Enter') searchRoute()">
+                        <div class="input-group-append">
+                            <button onclick="searchRoute()" id="search-btn"
+                                class="btn py-4 px-5 border-0 text-white font-weight-bold"
+                                style="background:linear-gradient(135deg,#667eea,#764ba2);">
+                                <span id="search-btn-text">🔍 Analyser</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="mt-3 text-center">
+                        <small class="text-muted mr-2">Suggestions rapides :</small>
+                        {% set suggestions = ['Paris', 'Djerba', 'Sousse', 'Lyon', 'Tunis', 'Sfax'] %}
+                        {% for s in suggestions %}
+                        <button onclick="quickSearch('{{ s }}')"
+                            class="btn btn-sm btn-outline-secondary mr-1 mb-1"
+                            style="border-radius:20px;font-size:12px;">{{ s }}</button>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="loading-state" style="display:none;" class="text-center py-5">
+        <div class="spinner-border text-primary mb-3" style="width:3rem;height:3rem;" role="status"></div>
+        <h5 class="text-muted">L'IA analyse le réseau de transports...</h5>
+        <p class="text-muted small">Recherche de routes directes et correspondances</p>
+    </div>
+
+    <div id="results-container" style="display:none;">
+
+        <div class="row justify-content-center mb-4">
+            <div class="col-lg-10">
+                <div class="card border-0" style="background:linear-gradient(135deg,#667eea,#764ba2);border-radius:16px;">
+                    <div class="card-body p-4 text-white">
+                        <div class="d-flex align-items-start">
+                            <span style="font-size:32px;margin-right:16px;">🤖</span>
+                            <div>
+                                <div class="d-flex align-items-center mb-2 flex-wrap">
+                                    <strong style="font-size:16px;">Analyse IA pour :</strong>
+                                    <span id="result-destination" class="ml-2"
+                                        style="background:rgba(255,255,255,0.2);padding:2px 10px;border-radius:20px;font-size:14px;"></span>
+                                    <span id="confidence-badge" class="ml-2"
+                                        style="background:rgba(255,255,255,0.15);padding:2px 10px;border-radius:20px;font-size:12px;"></span>
+                                </div>
+                                <p id="ai-analysis-text" class="mb-0" style="opacity:0.95;font-size:14px;line-height:1.6;"></p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="recommended-departure-section" class="row justify-content-center mb-4" style="display:none;">
+            <div class="col-lg-10">
+                <div class="alert border-0 shadow-sm" style="background:#e8f5e9;border-radius:12px;border-left:4px solid #28a745;">
+                    <div class="d-flex align-items-center">
+                        <span style="font-size:24px;margin-right:12px;">📍</span>
+                        <div>
+                            <strong>Départ recommandé par l'IA :</strong>
+                            <span id="recommended-departure-city" class="ml-2 text-success font-weight-bold" style="font-size:16px;"></span>
+                            <div class="small text-muted mt-1">Ville de départ optimale pour atteindre votre destination</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="direct-routes-section" class="row justify-content-center mb-4" style="display:none;">
+            <div class="col-lg-10">
+                <h4 class="font-weight-bold mb-3">
+                    <span style="color:#28a745;">✅</span> Routes directes disponibles
+                </h4>
+                <div id="direct-routes-list" class="row"></div>
+            </div>
+        </div>
+
+        <div id="connecting-routes-section" class="row justify-content-center mb-4" style="display:none;">
+            <div class="col-lg-10">
+                <h4 class="font-weight-bold mb-3">
+                    <span style="color:#667eea;">🔄</span> Itinéraires avec correspondance
+                    <small class="text-muted font-weight-normal" style="font-size:14px;">(2 étapes)</small>
+                </h4>
+                <div id="connecting-routes-list"></div>
+            </div>
+        </div>
+
+        <div id="alternatives-section" class="row justify-content-center mb-4" style="display:none;">
+            <div class="col-lg-10">
+                <div class="card border-0 shadow-sm" style="border-radius:12px;border-left:4px solid #ffc107;">
+                    <div class="card-body p-4">
+                        <h5 class="font-weight-bold mb-3">💡 Destinations alternatives suggérées par l'IA</h5>
+                        <div id="alternatives-list" class="d-flex flex-wrap"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="no-results-section" class="row justify-content-center" style="display:none;">
+            <div class="col-lg-6 text-center">
+                <div class="py-5">
+                    <span style="font-size:64px;">🗺️</span>
+                    <h4 class="mt-3">Destination introuvable dans notre réseau</h4>
+                    <p class="text-muted">L'IA n'a pas trouvé de transport vers cette destination. Essayez une ville différente.</p>
+                    <a href="{{ path('front_transport_list') }}" class="btn btn-primary" style="border-radius:25px;">
+                        Voir tous les transports
+                    </a>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+</section>
+
+<script>
+function quickSearch(city) {
+    document.getElementById('destination-input').value = city;
+    searchRoute();
+}
+
+async function searchRoute() {
+    const destination = document.getElementById('destination-input').value.trim();
+    if (!destination) return;
+
+    document.getElementById('loading-state').style.display = 'block';
+    document.getElementById('results-container').style.display = 'none';
+    document.getElementById('search-btn').disabled = true;
+    document.getElementById('search-btn-text').textContent = '⏳ Analyse...';
+
+    ['recommended-departure-section','direct-routes-section','connecting-routes-section','alternatives-section','no-results-section']
+        .forEach(id => document.getElementById(id).style.display = 'none');
+
+    try {
+        const response = await fetch('/transports/ai/recommend?destination=' + encodeURIComponent(destination));
+        const data = await response.json();
+
+        document.getElementById('loading-state').style.display = 'none';
+        document.getElementById('search-btn').disabled = false;
+        document.getElementById('search-btn-text').textContent = '🔍 Analyser';
+
+        renderResults(data);
+    } catch(e) {
+        document.getElementById('loading-state').style.display = 'none';
+        document.getElementById('search-btn').disabled = false;
+        document.getElementById('search-btn-text').textContent = '🔍 Analyser';
+        alert('Erreur de connexion. Réessayez.');
+    }
+}
+
+function renderResults(data) {
+    document.getElementById('results-container').style.display = 'block';
+    document.getElementById('result-destination').textContent = data.destination || '';
+    document.getElementById('ai-analysis-text').textContent   = data.aiAnalysis || '';
+    document.getElementById('confidence-badge').textContent   = '● Confiance ' + (data.confidence || 'Medium');
+
+    if (data.recommendedDeparture) {
+        document.getElementById('recommended-departure-city').textContent = data.recommendedDeparture;
+        document.getElementById('recommended-departure-section').style.display = 'flex';
+    }
+
+    const directList = document.getElementById('direct-routes-list');
+    directList.innerHTML = '';
+    if (data.directRoutes && data.directRoutes.length > 0) {
+        document.getElementById('direct-routes-section').style.display = 'flex';
+        const typeIcons = {plane:'✈️', train:'🚂', bus:'🚌', ferry:'⛴️', car_rental:'🚗'};
+        data.directRoutes.forEach(route => {
+            directList.innerHTML += `
+            <div class="col-md-6 mb-3">
+                <div class="card border-0 shadow-sm h-100" style="border-radius:16px;border-left:4px solid #28a745;">
+                    <div class="card-body p-4">
+                        <div class="d-flex justify-content-between align-items-start mb-3">
+                            <span style="font-size:28px;">${typeIcons[route.type] || '🚌'}</span>
+                            <span class="badge" style="background:#e8f5e9;color:#28a745;border-radius:20px;padding:6px 12px;font-size:12px;">Route directe</span>
+                        </div>
+                        <h5 class="font-weight-bold mb-1">${route.from} → ${route.to}</h5>
+                        <p class="text-muted small mb-2">${route.company}</p>
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <span class="h4 text-primary font-weight-bold mb-0">${parseFloat(route.price).toFixed(2)}€</span>
+                            <span class="text-muted small">par personne</span>
+                        </div>
+                        <p class="text-muted small mb-3" style="font-style:italic;">"${route.reason}"</p>
+                        <a href="/transports/${route.transportId}" class="btn btn-primary btn-block" style="border-radius:25px;">
+                            Voir &amp; Réserver
+                        </a>
+                    </div>
+                </div>
+            </div>`;
+        });
+    }
+
+    const connectList = document.getElementById('connecting-routes-list');
+    connectList.innerHTML = '';
+    if (data.connectingRoutes && data.connectingRoutes.length > 0) {
+        document.getElementById('connecting-routes-section').style.display = 'flex';
+        data.connectingRoutes.forEach(route => {
+            connectList.innerHTML += `
+            <div class="card border-0 shadow-sm mb-3" style="border-radius:16px;">
+                <div class="card-body p-4">
+                    <div class="row align-items-center">
+                        <div class="col-md-4 text-center mb-3 mb-md-0">
+                            <div class="p-3 rounded" style="background:#f0f4ff;">
+                                <p class="text-muted small mb-1">ÉTAPE 1</p>
+                                <strong>${route.leg1.from} → ${route.leg1.to}</strong>
+                                <p class="text-primary mb-0">${parseFloat(route.leg1.price).toFixed(2)}€</p>
+                                <small class="text-muted">${route.leg1.company}</small>
+                            </div>
+                        </div>
+                        <div class="col-md-1 text-center mb-3 mb-md-0">
+                            <div style="font-size:24px;color:#667eea;">→</div>
+                            <small class="text-muted d-block" style="font-size:10px;">via<br><strong>${route.connectionCity}</strong></small>
+                        </div>
+                        <div class="col-md-4 text-center mb-3 mb-md-0">
+                            <div class="p-3 rounded" style="background:#f0f4ff;">
+                                <p class="text-muted small mb-1">ÉTAPE 2</p>
+                                <strong>${route.leg2.from} → ${route.leg2.to}</strong>
+                                <p class="text-primary mb-0">${parseFloat(route.leg2.price).toFixed(2)}€</p>
+                                <small class="text-muted">${route.leg2.company}</small>
+                            </div>
+                        </div>
+                        <div class="col-md-3 text-center">
+                            <p class="text-muted small mb-1">TOTAL</p>
+                            <h4 class="text-success font-weight-bold">${parseFloat(route.totalPrice).toFixed(2)}€</h4>
+                            <p class="text-muted small mb-3" style="font-style:italic;">"${route.reason}"</p>
+                            <a href="/transports/${route.leg1.transportId}" class="btn btn-sm btn-outline-primary mr-1" style="border-radius:20px;">Étape 1</a>
+                            <a href="/transports/${route.leg2.transportId}" class="btn btn-sm btn-outline-primary" style="border-radius:20px;">Étape 2</a>
+                        </div>
+                    </div>
+                </div>
+            </div>`;
+        });
+    }
+
+    const altList = document.getElementById('alternatives-list');
+    altList.innerHTML = '';
+    if (data.alternativeDestinations && data.alternativeDestinations.length > 0) {
+        document.getElementById('alternatives-section').style.display = 'flex';
+        data.alternativeDestinations.forEach(alt => {
+            altList.innerHTML += `<button onclick="quickSearch('${alt}')"
+                class="btn btn-sm mr-2 mb-2"
+                style="border-radius:25px;border:2px solid #667eea;color:#667eea;">
+                📍 ${alt}
+            </button>`;
+        });
+    }
+
+    const hasRoutes = (data.directRoutes && data.directRoutes.length > 0) ||
+                      (data.connectingRoutes && data.connectingRoutes.length > 0);
+    if (!hasRoutes) {
+        document.getElementById('no-results-section').style.display = 'flex';
+    }
+}
+</script>
+
+{% endblock %}
+

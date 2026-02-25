@@ -8,7 +8,7 @@ services:
         bind:
             string $openaiApiKey: '%env(OPENAI_API_KEY)%'
             string $openaiModel: '%env(string:OPENAI_MODEL)%'
-
+            
     App\:
         resource: '../src/'
         exclude:

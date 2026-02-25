@@ -36,6 +36,14 @@
           {% endif %}
         </div>
 
+        {# ✅ WEATHER WIDGET #}
+        <div class="sidebar-wrap bg-light ftco-animate mt-4">
+          <h3 class="heading mb-4">Weather</h3>
+          <div id="weather-box" class="weather-box">
+            <div class="text-muted small"><i class="icon-spinner icon-spin"></i> Loading weather...</div>
+          </div>
+        </div>
+
         <!-- ✅ AJAX Search Accommodations -->
         <div class="sidebar-wrap bg-light ftco-animate mt-4">
           <h3 class="heading mb-4">Search Stays</h3>
@@ -210,6 +218,25 @@ mark {
   font-size: 0.9rem;
   font-weight: normal;
 }
+
+/* ✅ WEATHER */
+.weather-box .w-temp {
+  font-size: 28px;
+  font-weight: 700;
+  line-height: 1;
+}
+.weather-box .w-sub {
+  font-size: 12px;
+  color: #6c757d;
+}
+.weather-box .w-day {
+  border-top: 1px solid #eee;
+  padding-top: 8px;
+  margin-top: 8px;
+  font-size: 13px;
+  display: flex;
+  justify-content: space-between;
+}
 </style>
 
 <script>
@@ -223,11 +250,50 @@ document.addEventListener('DOMContentLoaded', function() {
   const resultsCount = document.getElementById('results-count');
 
   const destinationName = "{{ destination.name|e('js') }}";
+  const destinationCountry = "{{ destination.country|e('js') }}";
+
   const searchEndpoint = "{{ path('front_ajax_accommodations_search') }}";
   const fallbackImage = "{{ asset('FrontOffice/images/hotel-1.jpg') }}";
 
+  // ✅ WEATHER endpoint (search by name + country)
+  const weatherBox = document.getElementById('weather-box');
+  const weatherEndpoint = "{{ path('front_ajax_weather') }}";
+
   let searchTimeout;
 
+  // ✅ WEATHER fetch
+  fetch(`${weatherEndpoint}?name=${encodeURIComponent(destinationName)}&country=${encodeURIComponent(destinationCountry)}`)
+    .then(r => r.json())
+    .then(data => {
+      if (!data || data.error) {
+        weatherBox.innerHTML = `<div class="text-danger small">Weather not available</div>`;
+        return;
+      }
+
+      const current = data.current || {};
+      const daily = data.daily || {};
+
+      const temp = (current.temperature_2m ?? '--');
+      const wind = (current.wind_speed_10m ?? '--');
+
+      const daysHtml = (daily.time || []).slice(0, 3).map((date, i) => {
+        const max = daily.temperature_2m_max?.[i] ?? '--';
+        const min = daily.temperature_2m_min?.[i] ?? '--';
+        return `<div class="w-day"><span>${escapeHtml(date)}</span><span><b>${max}°C</b> / ${min}°C</span></div>`;
+      }).join('');
+
+      weatherBox.innerHTML = `
+        <div class="w-sub">${escapeHtml(data.place?.name || destinationName)} • ${escapeHtml(data.place?.country || destinationCountry)}</div>
+        <div class="w-temp">${temp}°C</div>
+        <div class="w-sub">Wind: ${wind} km/h</div>
+        ${daysHtml}
+      `;
+    })
+    .catch(() => {
+      weatherBox.innerHTML = `<div class="text-danger small">Weather error</div>`;
+    });
+
+  // ✅ existing search code (unchanged)
   searchInput.addEventListener('input', function() {
     clearTimeout(searchTimeout);
     const query = this.value.trim();

@@ -6,52 +6,66 @@ use Symfony\Contracts\HttpClient\HttpClientInterface;
 
 class AiTravelAssistant
 {
-    public function __construct(
-        private HttpClientInterface $httpClient,
-        private string $openaiApiKey,
-        private string $openaiModel = 'gpt-4o-mini'
-    ) {}
+    private string $apiKey;
+    private string $apiUrl;
+    private string $model;
 
-    public function chat(array $messages, array $tools = [], ?array $toolChoice = null, bool $forceJson = false): array
-    {
+    public function __construct(
+    private HttpClientInterface $httpClient,
+    string $openaiApiKey,
+    string $openaiModel,
+    string $groqBaseUrl = 'https://api.groq.com/openai/v1'
+) {
+    $this->apiKey = $openaiApiKey;
+    $this->model  = $openaiModel ?: 'llama-3.3-70b-versatile';
+    $this->apiUrl = rtrim($groqBaseUrl, '/') . '/chat/completions';
+}
+
+    /**
+     * OpenAI-compatible Chat Completions (Groq)
+     */
+    public function chat(
+        array $messages,
+        array $tools = [],
+        ?array $forcedTool = null,
+        bool $disableTools = false
+    ): array {
         $payload = [
-            'model'       => $this->openaiModel,
+            'model'       => $this->model,
             'messages'    => $messages,
-            'temperature' => 0.2,
+            'temperature' => 0.4,
         ];
 
-        if (!empty($tools)) {
+        // Add tools if provided and not disabled
+        if (!empty($tools) && !$disableTools) {
             $payload['tools'] = $tools;
-
-            if ($toolChoice !== null) {
-                $payload['tool_choice'] = $toolChoice;
-            } else {
-                $payload['tool_choice'] = 'auto';
-            }
+            // helps tool calling reliability
+            $payload['tool_choice'] = $forcedTool ?? 'auto';
         }
 
-        // Only force JSON on calls WITHOUT tools (OpenAI doesn't allow both)
-        if ($forceJson && empty($tools)) {
-            $payload['response_format'] = ['type' => 'json_object'];
+        // Force specific tool call
+        if ($forcedTool !== null && !$disableTools) {
+            $payload['tool_choice'] = $forcedTool;
         }
 
-        $res = $this->httpClient->request('POST', 'https://api.groq.com/openai/v1/chat/completions', [
-            'headers' => [
-                'Authorization' => 'Bearer ' . $this->openaiApiKey,
-                'Content-Type'  => 'application/json',
-            ],
-            'json' => $payload,
-        ]);
-
-        $statusCode = $res->getStatusCode();
-        $body       = $res->toArray(false); // false = don't throw on error
-
-        // Surface OpenAI errors clearly
-        if ($statusCode !== 200) {
-            $errorMsg = $body['error']['message'] ?? json_encode($body);
-            throw new \RuntimeException('OpenAI API error (HTTP ' . $statusCode . '): ' . $errorMsg);
+        // If disabled tools: remove tool_choice/tools
+        if ($disableTools) {
+            unset($payload['tools'], $payload['tool_choice']);
         }
 
-        return $body;
+        try {
+            $response = $this->httpClient->request('POST', $this->apiUrl, [
+                'headers' => [
+                    'Content-Type'  => 'application/json',
+                    'Authorization' => 'Bearer ' . $this->apiKey,
+                ],
+                'json'    => $payload,
+                'timeout' => 60,
+            ]);
+
+            return $response->toArray(false);
+        } catch (\Throwable $e) {
+            throw new \RuntimeException('AI API Error: ' . $e->getMessage(), 0, $e);
+        }
     }
 }

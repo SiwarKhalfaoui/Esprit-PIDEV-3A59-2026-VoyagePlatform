@@ -10,6 +10,7 @@ use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Annotation\Route;
+use Symfony\Contracts\HttpClient\HttpClientInterface;
 
 #[Route('/')]
 class FrontDestinationController extends AbstractController
@@ -66,15 +67,85 @@ class FrontDestinationController extends AbstractController
         ]);
     }
 
+    // ✅ WEATHER: search by destination name + country
+    // GET /ajax/weather?name=Paris&country=France
+    #[Route('/ajax/weather', name: 'front_ajax_weather', methods: ['GET'])]
+    public function ajaxWeather(Request $request, HttpClientInterface $http): JsonResponse
+    {
+        $name = trim((string) $request->query->get('name', ''));
+        $country = trim((string) $request->query->get('country', ''));
+
+        if ($name === '') {
+            return $this->json(['error' => 'Missing name'], 400);
+        }
+
+        try {
+            // 1) Geocoding (search city)
+            $geo = $http->request('GET', 'https://geocoding-api.open-meteo.com/v1/search', [
+                'query' => [
+                    'name' => $name,
+                    'count' => 5,
+                    'language' => 'en',
+                    'format' => 'json',
+                ],
+                'timeout' => 10,
+            ])->toArray(false);
+
+            if (!isset($geo['results']) || !is_array($geo['results']) || count($geo['results']) === 0) {
+                return $this->json(['error' => 'No geocoding results'], 404);
+            }
+
+            // 2) pick best match (prefer same country if provided)
+            $best = $geo['results'][0];
+            if ($country !== '') {
+                foreach ($geo['results'] as $r) {
+                    $c = (string)($r['country'] ?? '');
+                    if ($c !== '' && mb_strtolower($c) === mb_strtolower($country)) {
+                        $best = $r;
+                        break;
+                    }
+                }
+            }
+
+            if (!isset($best['latitude'], $best['longitude'])) {
+                return $this->json(['error' => 'Invalid geocoding result'], 404);
+            }
+
+            $lat = (float) $best['latitude'];
+            $lon = (float) $best['longitude'];
+
+            // 3) Forecast
+            $forecast = $http->request('GET', 'https://api.open-meteo.com/v1/forecast', [
+                'query' => [
+                    'latitude' => $lat,
+                    'longitude' => $lon,
+                    'current' => 'temperature_2m,wind_speed_10m,weather_code',
+                    'daily' => 'temperature_2m_max,temperature_2m_min,weather_code',
+                    'timezone' => 'auto',
+                ],
+                'timeout' => 10,
+            ])->toArray(false);
+
+            return $this->json([
+                'place' => [
+                    'name' => $best['name'] ?? $name,
+                    'country' => $best['country'] ?? $country,
+                    'latitude' => $lat,
+                    'longitude' => $lon,
+                ],
+                'current' => $forecast['current'] ?? null,
+                'daily' => $forecast['daily'] ?? null,
+            ]);
+        } catch (\Throwable $e) {
+            return $this->json([
+                'error' => 'Weather service error',
+                'details' => $e->getMessage(),
+            ], 500);
+        }
+    }
+
     /**
      * ✅ AJAX DESTINATION SEARCH (PAGINATED)
-     * GET /ajax/destinations/search?q=par&page=1&limit=12
-     *
-     * returns:
-     * {
-     *   destinations: [...],
-     *   pagination: { page, limit, total, totalPages }
-     * }
      */
     #[Route('/ajax/destinations/search', name: 'front_ajax_destinations_search', methods: ['GET'])]
     public function ajaxSearchDestinations(
@@ -100,7 +171,6 @@ class FrontDestinationController extends AbstractController
 
         $q = '%' . mb_strtolower($query) . '%';
 
-        // ✅ 1) COUNT query (NO limit/offset)
         $countQb = $destinationRepository->createQueryBuilder('d')
             ->select('COUNT(d.id)')
             ->where('LOWER(d.name) LIKE :q OR LOWER(d.country) LIKE :q')
@@ -109,12 +179,10 @@ class FrontDestinationController extends AbstractController
         $total = (int) $countQb->getQuery()->getSingleScalarResult();
         $totalPages = (int) max(1, ceil($total / $limit));
 
-        // clamp page
         if ($page > $totalPages) {
             $page = $totalPages;
         }
 
-        // ✅ 2) Results query (WITH limit/offset)
         $qb = $destinationRepository->createQueryBuilder('d')
             ->where('LOWER(d.name) LIKE :q OR LOWER(d.country) LIKE :q')
             ->setParameter('q', $q)

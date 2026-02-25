@@ -2,96 +2,136 @@
 
 namespace App\Service;
 
-use App\Repository\DestinationRepository;
 use App\Repository\AccommodationRepository;
+use App\Repository\DestinationRepository;
 
 class TravelSearchService
 {
     public function __construct(
-        private DestinationRepository    $destinationRepo,
-        private AccommodationRepository  $accommodationRepo
-    ) {}
+        private DestinationRepository $destinationRepo,
+        private AccommodationRepository $accommodationRepo
+    ) {
+    }
 
-    public function searchDestinations(?string $q, ?string $country = null, int $limit = 5): array
+    /**
+     * Search destinations by query and/or country
+     */
+    public function searchDestinations(?string $q, ?string $country, int $limit = 10): array
     {
         $qb = $this->destinationRepo->createQueryBuilder('d');
 
-        if ($q && trim($q) !== '') {
-            $qb->andWhere('LOWER(d.name) LIKE :q OR LOWER(d.country) LIKE :q')
-               ->setParameter('q', '%' . mb_strtolower(trim($q)) . '%');
+        $conditions = [];
+        $params = [];
+
+        if ($q !== null && trim($q) !== '') {
+            $conditions[] = 'LOWER(d.name) LIKE :q OR LOWER(d.description) LIKE :q';
+            $params['q'] = '%' . mb_strtolower(trim($q)) . '%';
         }
 
-        if ($country && trim($country) !== '') {
-            $qb->andWhere('LOWER(d.country) LIKE :c')
-               ->setParameter('c', '%' . mb_strtolower(trim($country)) . '%');
+        if ($country !== null && trim($country) !== '') {
+            $conditions[] = 'LOWER(d.country) LIKE :country';
+            $params['country'] = '%' . mb_strtolower(trim($country)) . '%';
         }
 
-        $rows = $qb->orderBy('d.name', 'ASC')
-                   ->setMaxResults($limit)
-                   ->getQuery()
-                   ->getResult();
+        if (!empty($conditions)) {
+            $qb->where(implode(' OR ', $conditions));
+            foreach ($params as $key => $value) {
+                $qb->setParameter($key, $value);
+            }
+        }
 
-        return array_map(static fn($d) => [
+        $qb->setMaxResults($limit);
+        $results = $qb->getQuery()->getResult();
+
+        return array_map(fn($d) => [
             'id'          => $d->getId(),
             'name'        => $d->getName(),
             'country'     => $d->getCountry(),
             'description' => $d->getDescription(),
-        ], $rows);
+            'slug'        => $d->getSlug(),
+        ], $results);
     }
 
+    /**
+     * Search accommodations by query, type, destination name, and/or max price
+     */
     public function searchAccommodations(
-        ?string $q,
-        ?string $type            = null,
-        ?string $destinationName = null,
-        ?float  $maxPrice        = null,
-        int     $limit           = 5
-    ): array {
-        $qb = $this->accommodationRepo->createQueryBuilder('a')
-            ->leftJoin('a.destination', 'd')
-            ->addSelect('d');
+    ?string $q,
+    ?string $type,
+    ?string $destinationName,
+    ?float $maxPrice,
+    int $limit = 10
+): array {
+    $qb = $this->accommodationRepo->createQueryBuilder('a')
+        ->leftJoin('a.destination', 'd')
+        ->leftJoin('a.rooms', 'r')
+        ->addSelect('d')
+        ->addSelect('r');
 
-        if ($q && trim($q) !== '') {
-            $qb->andWhere('
-                LOWER(a.name) LIKE :q OR
-                LOWER(a.address) LIKE :q OR
-                LOWER(a.type) LIKE :q OR
-                LOWER(d.name) LIKE :q OR
-                LOWER(d.country) LIKE :q
-            ')
-            ->setParameter('q', '%' . mb_strtolower(trim($q)) . '%');
+    $conditions = [];
+    $params = [];
+
+    if ($q !== null && trim($q) !== '') {
+        // ✅ removed a.description (it doesn't exist in your entity)
+        $conditions[] = '(LOWER(a.name) LIKE :q OR LOWER(a.address) LIKE :q)';
+        $params['q'] = '%' . mb_strtolower(trim($q)) . '%';
+    }
+
+    if ($type !== null && trim($type) !== '') {
+        $conditions[] = 'LOWER(a.type) LIKE :type';
+        $params['type'] = '%' . mb_strtolower(trim($type)) . '%';
+    }
+
+    if ($destinationName !== null && trim($destinationName) !== '') {
+        $conditions[] = 'LOWER(d.name) LIKE :destName';
+        $params['destName'] = '%' . mb_strtolower(trim($destinationName)) . '%';
+    }
+
+    if ($maxPrice !== null && $maxPrice > 0) {
+        $conditions[] = 'a.price <= :maxPrice';
+        $params['maxPrice'] = $maxPrice;
+    }
+
+    if (!empty($conditions)) {
+        $qb->where(implode(' OR ', $conditions));
+        foreach ($params as $key => $value) {
+            $qb->setParameter($key, $value);
+        }
+    }
+
+    $qb->setMaxResults($limit);
+    $results = $qb->getQuery()->getResult();
+
+    return array_map(function ($a) {
+        $destination = $a->getDestination();
+        $rooms = [];
+
+        foreach ($a->getRooms() as $room) {
+            $rooms[] = [
+                'id'          => $room->getId(),
+                'roomnumber'  => $room->getRoomnumber(),
+                'capacity'    => $room->getCapacity(),
+                'price'       => $room->getPrice(),
+                'isAvailable' => $room->isAvailable(),
+            ];
         }
 
-        if ($type && trim($type) !== '') {
-            $qb->andWhere('LOWER(a.type) LIKE :t')
-               ->setParameter('t', '%' . mb_strtolower(trim($type)) . '%');
-        }
-
-        if ($destinationName && trim($destinationName) !== '') {
-            $qb->andWhere('LOWER(d.name) LIKE :dn OR LOWER(d.country) LIKE :dn')
-               ->setParameter('dn', '%' . mb_strtolower(trim($destinationName)) . '%');
-        }
-
-        if ($maxPrice !== null) {
-            $qb->andWhere('a.price <= :p')
-               ->setParameter('p', $maxPrice);
-        }
-
-        $rows = $qb->orderBy('a.price', 'ASC')
-                   ->setMaxResults($limit)
-                   ->getQuery()
-                   ->getResult();
-
-        return array_map(static fn($a) => [
+        return [
             'id'          => $a->getId(),
             'name'        => $a->getName(),
             'type'        => $a->getType(),
-            'address'     => $a->getAddress(),
             'price'       => $a->getPrice(),
-            'destination' => $a->getDestination() ? [
-                'id'      => $a->getDestination()->getId(),
-                'name'    => $a->getDestination()->getName(),
-                'country' => $a->getDestination()->getCountry(),
+            'address'     => $a->getAddress(),
+            // ✅ keep key but set null since entity has no description
+            'description' => null,
+            'slug'        => $a->getSlug(),
+            'destination' => $destination ? [
+                'id'   => $destination->getId(),
+                'name' => $destination->getName(),
+                'slug' => $destination->getSlug(),
             ] : null,
-        ], $rows);
-    }
+            'rooms'       => $rooms,
+        ];
+    }, $results);
+}
 }

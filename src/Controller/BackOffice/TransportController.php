@@ -100,7 +100,6 @@ class TransportController extends AbstractController
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {
-            // Fix: Establish bidirectional relationship for schedules
             foreach ($transport->getSchedules() as $schedule) {
                 $schedule->setTransport($transport);
             }

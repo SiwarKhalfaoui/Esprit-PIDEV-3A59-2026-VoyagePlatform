@@ -30,13 +30,9 @@
             <div class="row">
               <div class="col-md-12">
                 <div class="form-group">
-                  <label for="user">Select User *</label>
-                  <select name="user" id="user" class="form-control" required>
-                    <option value="">-- Choose User --</option>
-                    {% for user in users %}
-                      <option value="{{ user.id }}">{{ user.email }}</option>
-                    {% endfor %}
-                  </select>
+                  <label for="user">User *</label>
+                  <input type="text" id="user-display" class="form-control" value="{{ app.user ? app.user.email : 'Guest' }}" readonly>
+                  <input type="hidden" name="user" id="user" value="{{ app.user ? app.user.id : '' }}">
                 </div>
               </div>
 
@@ -255,12 +251,8 @@
     }
   }
 
-  // User selection preview
-  document.getElementById('user').addEventListener('change', function() {
-    const userEmail = this.options[this.selectedIndex].text;
-    document.getElementById('preview-user').textContent = userEmail !== '-- Choose User --' ? userEmail : 'Select a user';
-    showPreview();
-  });
+  // Show current user in preview
+  document.getElementById('preview-user').textContent = '{{ app.user ? app.user.email : 'Select a user' }}';
 
   // Destination selection preview
   document.getElementById('destination').addEventListener('change', function() {

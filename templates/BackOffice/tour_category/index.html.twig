@@ -1,0 +1,118 @@
+{% extends 'base_admin.html.twig' %}
+
+{% block title %}Tour Categories{% endblock %}
+
+{% block body %}
+<div class="content">
+    <div class="container-fluid">
+
+        <!-- Page Header -->
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h1 class="m-0 text-dark">Tour Categories</h1>
+            <a href="{{ path('app_tour_category_new') }}" class="btn btn-primary">
+                <i class="fas fa-plus"></i> Add Category
+            </a>
+        </div>
+
+        <!-- Card -->
+        <div class="card">
+            <div class="card-body table-responsive p-0">
+
+                <table class="table table-hover text-nowrap">
+                    <thead class="thead-light">
+                        <tr>
+                            <th>ID</th>
+                            <th>Name</th>
+                            <th width="150">Actions</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                    {% for tour_category in tour_categories %}
+                        <tr>
+                            <td>{{ tour_category.id }}</td>
+                            <td><strong>{{ tour_category.name }}</strong></td>
+
+                           <td>
+
+    <!-- View -->
+    <a href="{{ path('app_tour_category_show', {'id': tour_category.id}) }}"
+       class="btn btn-sm btn-info">
+        <i class="fas fa-eye"></i>
+    </a>
+
+    <!-- Edit -->
+    <a href="{{ path('app_tour_category_edit', {'id': tour_category.id}) }}"
+       class="btn btn-sm btn-warning">
+        <i class="fas fa-edit"></i>
+    </a>
+
+    <!-- Delete -->
+ <form method="post"
+      action="{{ path('app_tour_category_delete', {'id': tour_category.id}) }}"
+      style="display:inline-block"
+      class="delete-category-form"
+      data-id="{{ tour_category.id }}">
+
+    <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ tour_category.id) }}">
+    <button class="btn btn-sm btn-danger">
+        <i class="fas fa-trash"></i>
+    </button>
+</form>
+
+
+</td>
+
+                        </tr>
+
+                    {% else %}
+                        <tr>
+                            <td colspan="3" class="text-center text-muted">
+                                No categories found.
+                            </td>
+                        </tr>
+                    {% endfor %}
+                    </tbody>
+
+                </table>
+<div class="d-flex justify-content-center mt-3">
+    {{ knp_pagination_render(tour_categories, 'pagination.html.twig') }}
+</div>
+
+            </div>
+        </div>
+
+    </div>
+</div>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const forms = document.querySelectorAll('.delete-category-form');
+
+    forms.forEach(form => {
+        form.addEventListener('submit', function (e) {
+            e.preventDefault(); // Stop default submission
+
+            const categoryId = form.dataset.id;
+
+            // AJAX request to check if the category has tours
+            fetch('/BackOffice/tour/category/' + categoryId + '/check')
+                .then(res => res.json())
+                .then(data => {
+                    if (data.hasTours) {
+                        alert('Cannot delete this category because it is associated with one or more tours.');
+                    } else {
+                        if (confirm('Delete this category?')) {
+                            form.submit();
+                        }
+                    }
+                })
+                .catch(err => {
+                    console.error(err);
+                    alert('Error checking category. Try again.');
+                });
+        });
+    });
+});
+</script>
+
+{% endblock %}

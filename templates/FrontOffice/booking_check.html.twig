@@ -1,0 +1,148 @@
+{% extends 'FrontOffice/base_front.html.twig' %}
+
+{% block title %}Vérifier ma réservation{% endblock %}
+
+{% block body %}
+
+<div class="hero-wrap hero-wrap-2 js-fullheight" style="background-image: url('{{ asset('FrontOffice/images/bg_3.jpg') }}');">
+    <div class="overlay"></div>
+    <div class="container">
+        <div class="row no-gutters slider-text js-fullheight align-items-end justify-content-center">
+            <div class="col-md-9 ftco-animate pb-5 text-center">
+                <p class="breadcrumbs">
+                    <span class="mr-2"><a href="{{ path('fo_home') }}">Accueil <i class="ion-ios-arrow-forward"></i></a></span>
+                    <span>Vérifier ma réservation</span>
+                </p>
+                <h1 class="mb-0 bread">Suivi de réservation</h1>
+            </div>
+        </div>
+    </div>
+</div>
+
+<section class="ftco-section">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-md-8">
+                <!-- Search Form -->
+                <div class="card shadow-lg mb-5">
+                    <div class="card-header bg-primary text-white text-center py-4">
+                        <h3 class="mb-0">
+                            <span class="ion-ios-search"></span>
+                            Rechercher ma réservation
+                        </h3>
+                    </div>
+                    <div class="card-body p-4">
+                        <form method="post" action="{{ path('front_booking_check') }}">
+                            <div class="form-group">
+                                <label for="reference">Référence de réservation</label>
+                                <input type="text" 
+                                       class="form-control form-control-lg" 
+                                       id="reference" 
+                                       name="reference" 
+                                       placeholder="Ex: TRX-20260210-A7B2"
+                                       value="{{ reference ?? '' }}"
+                                       required>
+                                <small class="form-text text-muted">
+                                    Entrez votre référence de réservation (format: TRX-XXXXXXXX-XXXX)
+                                </small>
+                            </div>
+                            <button type="submit" class="btn btn-primary btn-block btn-lg">
+                                <span class="ion-ios-search"></span>
+                                Rechercher
+                            </button>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- Booking Details (if found) -->
+                {% if booking %}
+                <div class="card shadow-lg">
+                    <div class="card-header bg-success text-white text-center py-3">
+                        <h4 class="mb-0">
+                            <span class="ion-ios-checkmark-circle"></span>
+                            Réservation trouvée
+                        </h4>
+                    </div>
+                    <div class="card-body p-4">
+                        <!-- Status Badge -->
+                        <div class="text-center mb-4">
+                            <span class="badge badge-{{ booking.statusBadgeClass }} badge-lg py-2 px-4" style="font-size: 1.2rem;">
+                                {{ booking.statusLabel }}
+                            </span>
+                        </div>
+
+                        <!-- Booking Info -->
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <strong>Référence:</strong><br>
+                                <span class="text-primary">{{ booking.bookingReference }}</span>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <strong>Client:</strong><br>
+                                {{ booking.customerName }}
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <strong>Transport:</strong><br>
+                                {{ booking.transport.companyName }}
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <strong>Trajet:</strong><br>
+                                {{ booking.transport.departureCity }} → {{ booking.transport.arrivalCity }}
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <strong>Date de voyage:</strong><br>
+                                {{ booking.schedule.departureDate|date('d/m/Y') }} à {{ booking.schedule.departureTime|date('H:i') }}
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <strong>Passagers:</strong><br>
+                                {{ booking.numberOfPassengers }}
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <strong>Prix total:</strong><br>
+                                <span class="text-success"><strong>{{ booking.totalPrice }}€</strong></span>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <strong>Réservée le:</strong><br>
+                                {{ booking.createdAt|date('d/m/Y à H:i') }}
+                            </div>
+                        </div>
+
+                        {% if booking.specialRequests %}
+                        <div class="mt-3">
+                            <strong>Demandes spéciales:</strong><br>
+                            <p class="bg-light p-3 rounded">{{ booking.specialRequests }}</p>
+                        </div>
+                        {% endif %}
+
+                        <!-- Actions -->
+                        <div class="text-center mt-4">
+                            <a href="{{ path('front_booking_confirmation', {reference: booking.bookingReference}) }}" 
+                               class="btn btn-primary">
+                                <span class="ion-ios-eye"></span>
+                                Voir les détails complets
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                {% endif %}
+
+                <!-- Info Card -->
+                <div class="card shadow mt-4">
+                    <div class="card-body">
+                        <h5 class="card-title">
+                            <span class="ion-ios-information-circle text-primary"></span>
+                            Informations utiles
+                        </h5>
+                        <ul class="mb-0">
+                            <li>Votre référence de réservation vous a été envoyée par email</li>
+                            <li>Conservez votre référence pour toute communication avec notre service client</li>
+                            <li>Pour toute question, contactez-nous au <strong>+216 XX XXX XXX</strong></li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+{% endblock %}

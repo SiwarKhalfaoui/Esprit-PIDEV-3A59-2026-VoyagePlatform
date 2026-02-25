@@ -1,0 +1,41 @@
+{{ form_start(form) }}
+
+<div class="card shadow-sm border-0">
+    <div class="card-body">
+
+        <div class="row">
+
+            <!-- Category Name -->
+            <div class="col-md-12">
+                <label class="font-weight-bold">Category Name</label>
+                {{ form_widget(form.name, {
+                    'attr': {
+                        'class': 'form-control',
+                        'placeholder': 'Enter category name'
+                    }
+                }) }}
+                {{ form_errors(form.name) }}
+            </div>
+
+        </div>
+
+        <!-- Buttons -->
+        <div class="mt-4 d-flex gap-2">
+
+           
+
+            <a href="{{ path('app_tour_category_index') }}" class="btn btn-light">
+                <i class="fas fa-arrow-left"></i> Back
+            </a>
+             <button class="btn btn-primary">
+                <i class="fas fa-save"></i>
+                {{ button_label|default('Save') }}
+            </button>
+
+        </div>
+
+    </div>
+</div>
+
+{{ form_end(form) }}
+

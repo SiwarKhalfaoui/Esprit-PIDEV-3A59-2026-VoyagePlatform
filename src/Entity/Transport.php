@@ -61,12 +61,12 @@ class Transport
     private ?int $durationMinutes = null;
 
     #[ORM\Column]
-    #[Assert\NotBlank(message: "Le nombre de sièges est obligatoire")]
-    #[Assert\PositiveOrZero(message: "Le nombre de sièges doit être positif")]
+    #[Assert\NotBlank(message: "La capacité totale est obligatoire")]
+    #[Assert\PositiveOrZero(message: "La capacité doit être positive")]
     #[Assert\Range(
         min: 1,
         max: 500,
-        notInRangeMessage: 'Le nombre de sièges doit être entre {{ min }} et {{ max }}'
+        notInRangeMessage: 'La capacité doit être entre {{ min }} et {{ max }}'
     )]
     private ?int $availableSeats = null;
 
@@ -99,10 +99,18 @@ class Transport
     #[ORM\Column]
     private ?\DateTimeImmutable $createdAt = null;
 
+    /**
+     * Services/amenities included with this transport
+     * Array of amenity keys: wifi, air_conditioning, comfortable_seats, toilets, power_outlets, luggage_included, meal_service, entertainment
+     */
+    #[ORM\Column(type: Types::JSON, nullable: true)]
+    private ?array $amenities = [];
+
     public function __construct()
     {
         $this->schedules = new ArrayCollection();
         $this->createdAt = new \DateTimeImmutable();
+        $this->amenities = [];
     }
 
     public function getId(): ?int
@@ -218,6 +226,43 @@ class Transport
     {
         $this->createdAt = $createdAt;
         return $this;
+    }
+
+    public function getAmenities(): ?array
+    {
+        return $this->amenities ?? [];
+    }
+
+    public function setAmenities(?array $amenities): static
+    {
+        $this->amenities = $amenities;
+        return $this;
+    }
+
+    /**
+     * Get human-readable amenity labels
+     */
+    public function getAmenityLabels(): array
+    {
+        $labels = [
+            'wifi' => 'Wi-Fi gratuit',
+            'air_conditioning' => 'Climatisation',
+            'comfortable_seats' => 'Sièges confortables',
+            'toilets' => 'Toilettes à bord',
+            'power_outlets' => 'Prises électriques',
+            'luggage_included' => 'Bagages inclus',
+            'meal_service' => 'Service de repas',
+            'entertainment' => 'Divertissement à bord',
+        ];
+
+        $result = [];
+        foreach ($this->getAmenities() as $amenity) {
+            if (isset($labels[$amenity])) {
+                $result[$amenity] = $labels[$amenity];
+            }
+        }
+
+        return $result;
     }
 
     /**

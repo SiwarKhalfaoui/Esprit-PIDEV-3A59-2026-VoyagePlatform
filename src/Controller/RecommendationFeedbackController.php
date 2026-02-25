@@ -9,6 +9,7 @@ use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Annotation\Route;
+use App\Repository\RecommendationFeedbackRepository;
 
 class RecommendationFeedbackController extends AbstractController
 {
@@ -16,20 +17,35 @@ class RecommendationFeedbackController extends AbstractController
     public function submit(
         Recommendation $recommendation,
         Request $request,
-        EntityManagerInterface $em
+        EntityManagerInterface $em,
+        RecommendationFeedbackRepository $feedbackRepo
     ): Response {
         $this->denyAccessUnlessGranted('IS_AUTHENTICATED_FULLY');
 
-        $feedback = new RecommendationFeedback();
-        $feedback->setRecommendation($recommendation);
-        $feedback->setUser($this->getUser());
-        $feedback->setLiked((bool) $request->request->get('liked'));
-        $feedback->setComment($request->request->get('comment'));
-        $feedback->setCreatedAt(new \DateTime());
+        $user = $this->getUser();
 
-        $em->persist($feedback);
-        $em->flush();
+        $existing = $feedbackRepo->findOneBy([
+            'recommendation' => $recommendation,
+            'user' => $user,
+        ]);
 
-        return $this->redirectToRoute('front_recommendation_index');
+        if ($existing) {
+            $existing->setLiked((bool) $request->request->get('liked'));
+            $existing->setComment($request->request->get('comment'));
+            $existing->setCreatedAt(new \DateTimeImmutable());
+            $em->flush();
+        } else {
+            $feedback = new RecommendationFeedback();
+            $feedback->setRecommendation($recommendation);
+            $feedback->setUser($user);
+            $feedback->setLiked((bool) $request->request->get('liked'));
+            $feedback->setComment($request->request->get('comment'));
+            $feedback->setCreatedAt(new \DateTimeImmutable());
+
+            $em->persist($feedback);
+            $em->flush();
+        }
+
+        return $this->redirectToRoute('app_recommendation');
     }
 }

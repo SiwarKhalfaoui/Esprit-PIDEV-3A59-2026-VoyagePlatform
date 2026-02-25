@@ -32,7 +32,8 @@
                 </a>
             </li>
             <li class="nav-item d-none d-sm-inline-block">
-                <a href="{{ path('app_home') }}" class="nav-link">
+                <a" class="nav-link">
+                <a href="{{ path('fo_home') }}" class="nav-link">
                     <i class="fas fa-home"></i> Voir le site
                 </a>
             </li>
@@ -188,12 +189,49 @@
                         </a>
                     </li>
 
-                    <li class="nav-item">
-                        <a href="#" class="nav-link">
-                            <i class="nav-icon fas fa-route"></i>
-                            <p>Itinéraires</p>
-                        </a>
-                    </li>
+<!-- Gestion Guides & Tours -->
+<li class="nav-item has-treeview">
+    <a href="#" class="nav-link">
+        <i class="nav-icon fas fa-map"></i>
+        <p>
+            Guides & Tours
+            <i class="right fas fa-angle-left"></i>
+        </p>
+    </a>
+
+    <ul class="nav nav-treeview">
+
+        {# ===== GUIDES ===== #}
+        <li class="nav-item">
+            <a href="{{ path('app_guide_index') }}"
+               class="nav-link {{ app.request.get('_route') starts with 'app_guide' ? 'active' : '' }}">
+                <i class="far fa-user nav-icon"></i>
+                <p>Guides</p>
+            </a>
+        </li>
+
+       
+
+        {# ===== TOURS ===== #}
+        <li class="nav-item">
+            <a href="{{ path('app_tour_index') }}"
+               class="nav-link {{ app.request.get('_route') starts with 'app_tour' ? 'active' : '' }}">
+                <i class="far fa-circle nav-icon"></i>
+                <p>Tours</p>
+            </a>
+        </li>
+<li class="nav-item">
+    <a href="{{ path('app_tour_category_index') }}"
+       class="nav-link {{ app.request.get('_route') starts with 'app_tour_category' ? 'active' : '' }}">
+        <i class="far fa-folder nav-icon"></i>
+        <p>Categories</p>
+    </a>
+</li>
+
+    </ul>
+</li>
+
+
 
                     <li class="nav-item">
                         <a href="{{ path('admin_recommendation_index') }}" class="nav-link">
@@ -233,7 +271,8 @@
 
     <!-- Footer -->
     <footer class="main-footer">
-        <strong>Copyright &copy; {{ "now"|date("Y") }} <a href="{{ path('app_home') }}">VoyagePlatform</a>.</strong>
+        <strong>Copyright &copy; {{ "now"|date("Y") }} <a>VoyagePlatform</a>.</strong>
+        <strong>Copyright &copy; {{ "now"|date("Y") }} <a href="{{ path('fo_home') }}">VoyagePlatform</a>.</strong>
         Tous droits réservés.
         <div class="float-right d-none d-sm-inline-block">
             <b>Projet PI</b> ESPRIT

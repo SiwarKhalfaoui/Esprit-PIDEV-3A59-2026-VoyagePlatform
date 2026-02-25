@@ -1,0 +1,287 @@
+{{ form_start(form, {'attr': {'enctype': 'multipart/form-data'}}) }}
+
+<style>
+/* ===== SaaS Style ===== */
+
+.saas-card {
+    border: none;
+    border-radius: 16px;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.05);
+    background: #ffffff;
+}
+
+.saas-header {
+    font-weight: 600;
+    font-size: 16px;
+    padding: 18px 24px;
+    border-bottom: 1px solid #f1f1f1;
+}
+
+.saas-body {
+    padding: 24px;
+}
+
+.form-control,
+.form-control-sm {
+    border-radius: 10px;
+    border: 1px solid #e5e7eb;
+    box-shadow: none;
+}
+
+.form-control:focus {
+    border-color: #6366f1;
+    box-shadow: 0 0 0 3px rgba(99,102,241,0.15);
+}
+
+.saas-btn-primary {
+    background: linear-gradient(135deg, #6366f1, #4f46e5);
+    border: none;
+    border-radius: 10px;
+    padding: 10px 25px;
+    font-weight: 600;
+}
+
+.saas-btn-primary:hover {
+    opacity: 0.9;
+}
+
+.saas-btn-outline {
+    border-radius: 10px;
+    font-weight: 500;
+}
+
+.schedule-item,
+.photo-item {
+    border-radius: 14px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.04);
+    border: 1px solid #f3f4f6;
+}
+
+.custom-switch-lg .custom-control-label::before {
+    width: 3rem;
+    height: 1.5rem;
+    border-radius: 2rem;
+}
+
+.custom-switch-lg .custom-control-label::after {
+    width: 1.3rem;
+    height: 1.3rem;
+    border-radius: 50%;
+    top: calc(.25rem + 1px);
+}
+</style>
+
+<!-- ================= BASIC INFO ================= -->
+
+<div class="card saas-card mb-4">
+    <div class="saas-header">
+        Basic Information
+    </div>
+    <div class="saas-body">
+
+        <div class="row">
+            <div class="col-md-6 mb-3">
+                {{ form_label(form.title) }}
+                {{ form_widget(form.title, {'attr': {'class': 'form-control', 'placeholder': 'Tour title'}}) }}
+            </div>
+
+            <div class="col-md-6 mb-3">
+                {{ form_label(form.location) }}
+                {{ form_widget(form.location, {'attr': {'class': 'form-control', 'placeholder': 'Tunis, Tunisia'}}) }}
+            </div>
+        </div>
+
+        <div class="mb-3">
+            {{ form_label(form.description) }}
+            {{ form_widget(form.description, {'attr': {'class': 'form-control', 'rows': 4}}) }}
+        </div>
+
+        <div class="row">
+            <div class="col-md-4 mb-3">
+                {{ form_label(form.price) }}
+                {{ form_widget(form.price, {'attr': {'class': 'form-control'}}) }}
+            </div>
+
+            <div class="col-md-4 mb-3">
+                {{ form_label(form.duration) }}
+                {{ form_widget(form.duration, {'attr': {'class': 'form-control'}}) }}
+            </div>
+<div class="col-md-4 d-flex align-items-center">
+    <div class="form-check form-switch">
+        {{ form_widget(form.isActive, {
+            'attr': {
+                'class': 'form-check-input',
+                'role': 'switch',
+                'id': 'isActiveSwitch'
+            }
+        }) }}
+        <label class="form-check-label fw-semibold" for="isActiveSwitch">
+            Active
+        </label>
+    </div>
+</div>
+
+        </div>
+
+        <div class="row">
+            <div class="col-md-6 mb-3">
+                {{ form_label(form.guide) }}
+                {{ form_widget(form.guide, {'attr': {'class': 'form-control'}}) }}
+            </div>
+
+            <div class="col-md-6 mb-3">
+                {{ form_label(form.category) }}
+                {{ form_widget(form.category, {'attr': {'class': 'form-control'}}) }}
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<!-- ================= SCHEDULES ================= -->
+
+<div class="card saas-card mb-4">
+    <div class="saas-header d-flex justify-content-between">
+        <span>Schedules</span>
+        <button type="button" id="add-schedule" class="btn btn-outline-primary btn-sm saas-btn-outline">
+            + Add
+        </button>
+    </div>
+    <div class="saas-body">
+
+        <div id="schedules-container"
+     data-prototype="{{ form_widget(form.schedules.vars.prototype)|e('html_attr') }}"
+     data-index="{{ form.schedules|length }}">
+
+
+            {% for scheduleForm in form.schedules %}
+                <div class="schedule-item p-3 mb-3">
+                    <div class="row">
+                        <div class="col-md-5">
+                            {{ form_widget(scheduleForm.startTime, {'attr': {'class': 'form-control form-control-sm'}}) }}
+                        </div>
+                        <div class="col-md-5">
+                            {{ form_widget(scheduleForm.endTime, {'attr': {'class': 'form-control form-control-sm'}}) }}
+                        </div>
+                        <div class="col-md-2 text-right">
+                            <button type="button" class="btn btn-sm btn-outline-danger remove-schedule">
+                                Remove
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+
+    </div>
+</div>
+
+<!-- ================= PHOTOS ================= -->
+
+<div class="card saas-card mb-4">
+    <div class="saas-header d-flex justify-content-between">
+        <span>Photos</span>
+        <button type="button" id="add-photo" class="btn btn-outline-success btn-sm saas-btn-outline">
+            + Add
+        </button>
+    </div>
+
+    <div class="saas-body">
+<div id="photos-container"
+     data-prototype="{{ form_widget(form.photos.vars.prototype)|e('html_attr') }}"
+     data-index="{{ form.photos|length }}">
+
+
+            {% for photoForm in form.photos %}
+                <div class="photo-item p-3 mb-3">
+                    <div class="row align-items-center">
+                        <div class="col-md-8">
+                            {{ form_widget(photoForm.imageFile, {'attr': {'class': 'form-control-file'}}) }}
+                        </div>
+                        <div class="col-md-3">
+                            {{ form_widget(photoForm.caption, {'attr': {'class': 'form-control form-control-sm', 'placeholder': 'Caption'}}) }}
+                        </div>
+                        <div class="col-md-1 text-right">
+                            <button type="button" class="btn btn-sm btn-outline-danger remove-photo">
+                                X
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+
+    </div>
+</div>
+
+<!-- ================= ACTIONS ================= -->
+
+<div class="d-flex justify-content-between mt-4">
+    <a href="{{ path('app_tour_index') }}" class="btn btn-light saas-btn-outline">
+        Cancel
+    </a>
+
+    <button type="submit" class="btn saas-btn-primary">
+        {{ button_label|default('Save Tour') }}
+    </button>
+</div>
+
+{{ form_end(form) }}
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+
+    function initCollection(containerId, addBtnId, itemClass, removeClass) {
+
+        const container = document.getElementById(containerId);
+        const addBtn = document.getElementById(addBtnId);
+
+        if (!container || !addBtn) return;
+
+        // Remove existing
+        container.addEventListener('click', function (e) {
+            if (e.target.classList.contains(removeClass)) {
+                e.target.closest('.' + itemClass).remove();
+            }
+        });
+
+        addBtn.addEventListener('click', function () {
+
+            let index = container.dataset.index;
+            let prototype = container.dataset.prototype;
+
+            let newForm = prototype.replace(/__name__/g, index);
+
+            let wrapper = document.createElement('div');
+            wrapper.classList.add(itemClass, 'p-3', 'mb-3', 'border', 'rounded');
+
+            wrapper.innerHTML = newForm + `
+                <div class="text-end mt-2">
+                    <button type="button" class="btn btn-sm btn-outline-danger ${removeClass}">
+                        Remove
+                    </button>
+                </div>
+            `;
+
+            container.appendChild(wrapper);
+            container.dataset.index = ++index;
+        });
+    }
+
+    // INIT SCHEDULES
+    initCollection(
+        'schedules-container',
+        'add-schedule',
+        'schedule-item',
+        'remove-schedule'
+    );
+
+    // INIT PHOTOS
+    initCollection(
+        'photos-container',
+        'add-photo',
+        'photo-item',
+        'remove-photo'
+    );
+
+});
+</script>

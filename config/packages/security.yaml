@@ -21,6 +21,8 @@ security:
             form_login:
                 login_path: app_login
                 check_path: app_login
+                username_parameter: email
+                password_parameter: password
                 default_target_path: /
                 enable_csrf: true
                 

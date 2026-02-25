@@ -23,7 +23,7 @@ class Recommendation
     private ?Destination $destination = null;
 
     #[ORM\Column]
-    private ?float $score = 0.0;
+    private ?float $score = null;
 
     #[ORM\Column(length: 255)]
     private ?string $reason = null;

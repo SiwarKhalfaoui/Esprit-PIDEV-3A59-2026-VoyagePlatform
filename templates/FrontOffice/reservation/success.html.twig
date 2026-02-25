@@ -1,0 +1,146 @@
+{% extends 'FrontOffice/base_front.html.twig' %}
+
+{% block body %}
+<div class="container mt-5 mb-5">
+  <div class="row justify-content-center">
+    <div class="col-lg-8">
+
+      <div class="text-center mb-4">
+        <div style="font-size:5rem; color:#28a745;">&#10003;</div>
+        <h2 class="text-success">Reservation Confirmed!</h2>
+        <p class="text-muted">
+          Thank you,
+          <strong>{{ app.user.firstname is defined ? app.user.firstname : app.user.email }}</strong>.
+        </p>
+      </div>
+
+      <div class="alert alert-success text-center mb-4">
+        <h5 class="mb-1">Your Reservation Code</h5>
+        <h2 class="mb-0 font-weight-bold">{{ reservation.reservationCode }}</h2>
+        <small>Keep this code — you will need it at check-in.</small>
+      </div>
+
+      <div class="card shadow-sm mb-4">
+        <div class="card-header bg-dark text-white">
+          <h5 class="mb-0">Booking Details</h5>
+        </div>
+        <div class="card-body">
+
+          <div class="row mb-3">
+            <div class="col-md-6">
+              <h6 class="text-muted text-uppercase small">Accommodation</h6>
+              <h5>{{ reservation.room.accommodation.name }}</h5>
+              <p class="text-muted small">{{ reservation.room.accommodation.address }}</p>
+            </div>
+            <div class="col-md-6 text-md-right">
+              <span class="badge badge-{{ reservation.status == 'pending' ? 'warning' : 'success' }} p-2" style="font-size:1rem;">
+                {{ reservation.status|upper }}
+              </span>
+            </div>
+          </div>
+
+          <hr>
+
+          <div class="bg-light rounded p-3 mb-3">
+            <h6 class="text-primary mb-3">Your Room</h6>
+            <div class="row">
+              <div class="col-6">
+                <p class="mb-1"><strong>Room Number</strong></p>
+                <h4>{{ reservation.room.roomnumber }}</h4>
+              </div>
+              <div class="col-6 text-right">
+                <p class="mb-1"><strong>Capacity</strong></p>
+                <h4>{{ reservation.room.capacity }} person{{ reservation.room.capacity != 1 ? 's' : '' }}</h4>
+              </div>
+            </div>
+          </div>
+
+          <div class="row mb-3">
+            <div class="col-md-6">
+              <div class="border rounded p-3 text-center">
+                <p class="text-muted small mb-1">CHECK-IN</p>
+                <h5 class="text-primary mb-0">{{ reservation.checkInDate|date('D, d M Y') }}</h5>
+              </div>
+            </div>
+            <div class="col-md-6 mt-2 mt-md-0">
+              <div class="border rounded p-3 text-center">
+                <p class="text-muted small mb-1">CHECK-OUT</p>
+                <h5 class="text-primary mb-0">{{ reservation.checkOutDate|date('D, d M Y') }}</h5>
+              </div>
+            </div>
+          </div>
+
+          <div class="row mb-3">
+            <div class="col-md-4 text-center">
+              <p class="text-muted small mb-0">Nights</p>
+              <h5>{{ reservation.numberOfNights }}</h5>
+            </div>
+            <div class="col-md-4 text-center">
+              <p class="text-muted small mb-0">Guests</p>
+              <h5>{{ reservation.numberOfGuests }}</h5>
+            </div>
+            <div class="col-md-4 text-center">
+              <p class="text-muted small mb-0">Payment</p>
+              <h5>{{ reservation.paymentMethod|upper }}</h5>
+            </div>
+          </div>
+
+          <hr>
+
+          <div class="row">
+            <div class="col-md-6 offset-md-6">
+              <table class="table table-sm mb-0">
+                <tr>
+                  <td>Price per night</td>
+                  <td class="text-right">{{ reservation.room.price }}€</td>
+                </tr>
+                <tr>
+                  <td>Nights</td>
+                  <td class="text-right">x {{ reservation.numberOfNights }}</td>
+                </tr>
+                <tr>
+                  <td><strong>Subtotal</strong></td>
+                  <td class="text-right"><strong>{{ reservation.totalPrice|number_format(2) }}€</strong></td>
+                </tr>
+                {% if reservation.finalPrice != reservation.totalPrice %}
+                  <tr class="text-success">
+                    <td>Voucher discount</td>
+                    <td class="text-right">-{{ (reservation.totalPrice - reservation.finalPrice)|number_format(2) }}€</td>
+                  </tr>
+                {% endif %}
+                <tr class="table-success">
+                  <td><strong>TOTAL</strong></td>
+                  <td class="text-right"><strong>{{ reservation.finalPrice|number_format(2) }}€</strong></td>
+                </tr>
+              </table>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      {% if reservation.status == 'pending' %}
+        <div class="alert alert-info">
+          <strong>Pay at Property:</strong>
+          Bring your code <strong>{{ reservation.reservationCode }}</strong>
+          and pay <strong>{{ reservation.finalPrice|number_format(2) }}€</strong> on arrival.
+        </div>
+      {% else %}
+        <div class="alert alert-success">
+          <strong>Voucher Payment Applied.</strong> Your booking is confirmed and paid.
+        </div>
+      {% endif %}
+
+      <div class="text-center">
+        <a href="{{ path('front_destinations') }}" class="btn btn-primary btn-lg mr-2">
+          Browse More Destinations
+        </a>
+        <button onclick="window.print()" class="btn btn-outline-secondary btn-lg">
+          Print / Save
+        </button>
+      </div>
+
+    </div>
+  </div>
+</div>
+{% endblock %}

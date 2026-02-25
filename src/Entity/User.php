@@ -9,7 +9,9 @@ use Doctrine\ORM\Mapping as ORM;
 use Symfony\Bridge\Doctrine\Validator\Constraints\UniqueEntity;
 use Symfony\Component\Security\Core\User\PasswordAuthenticatedUserInterface;
 use Symfony\Component\Security\Core\User\UserInterface;
-use Symfony\Component\Validator\Constraints as Assert; // Important pour les messages d'erreur
+use Symfony\Component\Validator\Constraints as Assert;
+
+use App\Entity\Accommodation;
 
 #[ORM\Entity(repositoryClass: UserRepository::class)]
 #[UniqueEntity(fields: ['email'], message: 'There is already an account with this email')]
@@ -70,11 +72,29 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     #[ORM\OneToMany(targetEntity: Recommendation::class, mappedBy: 'user')]
     private Collection $recommendations;
 
+    /**
+     * @var Collection<int, AccommodationReservation>
+     */
+    #[ORM\OneToMany(targetEntity: AccommodationReservation::class, mappedBy: 'user')]
+    private Collection $accommodationReservations;
+
+    /**
+     * ✅ Favorites (Wishlist) — user can favorite many accommodations
+     * @var Collection<int, Accommodation>
+     */
+    #[ORM\ManyToMany(targetEntity: Accommodation::class)]
+    #[ORM\JoinTable(name: 'user_favorite_accommodation')]
+    private Collection $favoriteAccommodations;
+
     public function __construct()
     {
         $this->userPreferences = new ArrayCollection();
         $this->userBehaviors = new ArrayCollection();
         $this->recommendations = new ArrayCollection();
+        $this->accommodationReservations = new ArrayCollection();
+
+        // ✅ init favorites
+        $this->favoriteAccommodations = new ArrayCollection();
     }
 
     // --- GETTERS & SETTERS ---
@@ -83,10 +103,10 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     public function getEmail(): ?string { return $this->email; }
     public function setEmail(string $email): static { $this->email = $email; return $this; }
     public function getUserIdentifier(): string { return (string) $this->email; }
-    public function getRoles(): array { 
-        $roles = $this->roles; 
-        $roles[] = 'ROLE_USER'; 
-        return array_unique($roles); 
+    public function getRoles(): array {
+        $roles = $this->roles;
+        $roles[] = 'ROLE_USER';
+        return array_unique($roles);
     }
     public function setRoles(array $roles): static { $this->roles = $roles; return $this; }
     public function getPassword(): string { return $this->password; }
@@ -124,7 +144,6 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     public function setIsVerified(bool $isVerified): static
     {
         $this->isVerified = $isVerified;
-
         return $this;
     }
 
@@ -142,19 +161,16 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
             $this->userPreferences->add($userPreference);
             $userPreference->setUser($this);
         }
-
         return $this;
     }
 
     public function removeUserPreference(UserPreference $userPreference): static
     {
         if ($this->userPreferences->removeElement($userPreference)) {
-            // set the owning side to null (unless already changed)
             if ($userPreference->getUser() === $this) {
                 $userPreference->setUser(null);
             }
         }
-
         return $this;
     }
 
@@ -172,19 +188,16 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
             $this->userBehaviors->add($userBehavior);
             $userBehavior->setUser($this);
         }
-
         return $this;
     }
 
     public function removeUserBehavior(UserBehavior $userBehavior): static
     {
         if ($this->userBehaviors->removeElement($userBehavior)) {
-            // set the owning side to null (unless already changed)
             if ($userBehavior->getUser() === $this) {
                 $userBehavior->setUser(null);
             }
         }
-
         return $this;
     }
 
@@ -202,19 +215,74 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
             $this->recommendations->add($recommendation);
             $recommendation->setUser($this);
         }
-
         return $this;
     }
 
     public function removeRecommendation(Recommendation $recommendation): static
     {
         if ($this->recommendations->removeElement($recommendation)) {
-            // set the owning side to null (unless already changed)
             if ($recommendation->getUser() === $this) {
                 $recommendation->setUser(null);
             }
         }
+        return $this;
+    }
 
+    /**
+     * @return Collection<int, AccommodationReservation>
+     */
+    public function getAccommodationReservations(): Collection
+    {
+        return $this->accommodationReservations;
+    }
+
+    public function addAccommodationReservation(AccommodationReservation $accommodationReservation): static
+    {
+        if (!$this->accommodationReservations->contains($accommodationReservation)) {
+            $this->accommodationReservations->add($accommodationReservation);
+            $accommodationReservation->setUser($this);
+        }
+        return $this;
+    }
+
+    public function removeAccommodationReservation(AccommodationReservation $accommodationReservation): static
+    {
+        if ($this->accommodationReservations->removeElement($accommodationReservation)) {
+            if ($accommodationReservation->getUser() === $this) {
+                $accommodationReservation->setUser(null);
+            }
+        }
+        return $this;
+    }
+
+    // ==============================
+    // ✅ FAVORITES (WISHLIST) METHODS
+    // ==============================
+
+    /**
+     * @return Collection<int, Accommodation>
+     */
+    public function getFavoriteAccommodations(): Collection
+    {
+        return $this->favoriteAccommodations;
+    }
+
+    public function hasFavoriteAccommodation(Accommodation $acc): bool
+    {
+        return $this->favoriteAccommodations->contains($acc);
+    }
+
+    public function addFavoriteAccommodation(Accommodation $acc): self
+    {
+        if (!$this->favoriteAccommodations->contains($acc)) {
+            $this->favoriteAccommodations->add($acc);
+        }
+        return $this;
+    }
+
+    public function removeFavoriteAccommodation(Accommodation $acc): self
+    {
+        $this->favoriteAccommodations->removeElement($acc);
         return $this;
     }
 }

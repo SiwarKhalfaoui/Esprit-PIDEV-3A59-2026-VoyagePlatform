@@ -21,8 +21,12 @@ use App\Repository\RoomRepository;
 use App\Repository\AmenityRepository;
 use App\Repository\AccommodationAmenityRepository;
 
+use App\Service\AccommodationPriceUpdater;
+
 use Doctrine\ORM\EntityManagerInterface;
+use Knp\Component\Pager\PaginatorInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Annotation\Route;
@@ -33,11 +37,87 @@ class DestinationController extends AbstractController
     /* ======================= DESTINATIONS ======================= */
 
     #[Route('/destinations', name: 'dest_destinations_index')]
-    public function destinationsIndex(DestinationRepository $repo): Response
-    {
+    public function destinationsIndex(
+        Request $request,
+        DestinationRepository $repo,
+        \Knp\Component\Pager\PaginatorInterface $paginator
+    ): Response {
+        $hasSearch = $request->query->has('q');
+        $hasOrder  = $request->query->has('order');
+
+        $q = $hasSearch ? trim((string) $request->query->get('q', '')) : '';
+        $order = $hasOrder ? (string) $request->query->get('order', 'name_asc') : 'name_asc';
+
+        if ($hasSearch) {
+            $order = 'name_asc';
+        }
+
+        if ($hasOrder) {
+            $q = '';
+        }
+
+        $page  = max(1, (int) $request->query->get('page', 1));
+        $limit = 15;
+
+        $qb = $repo->createQueryBuilder('d');
+
+        if ($q !== '') {
+            $qb->andWhere('LOWER(d.name) LIKE :q OR LOWER(d.country) LIKE :q')
+               ->setParameter('q', '%' . mb_strtolower($q) . '%');
+        }
+
+        $orderMap = [
+            'name_asc'  => ['d.name', 'ASC'],
+            'name_desc' => ['d.name', 'DESC'],
+            'newest'    => ['d.id', 'DESC'],
+            'oldest'    => ['d.id', 'ASC'],
+        ];
+
+        [$field, $direction] = $orderMap[$order] ?? $orderMap['name_asc'];
+        $qb->orderBy($field, $direction);
+
+        $pagination = $paginator->paginate($qb, $page, $limit);
+
         return $this->render('back_office/destinations/index.html.twig', [
-            'destinations' => $repo->findAll(),
+            'pagination' => $pagination,
+            'q' => $q,
+            'order' => $order,
+            'hasSearch' => $hasSearch,
+            'hasOrder' => $hasOrder,
         ]);
+    }
+
+    // ✅ NEW: AJAX Search for Destinations
+    #[Route('/destinations/search-ajax', name: 'dest_destinations_search_ajax', methods: ['GET'])]
+    public function destinationsSearchAjax(
+        Request $request,
+        DestinationRepository $repo
+    ): JsonResponse {
+        $query = trim($request->query->get('q', ''));
+        
+        if (empty($query)) {
+            return $this->json([]);
+        }
+
+        $destinations = $repo->createQueryBuilder('d')
+            ->where('LOWER(d.name) LIKE :q OR LOWER(d.country) LIKE :q')
+            ->setParameter('q', '%' . mb_strtolower($query) . '%')
+            ->setMaxResults(10)
+            ->getQuery()
+            ->getResult();
+
+        $results = [];
+        foreach ($destinations as $dest) {
+            $results[] = [
+                'id' => $dest->getId(),
+                'name' => $dest->getName(),
+                'country' => $dest->getCountry(),
+                'image' => $dest->getImageName() ? '/uploads/destinations/' . $dest->getImageName() : null,
+                'url' => $this->generateUrl('dest_destinations_show', ['id' => $dest->getId()]),
+            ];
+        }
+
+        return $this->json($results);
     }
 
     #[Route('/destinations/new', name: 'dest_destinations_new')]
@@ -97,11 +177,108 @@ class DestinationController extends AbstractController
     /* ======================= ACCOMMODATIONS ======================= */
 
     #[Route('/accommodations', name: 'dest_accommodations_index')]
-    public function accommodationsIndex(AccommodationRepository $repo): Response
-    {
+    public function accommodationsIndex(
+        Request $request,
+        AccommodationRepository $repo,
+        \Knp\Component\Pager\PaginatorInterface $paginator
+    ): Response {
+        $hasSearch = $request->query->has('q');
+        $hasOrder  = $request->query->has('order');
+
+        $q = $hasSearch ? trim((string) $request->query->get('q', '')) : '';
+        $order = $hasOrder ? (string) $request->query->get('order', 'name_asc') : 'name_asc';
+
+        if ($hasSearch) {
+            $order = 'name_asc';
+        }
+
+        if ($hasOrder) {
+            $q = '';
+        }
+
+        $page  = max(1, (int) $request->query->get('page', 1));
+        $limit = 15;
+
+        $qb = $repo->createQueryBuilder('a')
+            ->leftJoin('a.destination', 'd')
+            ->addSelect('d');
+
+        if ($q !== '') {
+            $qb->andWhere('
+                LOWER(a.name) LIKE :q OR
+                LOWER(a.type) LIKE :q OR
+                LOWER(a.address) LIKE :q OR
+                LOWER(d.name) LIKE :q
+            ')
+            ->setParameter('q', '%' . mb_strtolower($q) . '%');
+        }
+
+        $orderMap = [
+            'name_asc'  => ['a.name', 'ASC'],
+            'name_desc' => ['a.name', 'DESC'],
+            'price_asc' => ['a.price', 'ASC'],
+            'price_desc'=> ['a.price', 'DESC'],
+            'type_asc'  => ['a.type', 'ASC'],
+            'type_desc' => ['a.type', 'DESC'],
+            'newest'    => ['a.id', 'DESC'],
+            'oldest'    => ['a.id', 'ASC'],
+        ];
+
+        [$field, $direction] = $orderMap[$order] ?? $orderMap['name_asc'];
+        $qb->orderBy($field, $direction);
+
+        $pagination = $paginator->paginate($qb, $page, $limit);
+
         return $this->render('back_office/accommodations/index.html.twig', [
-            'accommodations' => $repo->findAll(),
+            'pagination' => $pagination,
+            'q' => $q,
+            'order' => $order,
+            'hasSearch' => $hasSearch,
+            'hasOrder' => $hasOrder,
         ]);
+    }
+
+    // ✅ NEW: AJAX Search for Accommodations
+    #[Route('/accommodations/search-ajax', name: 'dest_accommodations_search_ajax', methods: ['GET'])]
+    public function accommodationsSearchAjax(
+        Request $request,
+        AccommodationRepository $repo
+    ): JsonResponse {
+        $query = trim($request->query->get('q', ''));
+        
+        if (empty($query)) {
+            return $this->json([]);
+        }
+
+        $accommodations = $repo->createQueryBuilder('a')
+            ->leftJoin('a.destination', 'd')
+            ->addSelect('d')
+            ->where('
+                LOWER(a.name) LIKE :q OR
+                LOWER(a.type) LIKE :q OR
+                LOWER(a.address) LIKE :q OR
+                LOWER(d.name) LIKE :q
+            ')
+            ->setParameter('q', '%' . mb_strtolower($query) . '%')
+            ->setMaxResults(10)
+            ->getQuery()
+            ->getResult();
+
+        $results = [];
+        foreach ($accommodations as $acc) {
+            $results[] = [
+                'id' => $acc->getId(),
+                'name' => $acc->getName(),
+                'type' => $acc->getType(),
+                'price' => $acc->getPrice(),
+                'address' => $acc->getAddress(),
+                'destination' => $acc->getDestination() ? $acc->getDestination()->getName() : null,
+                'image' => $acc->getImageName() ? '/uploads/accommodations/' . $acc->getImageName() : null,
+                'url' => $this->generateUrl('dest_accommodations_show', ['id' => $acc->getId()]),
+            ];
+        }
+
+        return $this->json($results);
     }
 
     #[Route('/accommodations/new', name: 'dest_accommodations_new')]
@@ -158,10 +335,6 @@ class DestinationController extends AbstractController
         return $this->redirectToRoute('dest_accommodations_index');
     }
 
-    /**
-     * ✅ NEW: Manage amenities for ONE accommodation (checkboxes)
-     * URL: /dest/accommodations/{id}/amenities
-     */
     #[Route('/accommodations/{id}/amenities', name: 'dest_accommodations_manage_amenities')]
     public function manageAmenities(
         Request $request,
@@ -170,10 +343,8 @@ class DestinationController extends AbstractController
         AccommodationAmenityRepository $aaRepo,
         EntityManagerInterface $em
     ): Response {
-        // all amenities (for checkbox list)
         $allAmenities = $amenityRepo->findAll();
 
-        // current selected amenity IDs
         $existingLinks = $aaRepo->findBy(['accommodation' => $accommodation]);
         $selectedAmenities = [];
         foreach ($existingLinks as $link) {
@@ -182,21 +353,17 @@ class DestinationController extends AbstractController
             }
         }
 
-        // build the form with preselected amenities
         $form = $this->createForm(AccommodationAmenitiesManageType::class, [
             'amenities' => $selectedAmenities,
         ]);
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {
-            /** @var Amenity[] $newSelected */
             $newSelected = $form->get('amenities')->getData() ?? [];
 
-            // convert to id arrays
             $newIds = array_map(fn(Amenity $a) => $a->getId(), $newSelected);
             $oldIds = array_map(fn(AccommodationAmenity $aa) => $aa->getAmenity()->getId(), $existingLinks);
 
-            // 1) remove unchecked
             foreach ($existingLinks as $link) {
                 $amenityId = $link->getAmenity()?->getId();
                 if ($amenityId && !in_array($amenityId, $newIds, true)) {
@@ -204,7 +371,6 @@ class DestinationController extends AbstractController
                 }
             }
 
-            // 2) add newly checked
             foreach ($newSelected as $amenity) {
                 if (!in_array($amenity->getId(), $oldIds, true)) {
                     $link = new AccommodationAmenity();
@@ -238,7 +404,7 @@ class DestinationController extends AbstractController
     }
 
     #[Route('/rooms/new', name: 'dest_rooms_new')]
-    public function roomsNew(Request $request, EntityManagerInterface $em): Response
+    public function roomsNew(Request $request, EntityManagerInterface $em, AccommodationPriceUpdater $priceUpdater): Response
     {
         $room = new Room();
         $form = $this->createForm(RoomType::class, $room);
@@ -247,6 +413,11 @@ class DestinationController extends AbstractController
         if ($form->isSubmitted() && $form->isValid()) {
             $em->persist($room);
             $em->flush();
+
+            if ($room->getAccommodation()) {
+                $priceUpdater->updatePrice($room->getAccommodation());
+            }
+
             return $this->redirectToRoute('dest_rooms_index');
         }
 
@@ -264,13 +435,18 @@ class DestinationController extends AbstractController
     }
 
     #[Route('/rooms/{id}/edit', name: 'dest_rooms_edit')]
-    public function roomsEdit(Request $request, Room $room, EntityManagerInterface $em): Response
+    public function roomsEdit(Request $request, Room $room, EntityManagerInterface $em, AccommodationPriceUpdater $priceUpdater): Response
     {
         $form = $this->createForm(RoomType::class, $room);
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {
             $em->flush();
+
+            if ($room->getAccommodation()) {
+                $priceUpdater->updatePrice($room->getAccommodation());
+            }
+
             return $this->redirectToRoute('dest_rooms_index');
         }
 
@@ -281,11 +457,17 @@ class DestinationController extends AbstractController
     }
 
     #[Route('/rooms/{id}/delete', name: 'dest_rooms_delete', methods: ['POST'])]
-    public function roomsDelete(Request $request, Room $room, EntityManagerInterface $em): Response
+    public function roomsDelete(Request $request, Room $room, EntityManagerInterface $em, AccommodationPriceUpdater $priceUpdater): Response
     {
         if ($this->isCsrfTokenValid('delete'.$room->getId(), $request->get('_token'))) {
+            $accommodation = $room->getAccommodation();
+
             $em->remove($room);
             $em->flush();
+
+            if ($accommodation) {
+                $priceUpdater->updatePrice($accommodation);
+            }
         }
         return $this->redirectToRoute('dest_rooms_index');
     }
@@ -353,16 +535,15 @@ class DestinationController extends AbstractController
         return $this->redirectToRoute('dest_amenities_index');
     }
 
-    /* ======================= ACCOMMODATION AMENITIES (OLD CRUD KEEP) ======================= */
+    /* ======================= ACCOMMODATION AMENITIES ======================= */
 
     #[Route('/accommodation-amenities', name: 'dest_accommodation_amenities_index')]
     public function accommodationAmenitiesIndex(AccommodationRepository $repo): Response
     {
-    return $this->render('back_office/accommodation_amenities/index.html.twig', [
-        'accommodations' => $repo->findAll(),
-    ]);
+        return $this->render('back_office/accommodation_amenities/index.html.twig', [
+            'accommodations' => $repo->findAll(),
+        ]);
     }
-
 
     #[Route('/accommodation-amenities/new', name: 'dest_accommodation_amenities_new')]
     public function accommodationAmenitiesNew(Request $request, EntityManagerInterface $em): Response

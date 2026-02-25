@@ -73,7 +73,7 @@
 
                 <!-- Image Container with Overlay -->
                 <div class="card-image-wrapper">
-                  <a href="{{ path('front_destination_show', {id: rec.destination.id}) }}"
+                  <a href="{{ path('front_destination_show', {slug: rec.destination.slug}) }}"
                      class="img img-2 d-flex justify-content-center align-items-center card-image"
                      style="background-image: url('{{ bgImage }}');">
                     <div class="image-overlay"></div>
@@ -95,7 +95,7 @@
 
                   <!-- Title -->
                   <h3 class="card-title">
-                    <a href="{{ path('front_destination_show', {id: rec.destination.id}) }}">
+                    <a href="{{ path('front_destination_show', {slug: rec.destination.slug}) }}">
                       {{ rec.destination.name }}
                     </a>
                   </h3>

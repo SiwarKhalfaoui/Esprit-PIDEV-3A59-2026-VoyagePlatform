@@ -8,7 +8,12 @@
         <div class="row mb-2">
             <div class="col-sm-6">
                 <h1 class="m-0">Gestion des Hébergements</h1>
-                <p class="text-muted">{{ accommodations|length }} hébergement(s) trouvé(s)</p>
+                <p class="text-muted" id="results-info">
+                    {{ pagination.getTotalItemCount }} hébergement(s)
+                    {% if pagination.getTotalItemCount > 0 %}
+                        — Page {{ pagination.getCurrentPageNumber }} / {{ pagination.getPageCount }}
+                    {% endif %}
+                </p>
             </div>
             <div class="col-sm-6">
                 <div class="float-right">
@@ -24,19 +29,94 @@
 <section class="content">
     <div class="container-fluid">
 
-        <div class="row">
-            {% for accommodation in accommodations %}
-                <div class="col-md-6 col-lg-4 mb-4">
+        {# ================= AJAX SEARCH + ORDER ================= #}
+        <div class="card mb-3">
+            <div class="card-body">
+                <div class="row g-2 align-items-end">
+
+                    {# 🔎 AJAX SEARCH #}
+                    <div class="col-md-7 position-relative">
+                        <form method="get" id="search-form">
+                            <label class="form-label">Recherche</label>
+                            <div class="input-group">
+                                <input type="text"
+                                       name="q"
+                                       id="ajax-search-input"
+                                       value="{{ q }}"
+                                       class="form-control"
+                                       placeholder="Nom, Type, Adresse, Destination..."
+                                       autocomplete="off">
+                                <button class="btn btn-primary" type="submit">
+                                    <i class="bx bx-search"></i>
+                                </button>
+                            </div>
+
+                            {# AJAX Results Dropdown #}
+                            <div id="ajax-results" class="dropdown-menu w-100 shadow" style="display: none; max-height: 300px; overflow-y: auto;">
+                                {# Results injected here via JS #}
+                            </div>
+
+                            {% if hasSearch and q %}
+                                <div class="mt-2" id="reset-search-container">
+                                    <a class="btn btn-sm btn-outline-secondary"
+                                       href="{{ path('dest_accommodations_index') }}">
+                                        Reset search
+                                    </a>
+                                </div>
+                            {% endif %}
+                        </form>
+                    </div>
+
+                    {# 🔀 ORDER #}
+                    <div class="col-md-5">
+                        <form method="get">
+                            <label class="form-label">Trier</label>
+                            <div class="input-group">
+                                <select name="order"
+                                        class="form-control"
+                                        onchange="this.form.submit()">
+                                    <option value="name_asc"  {{ order == 'name_asc' ? 'selected' : '' }}>Nom A → Z</option>
+                                    <option value="name_desc" {{ order == 'name_desc' ? 'selected' : '' }}>Nom Z → A</option>
+                                    <option value="price_asc" {{ order == 'price_asc' ? 'selected' : '' }}>Prix croissant</option>
+                                    <option value="price_desc" {{ order == 'price_desc' ? 'selected' : '' }}>Prix décroissant</option>
+                                    <option value="type_asc" {{ order == 'type_asc' ? 'selected' : '' }}>Type A → Z</option>
+                                    <option value="type_desc" {{ order == 'type_desc' ? 'selected' : '' }}>Type Z → A</option>
+                                    <option value="newest" {{ order == 'newest' ? 'selected' : '' }}>Plus récent</option>
+                                    <option value="oldest" {{ order == 'oldest' ? 'selected' : '' }}>Plus ancien</option>
+                                </select>
+                            </div>
+
+                            {% if hasOrder and order != 'name_asc' %}
+                                <div class="mt-2">
+                                    <a class="btn btn-sm btn-outline-secondary"
+                                       href="{{ path('dest_accommodations_index') }}">
+                                        Reset sort
+                                    </a>
+                                </div>
+                            {% endif %}
+                        </form>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+
+        {# ================= AJAX LIVE RESULTS CONTAINER ================= #}
+        <div id="ajax-results-grid" class="row" style="display: none;">
+            {# AJAX results rendered here #}
+        </div>
+
+        {# ================= STANDARD LIST ================= #}
+        <div id="standard-grid" class="row">
+            {% for accommodation in pagination %}
+                <div class="col-md-6 col-lg-4 mb-4 accommodation-card" data-id="{{ accommodation.id }}">
                     <div class="card h-100 shadow-sm hover-shadow position-relative">
 
-                        {# ✅ Image / Placeholder #}
                         {% if accommodation.imageName %}
-                            <img
-                                src="{{ vich_uploader_asset(accommodation, 'imageFile') }}"
-                                class="card-img-top"
-                                style="height:200px; object-fit:cover;"
-                                alt="{{ accommodation.name }}"
-                            >
+                            <img src="{{ vich_uploader_asset(accommodation, 'imageFile') }}"
+                                 class="card-img-top"
+                                 style="height:200px; object-fit:cover;"
+                                 alt="{{ accommodation.name }}">
                         {% else %}
                             <div class="d-flex align-items-center justify-content-center text-white"
                                  style="height:200px; background: linear-gradient(135deg,#667eea,#764ba2);">
@@ -44,7 +124,6 @@
                             </div>
                         {% endif %}
 
-                        {# Badge Type #}
                         <div class="position-absolute top-0 end-0 m-3">
                             <span class="badge bg-info">{{ accommodation.type }}</span>
                         </div>
@@ -53,25 +132,23 @@
                             <h5 class="card-title">{{ accommodation.name }}</h5>
 
                             <div class="mb-2">
-                                <i class="bx bx-map-pin text-primary"></i>
                                 <small class="text-muted">{{ accommodation.address }}</small>
                             </div>
 
                             <div class="mb-2">
-                                <i class="bx bx-money text-success"></i>
                                 <strong class="text-primary">{{ accommodation.price }}€</strong> / nuit
                             </div>
 
                             {% if accommodation.destination %}
                                 <div class="mb-2">
-                                    <i class="bx bx-location-plus text-warning"></i>
                                     <span class="badge bg-secondary">{{ accommodation.destination.name }}</span>
                                 </div>
                             {% endif %}
 
                             <div class="mb-2">
-                                <i class="bx bx-door-open"></i>
-                                <span class="badge bg-info">{{ accommodation.rooms|length }} chambre(s)</span>
+                                <span class="badge bg-info">
+                                    {{ accommodation.rooms|length }} chambre(s)
+                                </span>
                             </div>
                         </div>
 
@@ -79,12 +156,11 @@
                             <div class="d-flex gap-1 mb-2">
                                 <a href="{{ path('dest_accommodations_show', {id: accommodation.id}) }}"
                                    class="btn btn-sm btn-outline-primary flex-fill">
-                                    <i class="bx bx-show"></i> Voir
+                                    Voir
                                 </a>
-
                                 <a href="{{ path('dest_accommodations_edit', {id: accommodation.id}) }}"
                                    class="btn btn-sm btn-outline-warning flex-fill">
-                                    <i class="bx bx-edit"></i> Modifier
+                                    Modifier
                                 </a>
                             </div>
 
@@ -94,17 +170,28 @@
                     </div>
                 </div>
             {% else %}
-                <div class="col-12">
+                <div class="col-12" id="no-results">
                     <div class="alert alert-info text-center">
-                        <i class="bx bx-info-circle" style="font-size:3rem;"></i>
-                        <h4 class="mt-3">Aucun hébergement trouvé</h4>
-                        <p>Ajoutez votre premier hébergement pour commencer.</p>
-                        <a href="{{ path('dest_accommodations_new') }}" class="btn btn-primary">
-                            <i class="bx bx-plus"></i> Ajouter un hébergement
-                        </a>
+                        Aucun hébergement trouvé.
                     </div>
                 </div>
             {% endfor %}
+        </div>
+
+        {# ================= PAGINATION ================= #}
+        {% set paginationQuery = {} %}
+        {% if hasSearch and q %}
+            {% set paginationQuery = { 'q': q } %}
+        {% elseif hasOrder and order %}
+            {% set paginationQuery = { 'order': order } %}
+        {% endif %}
+
+        <div id="pagination-container" {% if hasSearch and q %}style="display: none;"{% endif %}>
+            {% if pagination.getPageCount > 1 %}
+                <div class="d-flex justify-content-center mt-3">
+                    {{ knp_pagination_render(pagination, null, {'query': paginationQuery}) }}
+                </div>
+            {% endif %}
         </div>
 
     </div>
@@ -118,5 +205,240 @@
     transform: translateY(-5px);
     box-shadow: 0 10px 30px rgba(0,0,0,0.2) !important;
 }
+
+#ajax-results .dropdown-item {
+    padding: 10px 15px;
+    border-bottom: 1px solid #f0f0f0;
+    cursor: pointer;
+    transition: background-color 0.2s;
+}
+
+#ajax-results .dropdown-item:hover {
+    background-color: #f8f9fa;
+}
+
+#ajax-results .dropdown-item:last-child {
+    border-bottom: none;
+}
+
+.ajax-result-img {
+    width: 50px;
+    height: 50px;
+    object-fit: cover;
+    border-radius: 4px;
+    margin-right: 10px;
+}
+
+.ajax-result-placeholder {
+    width: 50px;
+    height: 50px;
+    background: linear-gradient(135deg,#667eea,#764ba2);
+    border-radius: 4px;
+    margin-right: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-size: 20px;
+}
+
+.ajax-result-price {
+    font-weight: bold;
+    color: #0d6efd;
+    margin-left: auto;
+    padding-left: 10px;
+}
+
+.ajax-result-type {
+    font-size: 0.75rem;
+    color: #6c757d;
+    background: #e9ecef;
+    padding: 2px 6px;
+    border-radius: 4px;
+    margin-left: 8px;
+}
 </style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const searchInput = document.getElementById('ajax-search-input');
+    const resultsDropdown = document.getElementById('ajax-results');
+    const ajaxResultsGrid = document.getElementById('ajax-results-grid');
+    const standardGrid = document.getElementById('standard-grid');
+    const paginationContainer = document.getElementById('pagination-container');
+    const resultsInfo = document.getElementById('results-info');
+    let searchTimeout;
+
+    // Debounced AJAX search
+    searchInput.addEventListener('input', function() {
+        clearTimeout(searchTimeout);
+        const query = this.value.trim();
+
+        if (query.length === 0) {
+            hideAjaxResults();
+            return;
+        }
+
+        searchTimeout = setTimeout(() => {
+            performAjaxSearch(query);
+        }, 300); // 300ms debounce
+    });
+
+    // Hide dropdown when clicking outside
+    document.addEventListener('click', function(e) {
+        if (!searchInput.contains(e.target) && !resultsDropdown.contains(e.target)) {
+            resultsDropdown.style.display = 'none';
+        }
+    });
+
+    // Show dropdown when focusing on input with value
+    searchInput.addEventListener('focus', function() {
+        if (this.value.trim().length > 0) {
+            resultsDropdown.style.display = 'block';
+        }
+    });
+
+    // Prevent form submission on Enter (let AJAX handle it)
+    document.getElementById('search-form').addEventListener('submit', function(e) {
+        if (searchInput.value.trim().length > 0) {
+            e.preventDefault();
+            performAjaxSearch(searchInput.value.trim());
+            resultsDropdown.style.display = 'none';
+        }
+    });
+
+    function performAjaxSearch(query) {
+        fetch(`{{ path('dest_accommodations_search_ajax') }}?q=${encodeURIComponent(query)}`)
+            .then(response => response.json())
+            .then(data => {
+                renderDropdownResults(data, query);
+                renderGridResults(data);
+                updateResultsInfo(data.length, query);
+            })
+            .catch(error => console.error('AJAX search error:', error));
+    }
+
+    function renderDropdownResults(accommodations, query) {
+        if (accommodations.length === 0) {
+            resultsDropdown.innerHTML = '<div class="dropdown-item text-muted">Aucun résultat trouvé</div>';
+        } else {
+            resultsDropdown.innerHTML = accommodations.map(acc => `
+                <div class="dropdown-item d-flex align-items-center" onclick="window.location.href='${acc.url}'">
+                    ${acc.image 
+                        ? `<img src="${acc.image}" class="ajax-result-img" alt="${acc.name}">`
+                        : `<div class="ajax-result-placeholder"><i class="bx bx-home"></i></div>`
+                    }
+                    <div class="flex-grow-1">
+                        <div class="d-flex align-items-center">
+                            <span class="fw-bold">${highlightMatch(acc.name, query)}</span>
+                            <span class="ajax-result-type">${acc.type}</span>
+                        </div>
+                        <div class="small text-muted">
+                            ${acc.destination ? highlightMatch(acc.destination, query) : 'Pas de destination'}
+                            ${acc.address ? '• ' + highlightMatch(acc.address, query) : ''}
+                        </div>
+                    </div>
+                    <div class="ajax-result-price">${acc.price}€</div>
+                </div>
+            `).join('');
+        }
+        resultsDropdown.style.display = 'block';
+    }
+
+    function renderGridResults(accommodations) {
+        if (accommodations.length === 0) {
+            ajaxResultsGrid.innerHTML = `
+                <div class="col-12">
+                    <div class="alert alert-info text-center">
+                        <i class="bx bx-info-circle" style="font-size:3rem;"></i>
+                        <h4 class="mt-3">Aucun hébergement trouvé</h4>
+                        <p>Essayez une autre recherche ou ajoutez un hébergement.</p>
+                        <a href="{{ path('dest_accommodations_new') }}" class="btn btn-primary">
+                            <i class="bx bx-plus"></i> Ajouter un hébergement
+                        </a>
+                    </div>
+                </div>
+            `;
+        } else {
+            ajaxResultsGrid.innerHTML = accommodations.map(acc => `
+                <div class="col-md-6 col-lg-4 mb-4">
+                    <div class="card h-100 shadow-sm hover-shadow position-relative">
+                        ${acc.image 
+                            ? `<img src="${acc.image}" class="card-img-top" style="height:200px; object-fit:cover;" alt="${acc.name}">`
+                            : `<div class="d-flex align-items-center justify-content-center text-white" style="height:200px; background: linear-gradient(135deg,#667eea,#764ba2);"><i class="bx bx-home" style="font-size:4rem;"></i></div>`
+                        }
+                        <div class="position-absolute top-0 end-0 m-3">
+                            <span class="badge bg-info">${acc.type}</span>
+                        </div>
+                        <div class="card-body">
+                            <h5 class="card-title">${acc.name}</h5>
+                            <div class="mb-2">
+                                <small class="text-muted">${acc.address || 'Pas d\'adresse'}</small>
+                            </div>
+                            <div class="mb-2">
+                                <strong class="text-primary">${acc.price}€</strong> / nuit
+                            </div>
+                            ${acc.destination ? `
+                                <div class="mb-2">
+                                    <span class="badge bg-secondary">${acc.destination}</span>
+                                </div>
+                            ` : ''}
+                        </div>
+                        <div class="card-footer bg-transparent">
+                            <div class="d-flex gap-1 mb-2">
+                                <a href="${acc.url}" class="btn btn-sm btn-outline-primary flex-fill">
+                                    <i class="bx bx-show"></i> Voir
+                                </a>
+                                <a href="${acc.url}/edit" class="btn btn-sm btn-outline-warning flex-fill">
+                                    <i class="bx bx-edit"></i> Modifier
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Show AJAX grid, hide standard grid and pagination
+        ajaxResultsGrid.style.display = 'flex';
+        standardGrid.style.display = 'none';
+        paginationContainer.style.display = 'none';
+    }
+
+    function hideAjaxResults() {
+        resultsDropdown.style.display = 'none';
+        ajaxResultsGrid.style.display = 'none';
+        standardGrid.style.display = 'flex';
+        paginationContainer.style.display = 'block';
+        
+        // Restore original results info
+        resultsInfo.innerHTML = `
+            {{ pagination.getTotalItemCount }} hébergement(s)
+            {% if pagination.getTotalItemCount > 0 %}
+                — Page {{ pagination.getCurrentPageNumber }} / {{ pagination.getPageCount }}
+            {% endif %}
+        `;
+    }
+
+    function updateResultsInfo(count, query) {
+        resultsInfo.innerHTML = `<strong>${count}</strong> résultat(s) pour "<em>${escapeHtml(query)}</em>" (recherche instantanée)`;
+    }
+
+    function highlightMatch(text, query) {
+        if (!text) return '';
+        const regex = new RegExp(`(${escapeRegex(query)})`, 'gi');
+        return text.replace(regex, '<mark>$1</mark>');
+    }
+
+    function escapeHtml(text) {
+        const div = document.createElement('div');
+        div.textContent = text;
+        return div.innerHTML;
+    }
+
+    function escapeRegex(string) {
+        return string.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    }
+});
+</script>
 {% endblock %}

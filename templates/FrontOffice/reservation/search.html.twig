@@ -1,0 +1,275 @@
+{% extends 'FrontOffice/base_front.html.twig' %}
+
+{% block stylesheets %}
+    {{ parent() }}
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <style>
+        #map { height: 350px; width: 100%; border-radius: 0 0 4px 4px; }
+        .map-toggle-card { 
+            cursor: pointer; 
+            transition: all 0.3s ease;
+            border: 1px solid #ddd;
+        }
+        .map-toggle-card:hover { 
+            background-color: #f8f9fa; 
+            border-color: #667eea;
+        }
+        .map-toggle-card.active {
+            background-color: #667eea;
+            color: white;
+            border-color: #667eea;
+        }
+        .map-toggle-card.active i {
+            color: white;
+        }
+        .map-container {
+            display: none;
+            border: 1px solid #ddd;
+            border-top: none;
+            border-radius: 0 0 4px 4px;
+        }
+        .map-container.show {
+            display: block;
+        }
+        .rotate-icon {
+            transition: transform 0.3s ease;
+        }
+        .rotate-icon.rotated {
+            transform: rotate(180deg);
+        }
+    </style>
+{% endblock %}
+
+{% block body %}
+
+{% set accImage = accommodation.imageName
+    ? vich_uploader_asset(accommodation, 'imageFile')
+    : asset('FrontOffice/images/hotel-1.jpg') %}
+
+<div class="hero-wrap js-fullheight" style="background-image: url('{{ accImage }}');">
+  <div class="overlay"></div>
+  <div class="container">
+    <div class="row no-gutters slider-text js-fullheight align-items-center justify-content-center">
+      <div class="col-md-9 ftco-animate text-center">
+        <h1 class="mb-3 bread">{{ accommodation.name }}</h1>
+        <p class="breadcrumbs">
+          {% if accommodation.destination is defined and accommodation.destination %}
+            <span class="mr-2">{{ accommodation.destination.name }}</span>
+          {% endif %}
+          <span>{{ accommodation.type }}</span>
+        </p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<section class="ftco-section ftco-degree-bg">
+  <div class="container">
+
+    {% for label, msgs in app.flashes %}
+      {% for msg in msgs %}
+        <div class="alert alert-{{ label }} alert-dismissible mt-3">
+          {{ msg }}
+          <button type="button" class="close" data-dismiss="alert">&times;</button>
+        </div>
+      {% endfor %}
+    {% endfor %}
+
+    <div class="row">
+
+      <div class="col-lg-4 sidebar ftco-animate">
+
+        <!-- ✅ MAP TOGGLE CARD -->
+        {% if accommodation.hasCoordinates %}
+        <div class="sidebar-wrap p-0 mb-4">
+          <div class="map-toggle-card p-4 bg-light d-flex justify-content-between align-items-center" id="mapToggle">
+            <div>
+              <h5 class="m-0"><i class="icon-map-o mr-2"></i>View on Map</h5>
+              <small class="text-muted">Click to see location</small>
+            </div>
+            <i class="fas fa-chevron-down rotate-icon" id="toggleIcon"></i>
+          </div>
+          <div class="map-container" id="mapContainer">
+            <div id="map"></div>
+          </div>
+        </div>
+        {% endif %}
+
+        <div class="sidebar-wrap bg-light p-4 mb-4">
+          <h3 class="heading mb-3">About</h3>
+          <p><strong>Type:</strong> {{ accommodation.type }}</p>
+          <p><strong>Address:</strong> {{ accommodation.address }}</p>
+          <p><strong>Starting from:</strong> {{ accommodation.price }}€ / night</p>
+          {% set amenityList = amenities is defined ? amenities : [] %}
+          {% if amenityList|length > 0 %}
+            <hr>
+            <h4 class="mb-2">Amenities</h4>
+            <ul class="list-unstyled">
+              {% for aa in amenityList %}
+                <li>
+                  <i class="icon-check"></i>
+                  {{ aa.amenity is defined and aa.amenity ? aa.amenity.name : 'Amenity' }}
+                </li>
+              {% endfor %}
+            </ul>
+          {% endif %}
+        </div>
+
+        <div class="sidebar-wrap bg-light p-4">
+          <h3 class="heading mb-3">Check Availability</h3>
+          <form method="post" action="{{ path('reservation_search', {accommodationId: accommodation.id}) }}">
+            <div class="form-group">
+              <label>Check-in Date</label>
+              <input type="date"
+                     name="check_in"
+                     class="form-control"
+                     value="{{ checkIn is defined and checkIn ? checkIn : '' }}"
+                     min="{{ 'now'|date('Y-m-d') }}"
+                     required>
+            </div>
+            <div class="form-group">
+              <label>Check-out Date</label>
+              <input type="date"
+                     name="check_out"
+                     class="form-control"
+                     value="{{ checkOut is defined and checkOut ? checkOut : '' }}"
+                     min="{{ 'now'|date('Y-m-d') }}"
+                     required>
+            </div>
+            <div class="form-group">
+              <label>Number of Guests</label>
+              <input type="number"
+                     name="guests"
+                     class="form-control"
+                     value="{{ guests is defined ? guests : 1 }}"
+                     min="1"
+                     max="20">
+            </div>
+            <button type="submit" class="btn btn-primary btn-block py-3">
+              Search Available Rooms
+            </button>
+          </form>
+        </div>
+
+      </div>
+
+      <div class="col-lg-8 ftco-animate">
+
+        {% set searched = searched is defined ? searched : false %}
+        {% set availableRooms = availableRooms is defined ? availableRooms : [] %}
+
+        {% if not searched %}
+          <div class="text-center py-5">
+            <i class="icon-calendar" style="font-size:3rem; color:#ccc;"></i>
+            <h4 class="mt-3 text-muted">Select your dates to see available rooms</h4>
+          </div>
+
+        {% elseif availableRooms|length == 0 %}
+          <div class="alert alert-warning mt-3">
+            <h5>No rooms available</h5>
+            <p class="mb-0">No rooms match your dates and guest count. Please try different dates.</p>
+          </div>
+
+        {% else %}
+          <h4 class="mb-4">
+            {{ availableRooms|length }} room{{ availableRooms|length != 1 ? 's' : '' }} available
+            from <strong>{{ checkIn }}</strong> to <strong>{{ checkOut }}</strong>
+            for <strong>{{ guests }}</strong> guest{{ guests != 1 ? 's' : '' }}
+          </h4>
+
+          <div class="row">
+            {% for room in availableRooms %}
+              <div class="col-md-6 mb-4">
+                <div class="card h-100 shadow-sm">
+                  <div class="card-body d-flex flex-column">
+                    <h5 class="card-title">Room {{ room.roomnumber }}</h5>
+                    <ul class="list-unstyled mb-3">
+                      <li>Capacity: <strong>{{ room.capacity }}</strong> person{{ room.capacity != 1 ? 's' : '' }}</li>
+                      <li>Price: <strong>{{ room.price }}€</strong> / night</li>
+                      {% if checkIn and checkOut %}
+                        {% set d1 = checkIn|date('U') %}
+                        {% set d2 = checkOut|date('U') %}
+                        {% set nights = ((d2 - d1) / 86400)|round(0, 'floor') %}
+                        <li>{{ nights }} night{{ nights != 1 ? 's' : '' }} = <strong>{{ (room.price * nights)|number_format(2) }}€</strong></li>
+                      {% endif %}
+                    </ul>
+                    <div class="mt-auto">
+                      <span class="badge badge-success mb-2">Available</span>
+                      {% if app.user %}
+                        <a href="{{ path('reservation_confirm', {
+                            roomId:   room.id,
+                            checkIn:  checkIn,
+                            checkOut: checkOut,
+                            guests:   guests
+                          }) }}"
+                           class="btn btn-primary btn-block">
+                          Reserve This Room
+                        </a>
+                      {% else %}
+                        <a href="{{ path('app_login') }}" class="btn btn-outline-primary btn-block">
+                          Login to Reserve
+                        </a>
+                      {% endif %}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            {% endfor %}
+          </div>
+
+        {% endif %}
+      </div>
+
+    </div>
+  </div>
+</section>
+
+{% endblock %}
+
+{% block javascripts %}
+    {{ parent() }}
+    {% if accommodation.hasCoordinates %}
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            var mapToggle = document.getElementById('mapToggle');
+            var mapContainer = document.getElementById('mapContainer');
+            var toggleIcon = document.getElementById('toggleIcon');
+            var map = null;
+            var mapInitialized = false;
+
+            mapToggle.addEventListener('click', function() {
+                // Toggle container visibility
+                mapContainer.classList.toggle('show');
+                mapToggle.classList.toggle('active');
+                toggleIcon.classList.toggle('rotated');
+
+                // Initialize map on first click
+                if (!mapInitialized && mapContainer.classList.contains('show')) {
+                    var lat = {{ accommodation.latitude }};
+                    var lng = {{ accommodation.longitude }};
+                    
+                    map = L.map('map').setView([lat, lng], 15);
+                    
+                    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                        attribution: '© OpenStreetMap contributors'
+                    }).addTo(map);
+                    
+                    L.marker([lat, lng]).addTo(map)
+                        .bindPopup('<strong>{{ accommodation.name|e('js') }}</strong><br>{{ accommodation.address|e('js') }}')
+                        .openPopup();
+                    
+                    mapInitialized = true;
+                }
+
+                // Refresh map size when showing (fix rendering issue)
+                if (map && mapContainer.classList.contains('show')) {
+                    setTimeout(function() {
+                        map.invalidateSize();
+                    }, 100);
+                }
+            });
+        });
+    </script>
+    {% endif %}
+{% endblock %}

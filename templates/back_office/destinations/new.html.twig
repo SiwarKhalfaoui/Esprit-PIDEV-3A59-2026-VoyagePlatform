@@ -2,6 +2,11 @@
 
 {% block title %}Nouvelle destination{% endblock %}
 
+{% block stylesheets %}
+    {{ parent() }}
+    <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
+{% endblock %}
+
 {% block body %}
 
 <div class="content-header">
@@ -37,12 +42,7 @@
                             <div class="col-md-6">
                                 <div class="form-group">
                                     {{ form_label(form.name) }}
-                                    {{ form_widget(form.name, {
-                                        'attr': {
-                                            'class': 'form-control',
-                                            'placeholder': 'Nom de la destination'
-                                        }
-                                    }) }}
+                                    {{ form_widget(form.name) }}
                                     {{ form_errors(form.name) }}
                                 </div>
                             </div>
@@ -50,12 +50,7 @@
                             <div class="col-md-6">
                                 <div class="form-group">
                                     {{ form_label(form.country) }}
-                                    {{ form_widget(form.country, {
-                                        'attr': {
-                                            'class': 'form-control',
-                                            'placeholder': 'Pays'
-                                        }
-                                    }) }}
+                                    {{ form_widget(form.country) }}
                                     {{ form_errors(form.country) }}
                                 </div>
                             </div>
@@ -63,13 +58,7 @@
                             <div class="col-md-12">
                                 <div class="form-group">
                                     {{ form_label(form.description) }}
-                                    {{ form_widget(form.description, {
-                                        'attr': {
-                                            'class': 'form-control',
-                                            'rows': 4,
-                                            'placeholder': 'Description de la destination'
-                                        }
-                                    }) }}
+                                    {{ form_widget(form.description) }}
                                     {{ form_errors(form.description) }}
                                 </div>
                             </div>
@@ -78,7 +67,7 @@
                             <div class="col-md-12">
                                 <div class="form-group">
                                     {{ form_label(form.imageFile) }}
-                                    {{ form_widget(form.imageFile, {'attr': {'class': 'form-control'}}) }}
+                                    {{ form_widget(form.imageFile) }}
                                     {{ form_errors(form.imageFile) }}
                                     <small class="text-muted">Formats: JPG / PNG / WEBP</small>
                                 </div>
@@ -108,4 +97,40 @@
     </div>
 </section>
 
+{% endblock %}
+
+{% block javascripts %}
+    {{ parent() }}
+
+    {# IMPORTANT: base_admin must already include jQuery.
+       If you DON'T have jQuery loaded, tell me and I will give you the full fix. #}
+    <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+
+    <script>
+        function isoToFlagEmoji(isoCode) {
+            if (!isoCode || isoCode.length !== 2) return '';
+            const codePoints = isoCode
+                .toUpperCase()
+                .split('')
+                .map(char => 127397 + char.charCodeAt(0));
+            return String.fromCodePoint(...codePoints);
+        }
+
+        document.addEventListener('DOMContentLoaded', function () {
+            const $country = $('.select2-country');
+
+            function formatCountry(option) {
+                if (!option.id) return option.text; // placeholder
+                const flag = isoToFlagEmoji(option.id);
+                return $(`<span>${flag} ${option.text}</span>`);
+            }
+
+            $country.select2({
+                width: '100%',
+                placeholder: 'Select a country',
+                templateResult: formatCountry,
+                templateSelection: formatCountry
+            });
+        });
+    </script>
 {% endblock %}

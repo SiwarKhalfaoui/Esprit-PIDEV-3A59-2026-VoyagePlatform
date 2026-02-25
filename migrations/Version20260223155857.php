@@ -21,7 +21,7 @@ final class Version20260223155857 extends AbstractMigration
     {
         // this up() migration is auto-generated, please modify it to your needs
         $this->addSql('ALTER TABLE accommodation CHANGE image_name image_name VARCHAR(255) DEFAULT NULL, CHANGE updated_at updated_at DATETIME DEFAULT NULL');
-        $this->addSql('ALTER TABLE booking ADD stripe_session_id VARCHAR(255) DEFAULT NULL, ADD paid_at DATETIME DEFAULT NULL, CHANGE updated_at updated_at DATETIME DEFAULT NULL');
+        $this->addSql('ALTER TABLE booking CHANGE updated_at updated_at DATETIME DEFAULT NULL');
         $this->addSql('ALTER TABLE destination CHANGE image_name image_name VARCHAR(255) DEFAULT NULL, CHANGE updated_at updated_at DATETIME DEFAULT NULL, CHANGE createdat createdat DATETIME DEFAULT NULL');
         $this->addSql('ALTER TABLE tour_photo CHANGE image image VARCHAR(255) DEFAULT NULL, CHANGE caption caption VARCHAR(255) DEFAULT NULL');
         $this->addSql('ALTER TABLE transport CHANGE image_url image_url VARCHAR(500) DEFAULT NULL, CHANGE image_name image_name VARCHAR(255) DEFAULT NULL, CHANGE updated_at updated_at DATETIME DEFAULT NULL, CHANGE amenities amenities JSON DEFAULT NULL');

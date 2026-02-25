@@ -7,8 +7,11 @@ use App\Entity\Destination;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\OptionsResolver\OptionsResolver;
+
 use Symfony\Component\Form\Extension\Core\Type\TextType;
 use Symfony\Component\Form\Extension\Core\Type\NumberType;
+use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
+
 use Symfony\Bridge\Doctrine\Form\Type\EntityType;
 use Symfony\Component\Validator\Constraints as Assert;
 use Vich\UploaderBundle\Form\Type\VichImageType;
@@ -17,6 +20,28 @@ class AccommodationType extends AbstractType
 {
     public function buildForm(FormBuilderInterface $builder, array $options): void
     {
+        $typeChoices = [
+            'Hotel' => 'Hotel',
+            'Resort' => 'Resort',
+            'Villa' => 'Villa',
+            'Apartment' => 'Apartment',
+            'Hostel' => 'Hostel',
+            'Guesthouse' => 'Guesthouse',
+            'Bed & Breakfast' => 'Bed & Breakfast',
+            'Motel' => 'Motel',
+            'Lodge' => 'Lodge',
+            'Cottage' => 'Cottage',
+            'Chalet' => 'Chalet',
+            'Riad' => 'Riad',
+            'Camp' => 'Camp',
+            'Glamping' => 'Glamping',
+            'Boutique Hotel' => 'Boutique Hotel',
+            'Serviced Apartment' => 'Serviced Apartment',
+            'Vacation Home' => 'Vacation Home',
+            'Farm Stay' => 'Farm Stay',
+            'Houseboat' => 'Houseboat',
+        ];
+
         $builder
             ->add('name', TextType::class, [
                 'label' => 'Name',
@@ -30,19 +55,22 @@ class AccommodationType extends AbstractType
                         'maxMessage' => 'Name cannot be longer than {{ limit }} characters.',
                     ]),
                 ],
+                'attr' => [
+                    'class' => 'form-control',
+                    'placeholder' => "Nom de l'hébergement",
+                ],
             ])
 
-            ->add('type', TextType::class, [
-                'label' => 'Type (e.g., hotel, apartment, hostel)',
+            ->add('type', ChoiceType::class, [
+                'label' => 'Type',
                 'required' => true,
+                'placeholder' => 'Select a type',
+                'choices' => $typeChoices,
                 'constraints' => [
                     new Assert\NotBlank(['message' => 'Type is required.']),
-                    new Assert\Length([
-                        'min' => 2,
-                        'max' => 255,
-                        'minMessage' => 'Type must be at least {{ limit }} characters.',
-                        'maxMessage' => 'Type cannot be longer than {{ limit }} characters.',
-                    ]),
+                ],
+                'attr' => [
+                    'class' => 'form-control select2-type',
                 ],
             ])
 
@@ -58,22 +86,36 @@ class AccommodationType extends AbstractType
                         'maxMessage' => 'Address cannot be longer than {{ limit }} characters.',
                     ]),
                 ],
+                'attr' => [
+                    'class' => 'form-control',
+                    'placeholder' => 'Adresse complète',
+                    'id' => 'accommodation_address', // ✅ For map geocoding
+                ],
             ])
 
-            ->add('price', NumberType::class, [
-                'label' => 'Price',
-                'required' => true,
-                'scale' => 2,
-                'html5' => true,
-                'constraints' => [
-                    new Assert\NotNull(['message' => 'Price is required.']),
-                    new Assert\Type([
-                        'type' => 'numeric',
-                        'message' => 'Price must be a number.',
-                    ]),
-                    new Assert\Positive([
-                        'message' => 'Price must be greater than 0.',
-                    ]),
+            // ✅ NEW: Latitude field
+            ->add('latitude', NumberType::class, [
+                'label' => 'Latitude',
+                'required' => false,
+                'scale' => 6,
+                'attr' => [
+                    'class' => 'form-control',
+                    'placeholder' => '36.8065',
+                    'readonly' => true, // Auto-filled from map
+                    'id' => 'accommodation_latitude',
+                ],
+            ])
+
+            // ✅ NEW: Longitude field
+            ->add('longitude', NumberType::class, [
+                'label' => 'Longitude',
+                'required' => false,
+                'scale' => 6,
+                'attr' => [
+                    'class' => 'form-control',
+                    'placeholder' => '10.1815',
+                    'readonly' => true, // Auto-filled from map
+                    'id' => 'accommodation_longitude',
                 ],
             ])
 
@@ -85,6 +127,9 @@ class AccommodationType extends AbstractType
                 'required' => true,
                 'constraints' => [
                     new Assert\NotBlank(['message' => 'Destination is required.']),
+                ],
+                'attr' => [
+                    'class' => 'form-control select2-destination',
                 ],
             ])
 
@@ -104,6 +149,9 @@ class AccommodationType extends AbstractType
                         ],
                         'mimeTypesMessage' => 'Please upload a valid image (JPG, PNG, WEBP).',
                     ]),
+                ],
+                'attr' => [
+                    'class' => 'form-control',
                 ],
             ]);
     }

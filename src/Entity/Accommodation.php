@@ -8,6 +8,7 @@ use Doctrine\Common\Collections\Collection;
 use Doctrine\ORM\Mapping as ORM;
 use Vich\UploaderBundle\Mapping\Annotation as Vich;
 use Symfony\Component\HttpFoundation\File\File;
+use Gedmo\Mapping\Annotation as Gedmo;
 
 #[ORM\Entity(repositoryClass: AccommodationRepository::class)]
 #[Vich\Uploadable]
@@ -21,14 +22,20 @@ class Accommodation
     #[ORM\Column(length: 255)]
     private ?string $name = null;
 
+    // ✅ NEW: Slug for SEO-friendly URL
+    #[Gedmo\Slug(fields: ['name'])]
+    #[ORM\Column(length: 255, unique: true)]
+    private ?string $slug = null;
+
     #[ORM\Column(length: 255)]
     private ?string $type = null;
 
     #[ORM\Column(length: 255)]
     private ?string $address = null;
 
-    #[ORM\Column]
-    private ?float $price = null;
+    // ✅ price MUST NOT be null (because it's auto-calculated from rooms)
+    #[ORM\Column(type: 'float', options: ['default' => 0])]
+    private float $price = 0;
 
     #[ORM\ManyToOne]
     private ?Destination $destination = null;
@@ -55,10 +62,18 @@ class Accommodation
     #[ORM\Column(type: 'datetime_immutable', nullable: true)]
     private ?\DateTimeImmutable $updatedAt = null;
 
+    // ✅ NEW: Map coordinates for geolocation
+    #[ORM\Column(type: 'float', nullable: true)]
+    private ?float $latitude = null;
+
+    #[ORM\Column(type: 'float', nullable: true)]
+    private ?float $longitude = null;
+
     public function __construct()
     {
         $this->rooms = new ArrayCollection();
         $this->amenity = new ArrayCollection();
+        $this->price = 0;
     }
 
     public function getId(): ?int
@@ -74,7 +89,18 @@ class Accommodation
     public function setName(string $name): static
     {
         $this->name = $name;
+        return $this;
+    }
 
+    // ✅ Slug getter/setter
+    public function getSlug(): ?string
+    {
+        return $this->slug;
+    }
+
+    public function setSlug(string $slug): static
+    {
+        $this->slug = $slug;
         return $this;
     }
 
@@ -86,7 +112,6 @@ class Accommodation
     public function setType(string $type): static
     {
         $this->type = $type;
-
         return $this;
     }
 
@@ -98,11 +123,10 @@ class Accommodation
     public function setAddress(string $address): static
     {
         $this->address = $address;
-
         return $this;
     }
 
-    public function getPrice(): ?float
+    public function getPrice(): float
     {
         return $this->price;
     }
@@ -110,7 +134,6 @@ class Accommodation
     public function setPrice(float $price): static
     {
         $this->price = $price;
-
         return $this;
     }
 
@@ -122,7 +145,6 @@ class Accommodation
     public function setDestination(?Destination $destination): static
     {
         $this->destination = $destination;
-
         return $this;
     }
 
@@ -140,19 +162,16 @@ class Accommodation
             $this->rooms->add($room);
             $room->setAccommodation($this);
         }
-
         return $this;
     }
 
     public function removeRoom(Room $room): static
     {
         if ($this->rooms->removeElement($room)) {
-            // set the owning side to null (unless already changed)
             if ($room->getAccommodation() === $this) {
                 $room->setAccommodation(null);
             }
         }
-
         return $this;
     }
 
@@ -170,29 +189,23 @@ class Accommodation
             $this->amenity->add($amenity);
             $amenity->setAccommodation($this);
         }
-
         return $this;
     }
 
     public function removeAmenity(AccommodationAmenity $amenity): static
     {
         if ($this->amenity->removeElement($amenity)) {
-            // set the owning side to null (unless already changed)
             if ($amenity->getAccommodation() === $this) {
                 $amenity->setAccommodation(null);
             }
         }
-
         return $this;
     }
 
     public function setImageFile(?File $imageFile = null): void
     {
         $this->imageFile = $imageFile;
-
         if (null !== $imageFile) {
-            // It is required that at least one field changes if you are using doctrine
-            // otherwise the event listeners won't be called and the file is lost
             $this->updatedAt = new \DateTimeImmutable();
         }
     }
@@ -220,7 +233,36 @@ class Accommodation
     public function setUpdatedAt(?\DateTimeImmutable $updatedAt): static
     {
         $this->updatedAt = $updatedAt;
-
         return $this;
+    }
+
+    // ✅ Latitude getter/setter
+    public function getLatitude(): ?float
+    {
+        return $this->latitude;
+    }
+
+    public function setLatitude(?float $latitude): static
+    {
+        $this->latitude = $latitude;
+        return $this;
+    }
+
+    // ✅ Longitude getter/setter
+    public function getLongitude(): ?float
+    {
+        return $this->longitude;
+    }
+
+    public function setLongitude(?float $longitude): static
+    {
+        $this->longitude = $longitude;
+        return $this;
+    }
+
+    // ✅ Check if coordinates exist
+    public function hasCoordinates(): bool
+    {
+        return $this->latitude !== null && $this->longitude !== null;
     }
 }

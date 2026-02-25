@@ -9,7 +9,7 @@
       <div class="col-md-9 ftco-animate text-center">
         <h1 class="mb-3 bread">Travel Assistant</h1>
         <p class="breadcrumbs">
-          <span>Ask about destinations & accommodations from our database.</span>
+          <span>Ask about destinations, accommodations, and room availability from our database.</span>
         </p>
       </div>
     </div>
@@ -32,14 +32,14 @@
             <div class="chat-row">
               <div class="chat-bubble ai">
                 <strong>Assistant</strong><br>
-                Hi! Tell me what you're looking for — a country, city, budget, or accommodation type (hotel, villa, apartment…).
+                Hi! Tell me what you're looking for — a country, city, budget, accommodation type, or check room availability for specific dates.
               </div>
             </div>
           </div>
 
           <div class="mt-3 d-flex" style="gap:10px;">
             <input id="chatInput" class="form-control"
-                   placeholder='e.g. "France", "Hotel in Tunis under 100€"' />
+                   placeholder='e.g. "France", "Hotel in Tunis under 100€", "Check rooms at Grand Hotel for March 15-20"' />
             <button id="sendBtn" class="btn btn-primary px-4">Send</button>
           </div>
 
@@ -207,32 +207,43 @@ function addCards(cards, seeMoreUrl, seeMoreLabel, followUp) {
 
     cards.forEach(card => {
       const isAccommodation = card.kind === 'accommodation';
+      const isRoom = card.kind === 'room';
+      const isDestination = card.kind === 'destination';
 
-      // Build the link URL
-      const url = isAccommodation
-        ? `/accommodation/${card.id}`
-        : `/destination/${card.id}`;
+      // Build the link URL using slug
+      let url = '#';
+      if (isDestination && card.slug) {
+        url = `/destination/${card.slug}`;
+      } else if ((isAccommodation || isRoom) && card.slug) {
+        url = `/accommodation/${card.slug}`;
+        // Add date parameters for room availability cards
+        if (isRoom && card.checkIn && card.checkOut && card.guests) {
+          url += `?check_in=${card.checkIn}&check_out=${card.checkOut}&guests=${card.guests}`;
+        }
+      }
 
       const a = document.createElement('a');
       a.href      = url;
       a.className = 'result-card';
       a.target    = '_blank';
 
-      const subtitle = isAccommodation
+      const subtitle = (isAccommodation || isRoom)
         ? (card.destination ?? '')
         : (card.country ?? '');
 
-      const detail = isAccommodation
+      const detail = (isAccommodation || isRoom)
         ? (card.description ?? card.address ?? '')
         : (card.description ?? '');
 
+      const cardType = isRoom ? card.type : (isAccommodation ? (card.type ?? 'Accommodation') : 'Destination');
+
       a.innerHTML = `
-        <div class="card-type">${escapeHtml(isAccommodation ? (card.type ?? 'Accommodation') : 'Destination')}</div>
+        <div class="card-type">${escapeHtml(cardType)}</div>
         <div class="card-name">${escapeHtml(card.name)}</div>
         ${subtitle ? `<div class="card-meta">📍 ${escapeHtml(subtitle)}</div>` : ''}
         ${detail   ? `<div class="card-meta">${escapeHtml(detail)}</div>`      : ''}
-        ${isAccommodation && card.price !== null
-          ? `<div class="card-price">${card.price > 0 ? card.price + '€ / night' : 'Free / included'}</div>`
+        ${(isAccommodation || isRoom) && card.price !== null && card.price !== undefined
+          ? `<div class="card-price">${card.price > 0 ? card.price + '€' + (isRoom ? ' total' : ' / night') : 'Free / included'}</div>`
           : ''}
       `;
 
@@ -361,6 +372,14 @@ input.addEventListener('keydown', e => { if (e.key === 'Enter') send(); });
 clearBtn.addEventListener('click', () => {
   chatBox.innerHTML = '';
   conversationHistory = [];
+  // Re-add welcome message
+  const row = document.createElement('div');
+  row.className = 'chat-row';
+  const bubble = document.createElement('div');
+  bubble.className = 'chat-bubble ai';
+  bubble.innerHTML = '<strong>Assistant</strong><br>Hi! Tell me what you\'re looking for — a country, city, budget, accommodation type, or check room availability for specific dates.';
+  row.appendChild(bubble);
+  chatBox.appendChild(row);
 });
 </script>
 

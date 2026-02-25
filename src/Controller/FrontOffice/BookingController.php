@@ -4,133 +4,186 @@ namespace App\Controller\FrontOffice;
 
 use App\Entity\Booking;
 use App\Form\FrontOffice\BookingType;
-use App\Repository\TransportRepository;
+use App\Repository\BookingRepository;
 use App\Repository\TransportScheduleRepository;
 use App\Service\BookingService;
-use Doctrine\ORM\EntityManagerInterface;
+use App\Service\PdfTicketService;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 
-/**
- * Customer booking controller
- */
 #[Route('/front/booking')]
 class BookingController extends AbstractController
 {
     public function __construct(
         private BookingService $bookingService,
-        private TransportScheduleRepository $scheduleRepository,
-        private TransportRepository $transportRepository
+        private BookingRepository $bookingRepository
     ) {}
 
     /**
-     * Process booking submission
+     * Receives the booking form POST, creates the booking, redirects to Stripe.
      */
     #[Route('/create/{scheduleId}', name: 'front_booking_create', methods: ['POST'])]
     public function create(
         int $scheduleId,
         Request $request,
-        EntityManagerInterface $entityManager
+        TransportScheduleRepository $scheduleRepository
     ): Response {
-        // Find the selected schedule
-        $schedule = $this->scheduleRepository->find($scheduleId);
-        
+        $schedule = $scheduleRepository->find($scheduleId);
+
         if (!$schedule) {
-            $this->addFlash('error', 'Horaire non trouvé');
+            $this->addFlash('error', 'Horaire introuvable.');
             return $this->redirectToRoute('front_transport_list');
         }
 
-        // Create new booking
-        $booking = new Booking();
-        
-        // Create form
-        $form = $this->createForm(BookingType::class, $booking);
-        $form->handleRequest($request);
+        // Read POST data directly — works regardless of form name prefix
+        $data = $request->request->all();
 
-        if ($form->isSubmitted() && $form->isValid()) {
-            try {
-                // Create booking using service (handles validation, seats reservation, etc.)
-                $this->bookingService->createBooking($booking, $schedule);
+        // Support both prefixed (booking[field]) and non-prefixed submissions
+        $formData = $data['booking'] ?? $data;
 
-                // Success flash message
-                $this->addFlash('success', 'Réservation effectuée avec succès !');
+        $customerName       = trim($formData['customerName'] ?? '');
+        $customerEmail      = trim($formData['customerEmail'] ?? '');
+        $customerPhone      = trim($formData['customerPhone'] ?? '');
+        $numberOfPassengers = (int)($formData['numberOfPassengers'] ?? 1);
+        $specialRequests    = trim($formData['specialRequests'] ?? '');
 
-                // Redirect to confirmation page
-                return $this->redirectToRoute('front_booking_confirmation', [
-                    'reference' => $booking->getBookingReference()
-                ]);
+        // Manual validation
+        $errors = [];
+        if (strlen($customerName) < 3) {
+            $errors[] = 'Le nom doit contenir au moins 3 caractères.';
+        }
+        if (!filter_var($customerEmail, FILTER_VALIDATE_EMAIL)) {
+            $errors[] = 'L\'adresse email est invalide.';
+        }
+        if (empty($customerPhone)) {
+            $errors[] = 'Le numéro de téléphone est obligatoire.';
+        }
+        if ($numberOfPassengers < 1 || $numberOfPassengers > 50) {
+            $errors[] = 'Le nombre de passagers doit être entre 1 et 50.';
+        }
 
-            } catch (\RuntimeException $e) {
-                // Business logic validation failed
-                $this->addFlash('error', $e->getMessage());
-                
-                return $this->redirectToRoute('front_transport_detail', [
-                    'id' => $schedule->getTransport()->getId()
-                ]);
-            } catch (\Exception $e) {
-                // Unexpected error
-                $this->addFlash('error', 'Une erreur est survenue lors de la réservation. Veuillez réessayer.');
-                
-                return $this->redirectToRoute('front_transport_detail', [
-                    'id' => $schedule->getTransport()->getId()
-                ]);
+        if (!empty($errors)) {
+            foreach ($errors as $error) {
+                $this->addFlash('error', $error);
             }
+            return $this->redirectToRoute('front_transport_detail', ['id' => $schedule->getTransport()->getId()]);
         }
 
-        // Form validation failed
-        foreach ($form->getErrors(true) as $error) {
-            $this->addFlash('error', $error->getMessage());
-        }
+        try {
+            $booking = new Booking();
+            $booking->setCustomerName($customerName);
+            $booking->setCustomerEmail($customerEmail);
+            $booking->setCustomerPhone($customerPhone);
+            $booking->setNumberOfPassengers($numberOfPassengers);
+            $booking->setSpecialRequests($specialRequests ?: null);
 
-        return $this->redirectToRoute('front_transport_detail', [
-            'id' => $schedule->getTransport()->getId()
-        ]);
+            // 1. Create pending booking + reserve seats
+            $booking = $this->bookingService->createBooking($booking, $schedule);
+
+            // 2. Create Stripe Checkout Session
+            $successUrl = $this->generateUrl(
+                'front_booking_payment_success',
+                ['ref' => $booking->getBookingReference()],
+                UrlGeneratorInterface::ABSOLUTE_URL
+            );
+            $cancelUrl = $this->generateUrl(
+                'front_booking_payment_cancel',
+                ['ref' => $booking->getBookingReference()],
+                UrlGeneratorInterface::ABSOLUTE_URL
+            );
+
+            $stripeUrl = $this->bookingService->createStripeCheckoutSession($booking, $successUrl, $cancelUrl);
+
+            // 3. Redirect to Stripe hosted payment page
+            return $this->redirect($stripeUrl);
+
+        } catch (\Exception $e) {
+            $this->addFlash('error', 'Erreur: ' . $e->getMessage());
+            return $this->redirectToRoute('front_transport_detail', ['id' => $schedule->getTransport()->getId()]);
+        }
     }
 
     /**
-     * Display booking confirmation page
+     * Stripe redirects here after successful payment.
      */
-    #[Route('/confirmation/{reference}', name: 'front_booking_confirmation', methods: ['GET'])]
-    public function confirmation(string $reference, EntityManagerInterface $entityManager): Response
+    #[Route('/payment/success/{ref}', name: 'front_booking_payment_success', methods: ['GET'])]
+    public function paymentSuccess(string $ref, Request $request): Response
     {
-        $booking = $entityManager->getRepository(Booking::class)->findOneBy([
-            'bookingReference' => $reference
-        ]);
+        $booking = $this->bookingRepository->findOneBy(['bookingReference' => $ref]);
 
         if (!$booking) {
-            $this->addFlash('error', 'Réservation non trouvée');
-            return $this->redirectToRoute('front_transport_list');
+            throw $this->createNotFoundException('Réservation introuvable');
         }
 
-        return $this->render('FrontOffice/booking_confirmation.html.twig', [
+        // Auto-confirm if still pending (payment just succeeded)
+        if ($booking->getStatus() === 'pending') {
+            $sessionId = $request->query->get('session_id');
+            $this->bookingService->confirmBookingAfterPayment($booking, $sessionId);
+        }
+
+        return $this->render('FrontOffice/booking/success.html.twig', [
             'booking' => $booking,
         ]);
     }
 
     /**
-     * Check booking status by reference (for customers)
+     * Stripe redirects here if the user cancels payment.
      */
-    #[Route('/check', name: 'front_booking_check', methods: ['GET', 'POST'])]
-    public function checkBooking(Request $request, EntityManagerInterface $entityManager): Response
+    #[Route('/payment/cancel/{ref}', name: 'front_booking_payment_cancel', methods: ['GET'])]
+    public function paymentCancel(string $ref): Response
     {
-        $booking = null;
-        $reference = $request->request->get('reference') ?? $request->query->get('reference');
+        $booking = $this->bookingRepository->findOneBy(['bookingReference' => $ref]);
 
-        if ($reference) {
-            $booking = $entityManager->getRepository(Booking::class)->findOneBy([
-                'bookingReference' => strtoupper($reference)
-            ]);
-
-            if (!$booking) {
-                $this->addFlash('error', 'Aucune réservation trouvée avec cette référence');
-            }
+        if ($booking && $booking->getStatus() === 'pending') {
+            $this->bookingService->cancelBooking($booking);
+            $this->addFlash('warning', 'Paiement annulé. Votre réservation a été annulée et les places ont été libérées.');
         }
 
-        return $this->render('FrontOffice/booking_check.html.twig', [
-            'booking' => $booking,
-            'reference' => $reference,
+        $transportId = $booking?->getTransport()->getId();
+        return $this->redirectToRoute('front_transport_detail', ['id' => $transportId ?? 1]);
+    }
+
+    /**
+     * Download PDF ticket (only for confirmed/completed bookings).
+     */
+    #[Route('/ticket/{ref}', name: 'front_booking_ticket', methods: ['GET'])]
+    public function downloadTicket(string $ref, PdfTicketService $pdfTicketService): Response
+    {
+        $booking = $this->bookingRepository->findOneBy(['bookingReference' => $ref]);
+
+        if (!$booking || !in_array($booking->getStatus(), ['confirmed', 'completed'])) {
+            $this->addFlash('error', 'Ticket non disponible. Votre réservation doit être confirmée.');
+            return $this->redirectToRoute('front_transport_list');
+        }
+
+        $pdfContent = $pdfTicketService->generateTicket($booking);
+
+        return new Response($pdfContent, 200, [
+            'Content-Type'        => 'application/pdf',
+            'Content-Disposition' => sprintf('inline; filename="ticket-%s.pdf"', $booking->getBookingReference()),
         ]);
+    }
+
+    /**
+     * AI Price Suggestion API endpoint (called via AJAX from detail page).
+     */
+    #[Route('/api/price-suggestion/{scheduleId}', name: 'front_booking_price_suggestion', methods: ['GET'])]
+    public function priceSuggestion(
+        int $scheduleId,
+        TransportScheduleRepository $scheduleRepository,
+        \App\Service\PriceSuggestionService $priceSuggestionService
+    ): Response {
+        $schedule = $scheduleRepository->find($scheduleId);
+
+        if (!$schedule) {
+            return $this->json(['error' => 'Horaire introuvable'], 404);
+        }
+
+        $suggestion = $priceSuggestionService->suggest($schedule);
+
+        return $this->json($suggestion);
     }
 }

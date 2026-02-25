@@ -2,70 +2,68 @@
 
 namespace App\Service;
 
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Contracts\HttpClient\HttpClientInterface;
 
-/**
- * Service for fetching weather data from OpenWeatherMap API
- */
 class WeatherService
 {
     private const API_URL = 'https://api.openweathermap.org/data/2.5/weather';
-    private const API_KEY = 'demo'; // Replace with actual key for production
 
     public function __construct(
-        private HttpClientInterface $httpClient
+        private HttpClientInterface $httpClient,
+        #[Autowire('%env(OPENWEATHER_API_KEY)%')]
+        private string $apiKey
     ) {}
 
     /**
-     * Get weather for a city
-     * @return array{temp: float, description: string, icon: string}|null
+     * Get weather for a city. Falls back to mock if API key is not set.
      */
     public function getWeather(string $city): ?array
     {
-        try {
-            // For demo purposes, return mock data
-            // In production, uncomment the API call below
+        if ($this->apiKey === 'YOUR_OPENWEATHER_KEY_HERE' || empty($this->apiKey)) {
             return $this->getMockWeather($city);
+        }
 
-            /*
+        try {
             $response = $this->httpClient->request('GET', self::API_URL, [
                 'query' => [
-                    'q' => $city,
-                    'appid' => self::API_KEY,
+                    'q'     => $city,
+                    'appid' => $this->apiKey,
                     'units' => 'metric',
-                    'lang' => 'fr'
-                ]
+                    'lang'  => 'fr',
+                ],
             ]);
 
             if ($response->getStatusCode() === 200) {
                 $data = $response->toArray();
                 return [
-                    'temp' => round($data['main']['temp']),
+                    'temp'        => round($data['main']['temp']),
+                    'feelsLike'   => round($data['main']['feels_like']),
+                    'humidity'    => $data['main']['humidity'],
                     'description' => ucfirst($data['weather'][0]['description']),
-                    'icon' => $data['weather'][0]['icon']
+                    'icon'        => $data['weather'][0]['icon'],
+                    'windSpeed'   => round($data['wind']['speed'] * 3.6), // m/s → km/h
+                    'city'        => $data['name'],
                 ];
             }
-            */
         } catch (\Exception $e) {
-            return null;
+            // Silently fall back to mock
         }
 
-        return null;
+        return $this->getMockWeather($city);
     }
 
-    /**
-     * Mock weather data for demo
-     */
     private function getMockWeather(string $city): array
     {
         $weathers = [
-            'Paris' => ['temp' => 15, 'description' => 'Nuageux', 'icon' => '03d'],
-            'Tunis' => ['temp' => 22, 'description' => 'Ensoleillé', 'icon' => '01d'],
-            'Lyon' => ['temp' => 12, 'description' => 'Pluie légère', 'icon' => '10d'],
-            'Marseille' => ['temp' => 18, 'description' => 'Ciel dégagé', 'icon' => '01d'],
-            'default' => ['temp' => 16, 'description' => 'Partiellement nuageux', 'icon' => '02d']
+            'Paris'     => ['temp' => 15, 'feelsLike' => 13, 'humidity' => 72, 'description' => 'Nuageux',           'icon' => '03d', 'windSpeed' => 18, 'city' => 'Paris'],
+            'Tunis'     => ['temp' => 22, 'feelsLike' => 21, 'humidity' => 58, 'description' => 'Ensoleillé',        'icon' => '01d', 'windSpeed' => 12, 'city' => 'Tunis'],
+            'Lyon'      => ['temp' => 12, 'feelsLike' => 10, 'humidity' => 80, 'description' => 'Pluie légère',      'icon' => '10d', 'windSpeed' => 22, 'city' => 'Lyon'],
+            'Marseille' => ['temp' => 18, 'feelsLike' => 17, 'humidity' => 60, 'description' => 'Ciel dégagé',      'icon' => '01d', 'windSpeed' => 25, 'city' => 'Marseille'],
+            'London'    => ['temp' => 10, 'feelsLike' => 7,  'humidity' => 85, 'description' => 'Couvert',           'icon' => '04d', 'windSpeed' => 30, 'city' => 'London'],
+            'Madrid'    => ['temp' => 20, 'feelsLike' => 19, 'humidity' => 45, 'description' => 'Ensoleillé',        'icon' => '01d', 'windSpeed' => 15, 'city' => 'Madrid'],
         ];
 
-        return $weathers[$city] ?? $weathers['default'];
+        return $weathers[$city] ?? ['temp' => 16, 'feelsLike' => 14, 'humidity' => 65, 'description' => 'Partiellement nuageux', 'icon' => '02d', 'windSpeed' => 15, 'city' => $city];
     }
 }

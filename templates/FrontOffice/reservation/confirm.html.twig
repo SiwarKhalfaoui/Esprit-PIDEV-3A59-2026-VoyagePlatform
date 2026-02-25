@@ -1,0 +1,114 @@
+{% extends 'FrontOffice/base_front.html.twig' %}
+
+{% block body %}
+<div class="container mt-5 mb-5">
+  <div class="row justify-content-center">
+    <div class="col-lg-8">
+
+      {% for label, msgs in app.flashes %}
+        {% for msg in msgs %}
+          <div class="alert alert-{{ label }} alert-dismissible mb-3">
+            {{ msg }}
+            <button type="button" class="close" data-dismiss="alert">&times;</button>
+          </div>
+        {% endfor %}
+      {% endfor %}
+
+      <div class="card shadow-sm mb-4">
+        <div class="card-header bg-primary text-white">
+          <h4 class="mb-0">Your Booking Summary</h4>
+        </div>
+        <div class="card-body">
+          <div class="row">
+            <div class="col-md-6">
+              <h5>{{ accommodation.name }}</h5>
+              <p class="text-muted small">{{ accommodation.address }}</p>
+              <hr>
+              <p><strong>Room:</strong> Room {{ room.roomnumber }}</p>
+              <p><strong>Capacity:</strong> {{ room.capacity }} persons</p>
+              <p><strong>Guests:</strong> {{ guests }}</p>
+            </div>
+            <div class="col-md-6 text-md-right">
+              <div class="bg-light rounded p-3">
+                <p class="mb-1"><strong>Check-in</strong></p>
+                <h5 class="text-primary">{{ checkIn }}</h5>
+                <p class="mb-1 mt-2"><strong>Check-out</strong></p>
+                <h5 class="text-primary">{{ checkOut }}</h5>
+                <hr>
+                <p class="mb-1">{{ nights }} night{{ nights != 1 ? 's' : '' }} x {{ room.price }}€</p>
+                <h4 class="text-success mb-0">Total: {{ totalPrice|number_format(2) }}€</h4>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card shadow-sm">
+        <div class="card-header">
+          <h4 class="mb-0">Complete Your Reservation</h4>
+        </div>
+        <div class="card-body">
+          <form method="post" action="{{ path('reservation_create') }}">
+
+            <input type="hidden" name="room_id"   value="{{ room.id }}">
+            <input type="hidden" name="check_in"  value="{{ checkIn }}">
+            <input type="hidden" name="check_out" value="{{ checkOut }}">
+            <input type="hidden" name="guests"    value="{{ guests }}">
+
+            <div class="form-group">
+              <label><strong>Phone Number *</strong></label>
+              <input type="tel"
+                     name="phone"
+                     class="form-control form-control-lg"
+                     placeholder="+216 XX XXX XXX"
+                     value="{{ app.user.tel is defined ? app.user.tel : '' }}"
+                     required>
+            </div>
+
+            <div class="form-group">
+              <label><strong>Special Requests</strong></label>
+              <textarea name="special_requests"
+                        class="form-control"
+                        rows="3"
+                        placeholder="Early check-in, dietary requirements, etc. (optional)"></textarea>
+            </div>
+
+            <hr>
+            <h5>Payment Method</h5>
+
+            <div class="row mb-3">
+              <div class="col-md-6 mb-2">
+                <label class="card p-3 d-block" style="cursor:pointer;">
+                  <input type="radio" name="payment_method" value="cash" checked>
+                  <strong class="ml-2">Pay at Property</strong>
+                  <p class="text-muted small mb-0 ml-4">Pay cash when you arrive</p>
+                </label>
+              </div>
+              <div class="col-md-6 mb-2">
+                <label class="card p-3 d-block" style="cursor:pointer;">
+                  <input type="radio" name="payment_method" value="voucher">
+                  <strong class="ml-2">Pay with Voucher</strong>
+                  <p class="text-muted small mb-0 ml-4">Apply a discount voucher</p>
+                </label>
+              </div>
+            </div>
+
+            <div class="mt-4">
+              <button type="submit" class="btn btn-success btn-lg btn-block">
+                Confirm Reservation — {{ totalPrice|number_format(2) }}€
+              </button>
+
+              <a href="{{ path('front_accommodation_show', {slug: accommodation.slug}) }}"
+                 class="btn btn-outline-secondary btn-block mt-2">
+                Back to Accommodation
+              </a>
+            </div>
+
+          </form>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+{% endblock %}

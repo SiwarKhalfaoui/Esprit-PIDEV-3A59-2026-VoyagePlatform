@@ -1,0 +1,231 @@
+{% extends 'base_admin.html.twig' %}
+
+{% block title %}Reservation {{ reservation.reservationCode }}{% endblock %}
+
+{% block body %}
+<div class="content-header">
+    <div class="container-fluid">
+        <div class="row mb-2">
+            <div class="col-sm-8">
+                <h1 class="m-0">
+                    Reservation
+                    <code class="text-primary">{{ reservation.reservationCode }}</code>
+                </h1>
+            </div>
+            <div class="col-sm-4 text-right">
+                <a href="{{ path('admin_reservations_index') }}" class="btn btn-secondary">
+                    <i class="bx bx-arrow-back"></i> Back to list
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<section class="content">
+    <div class="container-fluid">
+        <div class="row">
+
+            <!-- LEFT: Main info -->
+            <div class="col-lg-8">
+
+                <!-- Status banner -->
+                <div class="alert alert-{{
+                    reservation.status == 'confirmed'  ? 'success' :
+                    (reservation.status == 'paid'      ? 'info' :
+                    (reservation.status == 'pending'   ? 'warning' :
+                    (reservation.status == 'cancelled' ? 'danger' : 'secondary')))
+                }} mb-4">
+                    <h5 class="mb-0">
+                        Status: <strong>{{ reservation.status|upper }}</strong>
+                        &nbsp;|&nbsp;
+                        Payment: <strong>{{ reservation.paymentMethod|upper }}</strong>
+                    </h5>
+                </div>
+
+                <!-- Accommodation & Room -->
+                <div class="card shadow-sm mb-4">
+                    <div class="card-header bg-dark text-white">
+                        <h5 class="mb-0"><i class="bx bx-hotel"></i> Accommodation & Room</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <table class="table table-sm table-borderless">
+                                    <tr>
+                                        <th>Accommodation</th>
+                                        <td>{{ reservation.room.accommodation.name ?? '—' }}</td>
+                                    </tr>
+                                    <tr>
+                                        <th>Destination</th>
+                                        <td>{{ reservation.room.accommodation.destination.name ?? '—' }}</td>
+                                    </tr>
+                                    <tr>
+                                        <th>Address</th>
+                                        <td>{{ reservation.room.accommodation.address ?? '—' }}</td>
+                                    </tr>
+                                    <tr>
+                                        <th>Type</th>
+                                        <td>{{ reservation.room.accommodation.type ?? '—' }}</td>
+                                    </tr>
+                                </table>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="bg-light rounded p-3 text-center">
+                                    <p class="text-muted small mb-1">ROOM</p>
+                                    <h2 class="text-primary mb-0">{{ reservation.room.roomnumber }}</h2>
+                                    <p class="text-muted mb-0">
+                                        Capacity: {{ reservation.room.capacity }} person{{ reservation.room.capacity != 1 ? 's' : '' }}
+                                    </p>
+                                    <p class="mb-0"><strong>{{ reservation.room.price }}€</strong> / night</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Dates -->
+                <div class="card shadow-sm mb-4">
+                    <div class="card-header">
+                        <h5 class="mb-0"><i class="bx bx-calendar"></i> Stay Details</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row text-center">
+                            <div class="col-md-4">
+                                <div class="border rounded p-3">
+                                    <p class="text-muted small mb-1">CHECK-IN</p>
+                                    <h5 class="text-primary mb-0">{{ reservation.checkInDate|date('D, d M Y') }}</h5>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="border rounded p-3">
+                                    <p class="text-muted small mb-1">CHECK-OUT</p>
+                                    <h5 class="text-primary mb-0">{{ reservation.checkOutDate|date('D, d M Y') }}</h5>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="border rounded p-3 bg-light">
+                                    <p class="text-muted small mb-1">DURATION</p>
+                                    <h5 class="mb-0">
+                                        {{ reservation.numberOfNights }} night{{ reservation.numberOfNights != 1 ? 's' : '' }}
+                                    </h5>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row text-center mt-3">
+                            <div class="col-md-6">
+                                <p class="text-muted small mb-0">Guests</p>
+                                <h5>{{ reservation.numberOfGuests }}</h5>
+                            </div>
+                            <div class="col-md-6">
+                                <p class="text-muted small mb-0">Phone</p>
+                                <h5>{{ reservation.guestPhone ?? '—' }}</h5>
+                            </div>
+                        </div>
+
+                        {% if reservation.specialRequests %}
+                            <hr>
+                            <p class="text-muted small mb-1">Special Requests</p>
+                            <p class="mb-0">{{ reservation.specialRequests }}</p>
+                        {% endif %}
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- RIGHT: User + Pricing -->
+            <div class="col-lg-4">
+
+                <!-- User info -->
+                <div class="card shadow-sm mb-4">
+                    <div class="card-header">
+                        <h5 class="mb-0"><i class="bx bx-user"></i> Guest</h5>
+                    </div>
+                    <div class="card-body">
+                        {% if reservation.user %}
+                            <p class="mb-1">
+                                <strong>{{ reservation.user.firstname ?? '' }} {{ reservation.user.lastname ?? '' }}</strong>
+                            </p>
+                            <p class="mb-1 text-muted">{{ reservation.user.email }}</p>
+                            {% if reservation.user.tel is defined and reservation.user.tel %}
+                                <p class="mb-0 text-muted">{{ reservation.user.tel }}</p>
+                            {% endif %}
+                        {% else %}
+                            <p class="text-muted">No user info.</p>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <!-- Pricing -->
+                <div class="card shadow-sm mb-4">
+                    <div class="card-header">
+                        <h5 class="mb-0"><i class="bx bx-money"></i> Pricing</h5>
+                    </div>
+                    <div class="card-body p-0">
+                        <table class="table table-sm mb-0">
+                            <tr>
+                                <td>Price / night</td>
+                                <td class="text-right">{{ reservation.room.price }}€</td>
+                            </tr>
+                            <tr>
+                                <td>Nights</td>
+                                <td class="text-right">x {{ reservation.numberOfNights }}</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Subtotal</strong></td>
+                                <td class="text-right"><strong>{{ reservation.totalPrice|number_format(2) }}€</strong></td>
+                            </tr>
+                            {% if reservation.finalPrice != reservation.totalPrice %}
+                                <tr class="table-success">
+                                    <td>Voucher discount</td>
+                                    <td class="text-right text-success">
+                                        -{{ (reservation.totalPrice - reservation.finalPrice)|number_format(2) }}€
+                                    </td>
+                                </tr>
+                            {% endif %}
+                            <tr class="table-{{ reservation.status == 'paid' ? 'success' : 'warning' }}">
+                                <td><strong>TOTAL</strong></td>
+                                <td class="text-right">
+                                    <strong>{{ reservation.finalPrice|number_format(2) }}€</strong>
+                                </td>
+                            </tr>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Voucher info -->
+                {% if reservation.voucherCode is defined and reservation.voucherCode %}
+                    <div class="card shadow-sm mb-4 border-success">
+                        <div class="card-header bg-success text-white">
+                            <h5 class="mb-0"><i class="bx bx-purchase-tag"></i> Voucher Used</h5>
+                        </div>
+                        <div class="card-body">
+                            <p class="mb-1"><strong>Code:</strong> {{ reservation.voucherCode.code }}</p>
+                            <p class="mb-1"><strong>Discount:</strong> {{ reservation.voucherCode.value }}€</p>
+                            <p class="mb-0 text-muted small">Used at time of booking</p>
+                        </div>
+                    </div>
+                {% endif %}
+
+                <!-- Timestamps -->
+                <div class="card shadow-sm">
+                    <div class="card-header">
+                        <h5 class="mb-0"><i class="bx bx-time"></i> Timestamps</h5>
+                    </div>
+                    <div class="card-body">
+                        <p class="mb-1">
+                            <strong>Created:</strong><br>
+                            <span class="text-muted">{{ reservation.createdAt|date('d M Y, H:i') }}</span>
+                        </p>
+                        <p class="mb-0">
+                            <strong>Updated:</strong><br>
+                            <span class="text-muted">{{ reservation.updatedAt|date('d M Y, H:i') }}</span>
+                        </p>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

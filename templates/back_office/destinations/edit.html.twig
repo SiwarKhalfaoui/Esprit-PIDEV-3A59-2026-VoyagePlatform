@@ -2,6 +2,11 @@
 
 {% block title %}Modifier destination{% endblock %}
 
+{% block stylesheets %}
+    {{ parent() }}
+    <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
+{% endblock %}
+
 {% block body %}
 
 <div class="content-header">
@@ -64,12 +69,14 @@
                             <div class="col-md-6">
                                 <div class="form-group">
                                     {{ form_label(form.country) }}
+
+                                    {# IMPORTANT: keep select2 class, do NOT override it #}
                                     {{ form_widget(form.country, {
                                         'attr': {
-                                            'class': 'form-control',
-                                            'placeholder': 'Pays'
+                                            'class': (form.country.vars.attr.class|default('') ~ ' form-control select2-country')|trim
                                         }
                                     }) }}
+
                                     {{ form_errors(form.country) }}
                                 </div>
                             </div>
@@ -122,4 +129,39 @@
     </div>
 </section>
 
+{% endblock %}
+
+{% block javascripts %}
+    {{ parent() }}
+
+    {# Select2 (requires jQuery - usually already in admin template) #}
+    <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+
+    <script>
+        function isoToFlagEmoji(isoCode) {
+            if (!isoCode || isoCode.length !== 2) return '';
+            const codePoints = isoCode
+                .toUpperCase()
+                .split('')
+                .map(c => 127397 + c.charCodeAt(0));
+            return String.fromCodePoint(...codePoints);
+        }
+
+        document.addEventListener('DOMContentLoaded', function () {
+            const $country = $('.select2-country');
+
+            function formatCountry(option) {
+                if (!option.id) return option.text;
+                const flag = isoToFlagEmoji(option.id);
+                return $(`<span>${flag} ${option.text}</span>`);
+            }
+
+            $country.select2({
+                width: '100%',
+                placeholder: 'Select a country',
+                templateResult: formatCountry,
+                templateSelection: formatCountry
+            });
+        });
+    </script>
 {% endblock %}

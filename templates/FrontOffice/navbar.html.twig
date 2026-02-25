@@ -1,19 +1,74 @@
-<nav class="navbar navbar-expand-lg navbar-dark ftco_navbar bg-dark ftco-navbar-light" id="ftco-navbar">
-    <div class="container">
-      <a class="navbar-brand" href="{{ path('fo_home') }}">TRAVA.</a>
-      <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#ftco-nav" aria-controls="ftco-nav" aria-expanded="false" aria-label="Toggle navigation">
-        <span class="oi oi-menu"></span> Menu
-      </button>
 
-      <div class="collapse navbar-collapse" id="ftco-nav">
-        <ul class="navbar-nav ml-auto">
-          <li class="nav-item"><a href="{{ path('fo_home') }}" class="nav-link">Home</a></li>
-          <li class="nav-item"><a href="{{ path('app_recommendation') }}" class="nav-link">Recommandations</a></li>
-          <li class="nav-item"><a href="{{ path('fo_tour') }}" class="nav-link">Tour</a></li>
-          <li class="nav-item"><a href="{{ path('front_destinations') }}" class="nav-link">Destinations</a></li>
-          <li class="nav-item"><a href="{{ path('front_transport_list') }}" class="nav-link">Transports</a></li>
-          <li class="nav-item"><a href="{{ path('fo_contact') }}" class="nav-link">Contact</a></li>
-        </ul>
-      </div>
+
+
+<nav class="navbar navbar-expand-lg navbar-dark ftco_navbar bg-dark ftco-navbar-light" id="ftco-navbar">
+  <div class="container">
+    <!-- LOGO INSTEAD OF TEXT -->
+    <a class="navbar-brand" href="{{ path('fo_home') }}" data-turbo-frame="_top">
+      <img src="{{ asset('images/trava.png') }}" alt="TRAVA Logo" style="height: 40px; width: auto;">
+    </a>
+
+    <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#ftco-nav"
+            aria-controls="ftco-nav" aria-expanded="false" aria-label="Toggle navigation">
+      <span class="oi oi-menu"></span> Menu
+    </button>
+
+    <div class="collapse navbar-collapse" id="ftco-nav">
+      <ul class="navbar-nav ml-auto align-items-center">
+        <li class="nav-item"><a href="{{ path('fo_home') }}" class="nav-link" data-turbo-frame="_top">Home</a></li>
+        <li class="nav-item"><a href="{{ path('app_recommendation') }}" class="nav-link" data-turbo-frame="_top">Recommandations</a></li>
+        <li class="nav-item"><a href="{{ path('fo_tour') }}" class="nav-link" data-turbo-frame="_top">Tour</a></li>
+        <li class="nav-item"><a href="{{ path('front_destinations') }}" class="nav-link" data-turbo-frame="_top">Destinations</a></li>
+        <li class="nav-item"><a href="{{ path('front_transport_list') }}" class="nav-link" data-turbo-frame="_top">Transports</a></li>
+        <li class="nav-item"><a href="{{ path('fo_contact') }}" class="nav-link" data-turbo-frame="_top">Contact</a></li>
+
+        {% if app.user %}
+          <li class="nav-item dropdown ml-3">
+            <a class="nav-link dropdown-toggle d-flex align-items-center"
+               href="#"
+               id="userDropdown"
+               role="button"
+               data-toggle="dropdown"
+               aria-haspopup="true"
+               aria-expanded="false">
+
+              <div class="user-avatar">
+                <i class="icon-user"></i>
+              </div>
+            </a>
+
+            <div class="dropdown-menu dropdown-menu-right shadow" aria-labelledby="userDropdown">
+
+              <a class="dropdown-item"
+                 href="{{ path('reservation_my_list') }}"
+                 data-turbo-frame="_top">
+                <i class="icon-calendar mr-2"></i> My Reservations
+              </a>
+
+              <a class="dropdown-item d-flex justify-content-between align-items-center"
+                 href="{{ path('fo_favorites') }}"
+                 data-turbo-frame="_top">
+                <span><i class="icon-heart mr-2"></i> Favorites</span>
+                <span class="badge badge-danger">
+                  {{ app.user.getFavoriteAccommodations()|length }}
+                </span>
+              </a>
+
+              <div class="dropdown-divider"></div>
+
+              <a class="dropdown-item text-danger"
+                 href="{{ path('app_logout') }}"
+                 data-turbo-frame="_top">
+                <i class="icon-power-off mr-2"></i> Logout
+              </a>
+            </div>
+          </li>
+        {% else %}
+          <li class="nav-item ml-3">
+            <a href="{{ path('app_login') }}" class="btn btn-primary btn-sm" data-turbo-frame="_top">Login</a>
+          </li>
+        {% endif %}
+      </ul>
     </div>
+  </div>
 </nav>

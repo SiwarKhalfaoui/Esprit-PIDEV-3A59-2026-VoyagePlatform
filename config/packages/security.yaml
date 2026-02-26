@@ -36,9 +36,15 @@ security:
     # ✅ Public pages
     - { path: ^/login$, roles: PUBLIC_ACCESS }
     - { path: ^/register$, roles: PUBLIC_ACCESS }
+    - { path: ^/connect/, roles: PUBLIC_ACCESS }
 
-    # 🔒 ADMIN ONLY: admin reservations and vouchers
+    # 🔒 ADMIN ONLY
     - { path: ^/admin/, roles: ROLE_ADMIN }
+    - { path: ^/user, roles: ROLE_ADMIN }
+    - { path: ^/transport, roles: ROLE_ADMIN }
+    - { path: ^/BackOffice/, roles: ROLE_ADMIN }
+    - { path: ^/trip, roles: ROLE_ADMIN }
+    - { path: ^/booking, roles: ROLE_ADMIN }
 
     # 🔒 ADMIN ONLY: matches /dest/anything (NOT /destinations)
     - { path: ^/dest/.*$, roles: ROLE_ADMIN }

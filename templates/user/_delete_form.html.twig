@@ -1,0 +1,6 @@
+<form method="post" action="{{ path('app_user_delete', {'id': user.id}) }}" style="display: inline-block; margin-left: 5px;" onsubmit="return confirm('Êtes-vous vraiment sûr de vouloir supprimer cet utilisateur ?');">
+    <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ user.id) }}">
+    <button class="btn btn-danger">
+        <i class="fas fa-trash"></i> Supprimer
+    </button>
+</form>

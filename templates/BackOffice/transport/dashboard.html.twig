@@ -1,0 +1,233 @@
+{% extends 'base_admin.html.twig' %}
+
+{% block title %}Tableau de bord - Transports{% endblock %}
+
+{% block body %}
+<div class="content-header">
+    <div class="container-fluid">
+        <div class="row mb-2">
+            <div class="col-sm-6">
+                <h1 class="m-0">Tableau de bord des Transports</h1>
+            </div>
+            <div class="col-sm-6">
+                <div class="float-right">
+                    <a href="{{ path('app_transport_index') }}" class="btn btn-secondary">
+                        <i class="fas fa-arrow-left"></i> Retour à la liste
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<section class="content">
+    <div class="container-fluid">
+        
+        <!-- KPI Cards -->
+        <div class="row mb-4">
+            <div class="col-md-3">
+                <div class="card bg-primary text-white shadow">
+                    <div class="card-body text-center">
+                        <i class='bx bx-bus' style="font-size: 3rem;"></i>
+                        <h2 class="mt-2 mb-0">{{ stats.totalTransports }}</h2>
+                        <p class="mb-0">Transports</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card bg-success text-white shadow">
+                    <div class="card-body text-center">
+                        <i class='bx bx-calendar' style="font-size: 3rem;"></i>
+                        <h2 class="mt-2 mb-0">{{ stats.totalSchedules }}</h2>
+                        <p class="mb-0">Horaires</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card bg-warning text-white shadow">
+                    <div class="card-body text-center">
+                        <i class='bx bx-category' style="font-size: 3rem;"></i>
+                        <h2 class="mt-2 mb-0">{{ stats.countByType|length }}</h2>
+                        <p class="mb-0">Types</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card bg-info text-white shadow">
+                    <div class="card-body text-center">
+                        <i class='bx bx-euro'></i>
+                        <h2 class="mt-2 mb-0">
+                            {% set totalAvg = 0 %}
+                            {% set count = 0 %}
+                            {% for item in stats.avgPriceByType %}
+                                {% set totalAvg = totalAvg + item.avg_price %}
+                                {% set count = count + 1 %}
+                            {% endfor %}
+                            {{ count > 0 ? (totalAvg / count)|number_format(0) : 0 }}€
+                        </h2>
+                        <p class="mb-0">Prix moyen</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Charts Row -->
+        <div class="row">
+            <!-- Count by Type -->
+            <div class="col-md-6 mb-4">
+                <div class="card shadow">
+                    <div class="card-header bg-light">
+                        <h5 class="mb-0"><i class='bx bx-pie-chart-alt-2'></i> Répartition par type</h5>
+                    </div>
+                    <div class="card-body">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Type</th>
+                                    <th class="text-end">Nombre</th>
+                                    <th>Répartition</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for item in stats.countByType %}
+                                <tr>
+                                    <td>
+                                        {% if item.type == 'plane' %}✈️ Avion
+                                        {% elseif item.type == 'train' %}🚆 Train
+                                        {% elseif item.type == 'bus' %}🚌 Bus
+                                        {% elseif item.type == 'ferry' %}⛴️ Ferry
+                                        {% else %}🚗 Location
+                                        {% endif %}
+                                    </td>
+                                    <td class="text-end"><strong>{{ item.count }}</strong></td>
+                                    <td style="width: 40%;">
+                                        {% set percentage = (item.count / stats.totalTransports * 100)|round %}
+                                        <div class="progress">
+                                            <div class="progress-bar 
+                                                {% if item.type == 'plane' %}bg-primary
+                                                {% elseif item.type == 'train' %}bg-success
+                                                {% elseif item.type == 'bus' %}bg-warning
+                                                {% elseif item.type == 'ferry' %}bg-info
+                                                {% else %}bg-danger
+                                                {% endif %}" 
+                                                style="width: {{ percentage }}%">
+                                                {{ percentage }}%
+                                            </div>
+                                        </div>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Average Price by Type -->
+            <div class="col-md-6 mb-4">
+                <div class="card shadow">
+                    <div class="card-header bg-light">
+                        <h5 class="mb-0"><i class='bx bx-money'></i> Prix moyen par type</h5>
+                    </div>
+                    <div class="card-body">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Type</th>
+                                    <th class="text-end">Prix moyen</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for item in stats.avgPriceByType %}
+                                <tr>
+                                    <td>
+                                        {% if item.type == 'plane' %}✈️ Avion
+                                        {% elseif item.type == 'train' %}🚆 Train
+                                        {% elseif item.type == 'bus' %}🚌 Bus
+                                        {% elseif item.type == 'ferry' %}⛴️ Ferry
+                                        {% else %}🚗 Location
+                                        {% endif %}
+                                    </td>
+                                    <td class="text-end">
+                                        <strong class="text-primary">{{ item.avg_price|number_format(2) }}€</strong>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Schedules by Status -->
+            {% if stats.schedulesByStatus|length > 0 %}
+            <div class="col-md-6 mb-4">
+                <div class="card shadow">
+                    <div class="card-header bg-light">
+                        <h5 class="mb-0"><i class='bx bx-info-circle'></i> Statuts des horaires</h5>
+                    </div>
+                    <div class="card-body">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Statut</th>
+                                    <th class="text-end">Nombre</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for item in stats.schedulesByStatus %}
+                                <tr>
+                                    <td>
+                                        {% if item.status == 'scheduled' %}
+                                            <span class="badge bg-success">Programmé</span>
+                                        {% elseif item.status == 'delayed' %}
+                                            <span class="badge bg-warning">Retardé</span>
+                                        {% elseif item.status == 'cancelled' %}
+                                            <span class="badge bg-danger">Annulé</span>
+                                        {% else %}
+                                            <span class="badge bg-secondary">Terminé</span>
+                                        {% endif %}
+                                    </td>
+                                    <td class="text-end"><strong>{{ item.count }}</strong></td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- Popular Routes -->
+            {% if stats.popularRoutes|length > 0 %}
+            <div class="col-md-6 mb-4">
+                <div class="card shadow">
+                    <div class="card-header bg-light">
+                        <h5 class="mb-0"><i class='bx bx-trending-up'></i> Routes populaires (Top 5)</h5>
+                    </div>
+                    <div class="card-body">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Route</th>
+                                    <th class="text-end">Transports</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for item in stats.popularRoutes %}
+                                <tr>
+                                    <td>{{ item.route }}</td>
+                                    <td class="text-end"><strong>{{ item.count }}</strong></td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+        
+    </div>
+</section>
+{% endblock %}

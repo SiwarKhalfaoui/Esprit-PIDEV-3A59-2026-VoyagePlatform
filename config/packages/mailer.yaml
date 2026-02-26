@@ -1,0 +1,6 @@
+framework:
+    mailer:
+        dsn: '%env(MAILER_DSN)%'
+        # Enveloppe par défaut (expéditeur utilisé si non précisé sur l'Email)
+        envelope:
+            sender: '%mailer_from%'

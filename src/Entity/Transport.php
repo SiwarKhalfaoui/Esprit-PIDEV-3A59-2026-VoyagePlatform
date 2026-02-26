@@ -1,0 +1,164 @@
+<?php
+
+namespace App\Entity;
+
+use App\Repository\TransportRepository;
+use Doctrine\Common\Collections\ArrayCollection;
+use Doctrine\Common\Collections\Collection;
+use Doctrine\DBAL\Types\Types;
+use Doctrine\ORM\Mapping as ORM;
+use Symfony\Component\Validator\Constraints as Assert;
+use Symfony\Component\HttpFoundation\File\File;
+use Vich\UploaderBundle\Mapping\Annotation as Vich;
+
+#[ORM\Entity(repositoryClass: TransportRepository::class)]
+#[Vich\Uploadable]
+class Transport
+{
+    #[ORM\Id]
+    #[ORM\GeneratedValue]
+    #[ORM\Column]
+    private ?int $id = null;
+
+    #[ORM\Column(length: 50)]
+    #[Assert\NotBlank(message: "Le type de transport est obligatoire")]
+    #[Assert\Choice(
+        choices: ['plane', 'train', 'bus', 'ferry', 'car_rental'],
+        message: 'Type invalide. Choisissez : plane, train, bus, ferry, ou car_rental'
+    )]
+    private ?string $type = null;
+
+    #[ORM\Column(length: 255)]
+    #[Assert\NotBlank(message: "Le nom de la compagnie est obligatoire")]
+    #[Assert\Length(min: 2, max: 255, minMessage: "Le nom doit contenir au moins {{ limit }} caractères", maxMessage: "Le nom ne peut pas dépasser {{ limit }} caractères")]
+    private ?string $companyName = null;
+
+    #[ORM\Column(length: 100)]
+    #[Assert\NotBlank(message: "La ville de départ est obligatoire")]
+    private ?string $departureCity = null;
+
+    #[ORM\Column(length: 100)]
+    #[Assert\NotBlank(message: "La ville d'arrivée est obligatoire")]
+    private ?string $arrivalCity = null;
+
+    #[ORM\Column(type: Types::DECIMAL, precision: 10, scale: 2)]
+    #[Assert\NotBlank(message: "Le prix est obligatoire")]
+    #[Assert\Positive(message: "Le prix doit être positif")]
+    #[Assert\Range(min: 0, max: 10000, notInRangeMessage: 'Le prix doit être entre {{ min }}€ et {{ max }}€')]
+    private ?string $price = null;
+
+    #[ORM\Column(nullable: true)]
+    #[Assert\PositiveOrZero(message: "La durée doit être positive")]
+    private ?int $durationMinutes = null;
+
+    #[ORM\Column]
+    #[Assert\NotBlank(message: "Le nombre de sièges est obligatoire")]
+    #[Assert\PositiveOrZero(message: "Le nombre de sièges doit être positif")]
+    #[Assert\Range(min: 1, max: 500, notInRangeMessage: 'Le nombre de sièges doit être entre {{ min }} et {{ max }}')]
+    private ?int $availableSeats = null;
+
+    #[ORM\Column(type: Types::TEXT, nullable: true)]
+    #[Assert\Length(max: 2000, maxMessage: "La description ne peut pas dépasser {{ limit }} caractères")]
+    private ?string $description = null;
+
+    #[ORM\Column(length: 500, nullable: true)]
+    #[Assert\Url(message: "URL invalide")]
+    private ?string $imageUrl = null;
+
+    #[Vich\UploadableField(mapping: 'transport_images', fileNameProperty: 'imageName', size: 'imageSize')]
+    private ?File $imageFile = null;
+
+    #[ORM\Column(nullable: true)]
+    private ?string $imageName = null;
+
+    #[ORM\Column(nullable: true)]
+    private ?int $imageSize = null;
+
+    #[ORM\Column(nullable: true)]
+    private ?\DateTimeImmutable $updatedAt = null;
+
+    #[ORM\OneToMany(mappedBy: 'transport', targetEntity: TransportSchedule::class, cascade: ['persist', 'remove'], orphanRemoval: true)]
+    private Collection $schedules;
+
+    #[ORM\Column]
+    private ?\DateTimeImmutable $createdAt = null;
+
+    public function __construct()
+    {
+        $this->schedules = new ArrayCollection();
+        $this->createdAt = new \DateTimeImmutable();
+    }
+
+    public function getId(): ?int { return $this->id; }
+    public function getType(): ?string { return $this->type; }
+    public function setType(string $type): static { $this->type = $type; return $this; }
+    public function getCompanyName(): ?string { return $this->companyName; }
+    public function setCompanyName(string $companyName): static { $this->companyName = $companyName; return $this; }
+    public function getDepartureCity(): ?string { return $this->departureCity; }
+    public function setDepartureCity(string $departureCity): static { $this->departureCity = $departureCity; return $this; }
+    public function getArrivalCity(): ?string { return $this->arrivalCity; }
+    public function setArrivalCity(string $arrivalCity): static { $this->arrivalCity = $arrivalCity; return $this; }
+    public function getPrice(): ?string { return $this->price; }
+    public function setPrice(string $price): static { $this->price = $price; return $this; }
+    public function getDurationMinutes(): ?int { return $this->durationMinutes; }
+    public function setDurationMinutes(?int $durationMinutes): static { $this->durationMinutes = $durationMinutes; return $this; }
+    public function getAvailableSeats(): ?int { return $this->availableSeats; }
+    public function setAvailableSeats(int $availableSeats): static { $this->availableSeats = $availableSeats; return $this; }
+    public function getDescription(): ?string { return $this->description; }
+    public function setDescription(?string $description): static { $this->description = $description; return $this; }
+    public function getImageUrl(): ?string { return $this->imageUrl; }
+    public function setImageUrl(?string $imageUrl): static { $this->imageUrl = $imageUrl; return $this; }
+    public function getCreatedAt(): ?\DateTimeImmutable { return $this->createdAt; }
+    public function setCreatedAt(\DateTimeImmutable $createdAt): static { $this->createdAt = $createdAt; return $this; }
+
+    /** @return Collection<int, TransportSchedule> */
+    public function getSchedules(): Collection { return $this->schedules; }
+    public function addSchedule(TransportSchedule $schedule): static
+    {
+        if (!$this->schedules->contains($schedule)) {
+            $this->schedules->add($schedule);
+            $schedule->setTransport($this);
+        }
+        return $this;
+    }
+    public function removeSchedule(TransportSchedule $schedule): static
+    {
+        if ($this->schedules->removeElement($schedule) && $schedule->getTransport() === $this) {
+            $schedule->setTransport(null);
+        }
+        return $this;
+    }
+
+    public function getDurationFormatted(): string
+    {
+        if (!$this->durationMinutes) return 'N/A';
+        $hours = floor($this->durationMinutes / 60);
+        $minutes = $this->durationMinutes % 60;
+        return sprintf('%dh%02d', $hours, $minutes);
+    }
+
+    public function getTypeLabel(): string
+    {
+        $types = ['plane' => 'Avion', 'train' => 'Train', 'bus' => 'Bus', 'ferry' => 'Ferry', 'car_rental' => 'Location de voiture'];
+        return $types[$this->type] ?? $this->type;
+    }
+
+    public function setImageFile(?File $imageFile = null): void
+    {
+        $this->imageFile = $imageFile;
+        if (null !== $imageFile) $this->updatedAt = new \DateTimeImmutable();
+    }
+    public function getImageFile(): ?File { return $this->imageFile; }
+    public function setImageName(?string $imageName): void { $this->imageName = $imageName; }
+    public function getImageName(): ?string { return $this->imageName; }
+    public function setImageSize(?int $imageSize): void { $this->imageSize = $imageSize; }
+    public function getImageSize(): ?int { return $this->imageSize; }
+    public function getUpdatedAt(): ?\DateTimeImmutable { return $this->updatedAt; }
+    public function setUpdatedAt(?\DateTimeImmutable $updatedAt): void { $this->updatedAt = $updatedAt; }
+
+    public function getImagePath(): ?string
+    {
+        if ($this->imageName) return '/uploads/transports/' . $this->imageName;
+        return $this->imageUrl;
+    }
+}

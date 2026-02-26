@@ -1,0 +1,141 @@
+{% extends 'base_admin.html.twig' %}
+
+{% block title %}{{ transport.companyName }}{% endblock %}
+
+{% block body %}
+<div class="content-header">
+    <div class="container-fluid">
+        <h1 class="m-0">Détails du transport</h1>
+    </div>
+</div>
+
+<section class="content">
+    <div class="container-fluid">
+        
+        <div class="row">
+            <div class="col-lg-8 mx-auto">
+                <!-- Image et titre -->
+                <div class="card shadow-lg">
+                    {% if transport.imageName %}
+                    <img src="{{ asset('uploads/transports/' ~ transport.imageName) }}" class="card-img-top" alt="{{ transport.companyName }}" style="height: 400px; object-fit: cover;">
+                    {% elseif transport.imageUrl %}
+                    <img src="{{ transport.imageUrl }}" class="card-img-top" alt="{{ transport.companyName }}" style="height: 400px; object-fit: cover;">
+                    {% else %}
+                    <div class="bg-gradient text-white d-flex align-items-center justify-content-center" style="height: 400px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+                        <i class='bx bx-bus' style="font-size: 8rem;"></i>
+                    </div>
+                    {% endif %}
+
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-start mb-4">
+                            <div>
+                                <h1 class="display-5">{{ transport.companyName }}</h1>
+                                <p class="lead text-muted">{{ transport.typeLabel }}</p>
+                            </div>
+                            <h2 class="text-primary">{{ transport.price }}€</h2>
+                        </div>
+
+                        <!-- Trajet -->
+                        <div class="row mb-4">
+                            <div class="col-md-5 text-center">
+                                <div class="p-3 bg-light rounded">
+                                    <i class='bx bx-map-pin text-success' style="font-size: 2rem;"></i>
+                                    <h4 class="mt-2">{{ transport.departureCity }}</h4>
+                                    <small class="text-muted">Départ</small>
+                                </div>
+                            </div>
+                            <div class="col-md-2 d-flex align-items-center justify-content-center">
+                                <i class='bx bx-right-arrow-alt' style="font-size: 3rem;"></i>
+                            </div>
+                            <div class="col-md-5 text-center">
+                                <div class="p-3 bg-light rounded">
+                                    <i class='bx bx-map-pin text-danger' style="font-size: 2rem;"></i>
+                                    <h4 class="mt-2">{{ transport.arrivalCity }}</h4>
+                                    <small class="text-muted">Arrivée</small>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Informations -->
+                        <div class="row mb-4">
+                            {% if transport.durationMinutes %}
+                            <div class="col-md-6 mb-3">
+                                <div class="d-flex align-items-center p-3 bg-light rounded">
+                                    <i class='bx bx-time' style="font-size: 2rem;" class="me-3"></i>
+                                    <div>
+                                        <small class="text-muted">Durée du trajet</small>
+                                        <h5 class="mb-0">{{ transport.durationFormatted }}</h5>
+                                    </div>
+                                </div>
+                            </div>
+                            {% endif %}
+                            <div class="col-md-6 mb-3">
+                                <div class="d-flex align-items-center p-3 bg-light rounded">
+                                    <i class='bx bx-user' style="font-size: 2rem;" class="me-3"></i>
+                                    <div>
+                                        <small class="text-muted">Sièges disponibles</small>
+                                        <h5 class="mb-0">{{ transport.availableSeats }} places</h5>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Description -->
+                        {% if transport.description %}
+                        <div class="mb-4">
+                            <h5><i class='bx bx-info-circle'></i> Description</h5>
+                            <p class="text-muted">{{ transport.description }}</p>
+                        </div>
+                        {% endif %}
+
+                        <!-- Horaires -->
+                        {% if transport.schedules|length > 0 %}
+                        <div class="mb-4">
+                            <h5><i class='bx bx-calendar'></i> Horaires disponibles</h5>
+                            <div class="table-responsive">
+                                <table class="table table-striped">
+                                    <thead>
+                                        <tr>
+                                            <th>Date</th>
+                                            <th>Départ</th>
+                                            <th>Arrivée</th>
+                                            <th>Places</th>
+                                            <th>Statut</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {% for schedule in transport.schedules %}
+                                        <tr>
+                                            <td>{{ schedule.departureDate|date('d/m/Y') }}</td>
+                                            <td>{{ schedule.departureTime|date('H:i') }}</td>
+                                            <td>{{ schedule.arrivalTime|date('H:i') }}</td>
+                                            <td>{{ schedule.availableSeats }}</td>
+                                            <td>
+                                                <span class="badge bg-success">{{ schedule.statusLabel }}</span>
+                                            </td>
+                                        </tr>
+                                        {% endfor %}
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                        {% endif %}
+
+                        <!-- Actions -->
+                        <div class="d-flex gap-2">
+                            <a href="{{ path('app_transport_edit', {'id': transport.id}) }}" class="btn btn-warning">
+                                <i class='bx bx-edit'></i> Modifier
+                            </a>
+                            <a href="{{ path('app_transport_index') }}" class="btn btn-secondary">
+                                <i class='bx bx-arrow-back'></i> Retour à la liste
+                            </a>
+                            {{ include('BackOffice/transport/_delete_form.html.twig') }}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+    </div>
+</section>
+{% endblock %}

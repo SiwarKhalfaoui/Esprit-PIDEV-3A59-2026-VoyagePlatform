@@ -1,0 +1,7 @@
+# reCAPTCHA: utilise RECAPTCHA_SITE_KEY et RECAPTCHA_SECRET_KEY dans .env
+# En dev, laisser vides ou mettre des clés de test Google pour désactiver l'erreur
+ewz_recaptcha:
+    public_key: '%env(RECAPTCHA_SITE_KEY)%'
+    private_key: '%env(RECAPTCHA_SECRET_KEY)%'
+    enabled: true
+    version: 2

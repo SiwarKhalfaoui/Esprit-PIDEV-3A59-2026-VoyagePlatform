@@ -60,14 +60,23 @@ class UserRepository extends ServiceEntityRepository
             ->getResult();
     }
 
-    public function countByRole()
-{
-    return $this->createQueryBuilder('u')
-        ->select('u.role, count(u.id) as count')
-        ->groupBy('u.role')
-        ->getQuery()
-        ->getResult();
-}
+    /**
+     * Compte les utilisateurs par rôle (premier élément du tableau roles en JSON).
+     * @return array<array{role: string, count: int}>
+     */
+    public function countByRole(): array
+    {
+        $conn = $this->getEntityManager()->getConnection();
+        $sql = "SELECT JSON_UNQUOTE(JSON_EXTRACT(roles, '$[0]')) AS role, COUNT(id) AS count FROM `user` GROUP BY role";
+        $result = $conn->executeQuery($sql)->fetchAllAssociative();
+
+        return array_map(static function (array $row): array {
+            return [
+                'role' => $row['role'] ?? 'ROLE_USER',
+                'count' => (int) $row['count'],
+            ];
+        }, $result);
+    }
 
 public function findLatestUsers(int $limit = 5)
 {

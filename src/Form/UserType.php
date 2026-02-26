@@ -15,7 +15,9 @@ class UserType extends AbstractType
     {
         $builder
             ->add('email')
-            ->add('password', PasswordType::class, [
+            ->add('plainPassword', PasswordType::class, [
+                'mapped' => false,
+                'required' => $options['is_new'],
                 'label' => 'Mot de passe',
                 'attr' => ['autocomplete' => 'new-password'],
             ])
@@ -38,6 +40,7 @@ class UserType extends AbstractType
     {
         $resolver->setDefaults([
             'data_class' => User::class,
+            'is_new' => true,
         ]);
     }
 }

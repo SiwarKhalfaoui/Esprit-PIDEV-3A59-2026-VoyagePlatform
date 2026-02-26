@@ -19,6 +19,10 @@ services:
     App\Service\FeedbackAIService:
         arguments:
             $apiKey: '%env(OPENAI_API_KEY)%'
+
+    App\Service\UserSummaryAiService:
+        arguments:
+            $apiKey: '%env(OPENAI_API_KEY)%'
     App\:
         resource: '../src/'
         exclude:
@@ -36,3 +40,8 @@ services:
     App\Controller\:
         resource: '../src/Controller/'
         tags: ['controller.service_arguments']
+
+    App\Command\TestMailCommand:
+        arguments:
+            $mailerDsn: '%env(MAILER_DSN)%'
+            $mailerFrom: '%env(MAILER_FROM)%'

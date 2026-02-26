@@ -1,14 +1,90 @@
-<div class="card mb-3 photo-item">
-    <div class="card-header d-flex justify-content-between align-items-center">
-        <span><i class="bx bx-image"></i> Photo #{{ index|default('__name__') }}</span>
-        <button type="button" class="btn btn-sm btn-danger remove-collection-item-btn">
+{# templates/BackOffice/tour/_photo_item.html.twig #}
+
+{% set existingImage = form.vars.data and form.vars.data.image ? form.vars.data.image : null %}
+
+<div class="photo-item card border-0 shadow-sm mb-3">
+    <div class="card-header bg-white d-flex justify-content-between align-items-center">
+        <span class="fw-semibold">
+            <i class="bx bx-image"></i>
+            Photo #{{ index|default('__name__') }}
+        </span>
+
+        <button type="button" class="btn btn-sm btn-outline-danger remove-photo">
             <i class="bx bx-trash"></i> Remove
         </button>
     </div>
+
     <div class="card-body">
-        {{ form_label(form.imageFile) }}
-        {{ form_widget(form.imageFile, {'attr': {'class': 'form-control'}}) }}
-        <div class="form-text">{{ form_help(form.imageFile) }}</div>
-        <div class="invalid-feedback d-block">{{ form_errors(form.imageFile) }}</div>
+        <div class="row g-3 align-items-start">
+
+            <div class="col-md-3">
+                <div class="ratio ratio-1x1 rounded-3 border overflow-hidden bg-light d-flex align-items-center justify-content-center">
+                    {% if existingImage %}
+                        <img src="{{ asset('uploads/tours/' ~ existingImage) }}"
+                             class="w-100 h-100"
+                             style="object-fit: cover;"
+                             alt="Tour photo">
+                    {% else %}
+                        <img data-preview="1"
+                             class="w-100 h-100 d-none"
+                             style="object-fit: cover;"
+                             alt="Preview">
+                        <div data-placeholder="1" class="text-muted small text-center px-2">
+                            No image selected
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="col-md-9">
+                <div class="mb-3">
+                    {{ form_label(form.imageFile, 'Image') }}
+                    {{ form_widget(form.imageFile, {'attr': {
+                        'class': 'form-control ' ~ (form.imageFile.vars.errors|length ? 'is-invalid' : ''),
+                        'accept': 'image/*'
+                    }}) }}
+                    <div class="invalid-feedback d-block">{{ form_errors(form.imageFile) }}</div>
+                </div>
+
+                {% if form.caption is defined %}
+                    <div class="mb-2">
+                        {{ form_label(form.caption, 'Caption') }}
+                        {{ form_widget(form.caption, {'attr': {
+                            'class': 'form-control ' ~ (form.caption.vars.errors|length ? 'is-invalid' : ''),
+                            'placeholder': 'Optional caption'
+                        }}) }}
+                        <div class="invalid-feedback d-block">{{ form_errors(form.caption) }}</div>
+                    </div>
+                {% endif %}
+
+                {% if existingImage %}
+                    <div class="form-text">
+                        Current file: <code>{{ existingImage }}</code>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
     </div>
 </div>
+
+<script>
+document.addEventListener('change', function(e) {
+    const input = e.target;
+    if (!input || input.type !== 'file') return;
+
+    const photoItem = input.closest('.photo-item');
+    if (!photoItem) return;
+
+    const img = photoItem.querySelector('img[data-preview="1"]');
+    const placeholder = photoItem.querySelector('[data-placeholder="1"]');
+
+    if (!img || !placeholder) return;
+
+    if (input.files && input.files[0]) {
+        const url = URL.createObjectURL(input.files[0]);
+        img.src = url;
+        img.classList.remove('d-none');
+        placeholder.classList.add('d-none');
+    }
+});
+</script>

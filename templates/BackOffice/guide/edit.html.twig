@@ -3,11 +3,54 @@
 {% block title %}Edit Guide{% endblock %}
 
 {% block body %}
-    <h1>Edit Guide</h1>
+<div class="content">
+  <div class="container-fluid">
 
-{{ include('BackOffice/guide/_form.html.twig') }}
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <h1 class="m-0 text-dark">Edit Guide</h1>
+      <div class="d-flex gap-2">
+        <a href="{{ path('app_guide_index') }}" class="btn btn-light">
+          <i class="fas fa-arrow-left"></i> Back
+        </a>
+        <form method="post"
+              action="{{ path('app_guide_delete', {'id': guide.id}) }}"
+              class="delete-guide-form d-inline-block"
+              data-id="{{ guide.id }}">
+          <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ guide.id) }}">
+          <button class="btn btn-danger" title="Delete">
+            <i class="fas fa-trash"></i> Delete
+          </button>
+        </form>
+      </div>
+    </div>
 
-    <a href="{{ path('app_guide_index') }}">back to list</a>
+    {{ include('BackOffice/guide/_form.html.twig', {
+      form: form,
+      guide: guide,
+      button_label: 'Update Guide'
+    }) }}
 
-    {{ include('BackOffice/guide/_delete_form.html.twig') }}
+  </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  var form = document.querySelector('.delete-guide-form');
+  if (!form) return;
+  form.addEventListener('submit', function(e) {
+    e.preventDefault();
+    fetch('/BackOffice/guide/' + form.dataset.id + '/check')
+      .then(function(r){ return r.json(); })
+      .then(function(data) {
+        if (data.hasTours) {
+          window.showGuideToast('Cannot delete: this guide is assigned to one or more tours.', 'danger');
+        } else {
+          if (confirm('Delete this guide?')) form.submit();
+        }
+      })
+      .catch(function(){ window.showGuideToast('Error checking guide. Try again.', 'danger'); });
+  });
+});
+</script>
+
 {% endblock %}

@@ -11,6 +11,7 @@
         <h1 class="mb-4" data-scrollax="properties: { translateY: '30%', opacity: 1.6 }"><strong>Explore <br></strong> your amazing city</h1>
         <p data-scrollax="properties: { translateY: '30%', opacity: 1.6 }">Find great places to stay, eat, shop, or visit from local experts</p>
         <div class="block-17 my-4">
+<<<<<<< Updated upstream
          <form method="get" action="{{ path('fo_home') }}" class="d-block d-flex">
 
   <div class="fields d-block d-flex">
@@ -43,20 +44,59 @@
 
 </form>
 
+=======
+          <form action="" method="post" class="d-block d-flex">
+            <div class="fields d-block d-flex">
+              <div class="textfield-search one-third">
+                <input type="text" class="form-control" placeholder="Ex: food, service, hotel">
+              </div>
+              <div class="select-wrap one-third">
+                <div class="icon"><span class="ion-ios-arrow-down"></span></div>
+                <select name="" id="" class="form-control" placeholder="Keyword search">
+                  <option value="">Where</option>
+                  <option value="">San Francisco USA</option>
+                  <option value="">Berlin Germany</option>
+                  <option value="">Lodon United Kingdom</option>
+                  <option value="">Paris Italy</option>
+                </select>
+              </div>
+            </div>
+            <input type="submit" class="search-submit btn btn-primary" value="Search">
+          </form>
+>>>>>>> Stashed changes
         </div>
         <p>Or browse the highlights</p>
         <p class="browse d-md-flex">
+<<<<<<< Updated upstream
           <span class="d-flex justify-content-md-center align-items-md-center"><a href="#"><i class="flaticon-fork"></i>Restaurant</a></span>
           <span class="d-flex justify-content-md-center align-items-md-center"><a href="#"><i class="flaticon-hotel"></i>Hotel</a></span> 
           <span class="d-flex justify-content-md-center align-items-md-center"><a href="#"><i class="flaticon-meeting-point"></i>Places</a></span> 
           <span class="d-flex justify-content-md-center align-items-md-center"><a href="#"><i class="flaticon-shopping-bag"></i>Shopping</a></span>
+=======
+          <span class="d-flex justify-content-md-center align-items-md-center">
+            <a href="{{ path('front_destinations') }}"><i class="flaticon-meeting-point"></i>Destination</a>
+          </span>
+          <span class="d-flex justify-content-md-center align-items-md-center">
+            <a href="#accommodations"><i class="flaticon-hotel"></i>Accommodation</a>
+          </span>
+          <span class="d-flex justify-content-md-center align-items-md-center">
+            <a href="/transports/"><i class="flaticon-guarantee"></i>Transport</a>
+          </span>
+          <span class="d-flex justify-content-md-center align-items-md-center">
+            <a href="{{ path('fo_tour_list') }}"><i class="flaticon-fork"></i>Tour</a>
+          </span>
+>>>>>>> Stashed changes
         </p>
       </div>
     </div>
   </div>
 </div>
 
+<<<<<<< Updated upstream
 
+=======
+{# ── SERVICES ── #}
+>>>>>>> Stashed changes
 <section class="ftco-section services-section bg-light">
   <div class="container">
     <div class="row d-flex">
@@ -114,6 +154,7 @@
 </section>
 
 <section class="ftco-section ftco-destination">
+<<<<<<< Updated upstream
     <div class="container">
         <div class="row justify-content-start mb-5 pb-3">
             <div class="col-md-7 heading-section ftco-animate">
@@ -217,9 +258,57 @@
 
                 </div> 
             </div>
+=======
+  <div class="container">
+    <div class="row justify-content-start mb-5 pb-3">
+      <div class="col-md-7 heading-section ftco-animate">
+        <span class="subheading">Featured</span>
+        <h2 class="mb-4"><strong>Featured</strong> Destinations</h2>
+      </div>
+    </div>
+
+    <div class="row">
+      <div class="col-md-12">
+        <div class="destination-slider owl-carousel ftco-animate">
+
+          {% for destination in destinations %}
+            {% set bgImage = destination.imageName
+              ? vich_uploader_asset(destination, 'imageFile')
+              : asset('FrontOffice/images/destination-1.jpg')
+            %}
+            <div class="item">
+              <div class="destination">
+                <a href="{{ path('front_destination_show', {id: destination.id}) }}"
+                   class="img d-flex justify-content-center align-items-center"
+                   style="background-image: url('{{ bgImage }}');">
+                  <div class="icon d-flex justify-content-center align-items-center">
+                    <span class="icon-search2"></span>
+                  </div>
+                </a>
+                <div class="text p-3">
+                  <h3><a href="{{ path('front_destination_show', {id: destination.id}) }}">{{ destination.name }}</a></h3>
+                  <span class="listing">{{ destination.country }}</span>
+                </div>
+              </div>
+            </div>
+          {% else %}
+            <div class="item">
+              <div class="destination">
+                <a href="#" class="img d-flex justify-content-center align-items-center"
+                   style="background-image: url('{{ asset('FrontOffice/images/destination-1.jpg') }}');"></a>
+                <div class="text p-3">
+                  <h3><a href="#">No destinations</a></h3>
+                  <span class="listing">Add destinations from admin</span>
+                </div>
+              </div>
+            </div>
+          {% endfor %}
+
+>>>>>>> Stashed changes
         </div>
     </div>
 </section>
+<<<<<<< Updated upstream
 <section class="ftco-section bg-light">
     <div class="container">
         <div class="row justify-content-start mb-5 pb-3">
@@ -228,11 +317,45 @@
                 <h2 class="mb-4"><strong>Top</strong> Tour Packages</h2>
             </div>
         </div>
+=======
+
+{# =========================
+   AI INSIGHT BANNER
+========================= #}
+{% if aiInsight is defined and aiInsight %}
+<div style="background:linear-gradient(135deg,#ede9fe,#ddd6fe);padding:13px 0;border-bottom:2px solid #c4b5fd;">
+  <div class="container">
+    <div style="display:flex;align-items:center;gap:10px;font-size:.95rem;color:#4f46e5;font-weight:600;">
+      <span style="background:#4f46e5;color:#fff;border-radius:8px;padding:3px 10px;font-size:.75rem;font-weight:800;letter-spacing:.04em;flex-shrink:0;">AI</span>
+      {{ aiInsight }}
+    </div>
+  </div>
+</div>
+{% endif %}
+
+{# =========================
+   TRENDING TOURS (AI)
+========================= #}
+<section class="ftco-section bg-light">
+  <div class="container">
+    <div class="row justify-content-start mb-5 pb-3">
+      <div class="col-md-7 heading-section ftco-animate">
+        <span class="subheading">AI Picks</span>
+        <h2 class="mb-4"><strong>Trending</strong> Tour Packages</h2>
+      </div>
+      <div class="col-md-5 d-flex align-items-end justify-content-end ftco-animate">
+        <a href="{{ path('fo_tour_list') }}"
+           style="color:#4f46e5;font-weight:700;font-size:.9rem;text-decoration:none;">
+          View All Tours →
+        </a>
+      </div>
+>>>>>>> Stashed changes
     </div>
 
     <div class="container">
         <div class="row">
 
+<<<<<<< Updated upstream
             {% for tour in tours %}
             <!-- ✅ Fixed column sizes (no stretching anymore) -->
             <div class="col-12 col-sm-6 col-md-4 col-lg-4 mb-4 ftco-animate">
@@ -299,6 +422,101 @@
                 </div>
             </div>
 
+=======
+      {% if popularTours is defined and popularTours|length > 0 %}
+        {% for tour in popularTours %}
+          <div class="col-12 col-sm-6 col-md-4 col-lg-4 mb-4 ftco-animate">
+            <div class="destination" style="position:relative;">
+
+              <div style="position:absolute;top:12px;left:12px;z-index:10;background:linear-gradient(135deg,#f43f5e,#e11d48);color:#fff;border-radius:20px;padding:4px 12px;font-size:.72rem;font-weight:800;">
+                🔥 Trending
+              </div>
+              <div style="position:absolute;top:12px;right:12px;z-index:10;background:rgba(0,0,0,.5);color:#fff;border-radius:20px;padding:4px 10px;font-size:.72rem;font-weight:700;">
+                👁 {{ tour.views }}
+              </div>
+
+              <a href="{{ path('fo_tour_detail', {'id': tour.id}) }}"
+                 class="img img-2 d-flex justify-content-center align-items-center"
+                 style="background-image: url('{{ tour.photos|first ? asset('uploads/tours/' ~ tour.photos|first.image) : asset('FrontOffice/images/destination-1.jpg') }}');">
+                <div class="icon d-flex justify-content-center align-items-center">
+                  <span class="icon-search2"></span>
+                </div>
+              </a>
+
+              <div class="text p-3">
+                <div class="d-flex">
+                  <div class="one">
+                    <h3><a href="{{ path('fo_tour_detail', {'id': tour.id}) }}">{{ tour.title }}</a></h3>
+                    <p class="rate">
+                      <i class="icon-star"></i><i class="icon-star"></i><i class="icon-star"></i>
+                      <i class="icon-star"></i><i class="icon-star-o"></i>
+                      <span>Tour Package</span>
+                    </p>
+                  </div>
+                  <div class="two"><span class="price">${{ tour.price }}</span></div>
+                </div>
+                <p>{{ tour.description|slice(0, 80) }}{% if tour.description|length > 80 %}...{% endif %}</p>
+                <p class="days"><span>{{ tour.duration }} days</span></p>
+                <hr>
+                <p class="bottom-area d-flex">
+                  <span><i class="icon-map-o"></i> {{ tour.location }}</span>
+                  <span class="ml-auto"><a href="{{ path('fo_tour_detail', {'id': tour.id}) }}">Discover</a></span>
+                </p>
+              </div>
+            </div>
+          </div>
+        {% endfor %}
+
+      {% else %}
+        {# Fallback: regular tours when no AI data yet #}
+        {% for tour in tours %}
+          <div class="col-12 col-sm-6 col-md-4 col-lg-4 mb-4 ftco-animate">
+            <div class="destination">
+              <a href="{{ path('fo_tour_detail', {'id': tour.id}) }}"
+                 class="img img-2 d-flex justify-content-center align-items-center"
+                 style="background-image: url('{{ tour.photos|first ? asset('uploads/tours/' ~ tour.photos|first.image) : asset('FrontOffice/images/destination-1.jpg') }}');">
+                <div class="icon d-flex justify-content-center align-items-center">
+                  <span class="icon-search2"></span>
+                </div>
+              </a>
+              <div class="text p-3">
+                <div class="d-flex">
+                  <div class="one">
+                    <h3><a href="{{ path('fo_tour_detail', {'id': tour.id}) }}">{{ tour.title }}</a></h3>
+                    <p class="rate">
+                      <i class="icon-star"></i><i class="icon-star"></i><i class="icon-star"></i>
+                      <i class="icon-star"></i><i class="icon-star-o"></i>
+                      <span>Tour Package</span>
+                    </p>
+                  </div>
+                  <div class="two"><span class="price">${{ tour.price }}</span></div>
+                </div>
+                <p>{{ tour.description|slice(0, 80) }}{% if tour.description|length > 80 %}...{% endif %}</p>
+                <p class="days"><span>{{ tour.duration }} days</span></p>
+                <hr>
+                <p class="bottom-area d-flex">
+                  <span><i class="icon-map-o"></i> {{ tour.location }}</span>
+                  <span class="ml-auto"><a href="{{ path('fo_tour_detail', {'id': tour.id}) }}">Discover</a></span>
+                </p>
+              </div>
+            </div>
+          </div>
+        {% else %}
+          <div class="col-12 text-center"><p>No tours available at the moment.</p></div>
+        {% endfor %}
+      {% endif %}
+
+    </div>
+
+    {# ── PAGINATION (only shown in fallback mode) ── #}
+    {% if (popularTours is not defined or popularTours|length == 0) and tours.pageCount > 1 %}
+    <div class="row mt-5">
+      <div class="col text-center">
+        <div class="block-27">
+          <ul>
+            {% if tours.currentPageNumber > 1 %}
+              <li><a href="{{ path('fo_home', {'page': tours.currentPageNumber - 1}) }}">&lt;</a></li>
+>>>>>>> Stashed changes
             {% else %}
                 <div class="col-12 text-center">
                     <p>No tours available at the moment.</p>
@@ -306,6 +524,12 @@
             {% endfor %}
 
         </div>
+<<<<<<< Updated upstream
+=======
+      </div>
+    </div>
+    {% endif %}
+>>>>>>> Stashed changes
 
         <!-- ✅ Pagination -->
         <div class="row mt-5">
@@ -350,7 +574,105 @@
     </div>
 </section>
 
+<<<<<<< Updated upstream
 </section>
+=======
+{# =========================
+   MOST BOOKED (AI)
+========================= #}
+{% if mostBooked is defined and mostBooked|length > 0 %}
+<section class="ftco-section">
+  <div class="container">
+    <div class="row justify-content-start mb-5 pb-3">
+      <div class="col-md-7 heading-section ftco-animate">
+        <span class="subheading">AI Picks</span>
+        <h2 class="mb-4"><strong>Most Booked</strong> Tours</h2>
+      </div>
+    </div>
+  </div>
+
+  <div class="container">
+    <div class="row">
+      {% for tour in mostBooked %}
+        <div class="col-12 col-sm-6 col-md-4 col-lg-4 mb-4 ftco-animate">
+          <div class="destination" style="position:relative;">
+
+            <div style="position:absolute;top:12px;left:12px;z-index:10;background:linear-gradient(135deg,#10b981,#059669);color:#fff;border-radius:20px;padding:4px 12px;font-size:.72rem;font-weight:800;">
+              ✅ Top Booked
+            </div>
+
+            <a href="{{ path('fo_tour_detail', {'id': tour.id}) }}"
+               class="img img-2 d-flex justify-content-center align-items-center"
+               style="background-image: url('{{ tour.photos|first ? asset('uploads/tours/' ~ tour.photos|first.image) : asset('FrontOffice/images/destination-1.jpg') }}');">
+              <div class="icon d-flex justify-content-center align-items-center">
+                <span class="icon-search2"></span>
+              </div>
+            </a>
+
+            <div class="text p-3">
+              <div class="d-flex">
+                <div class="one">
+                  <h3><a href="{{ path('fo_tour_detail', {'id': tour.id}) }}">{{ tour.title }}</a></h3>
+                  <p class="rate">
+                    <i class="icon-star"></i><i class="icon-star"></i><i class="icon-star"></i>
+                    <i class="icon-star"></i><i class="icon-star-o"></i>
+                    <span>Tour Package</span>
+                  </p>
+                </div>
+                <div class="two"><span class="price">${{ tour.price }}</span></div>
+              </div>
+              <p>{{ tour.description|slice(0, 80) }}{% if tour.description|length > 80 %}...{% endif %}</p>
+              <p class="days"><span>{{ tour.duration }} days</span></p>
+              <hr>
+              <p class="bottom-area d-flex">
+                <span><i class="icon-map-o"></i> {{ tour.location }}</span>
+                <span class="ml-auto"><a href="{{ path('fo_tour_detail', {'id': tour.id}) }}">Discover</a></span>
+              </p>
+            </div>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+
+    {# ── PAGINATION (always shown after Most Booked) ── #}
+    {% if tours.pageCount > 1 %}
+    <div class="row mt-5">
+      <div class="col text-center">
+        <div class="block-27">
+          <ul>
+            {% if tours.currentPageNumber > 1 %}
+              <li><a href="{{ path('fo_home', {'page': tours.currentPageNumber - 1}) }}">&lt;</a></li>
+            {% else %}
+              <li class="disabled"><span>&lt;</span></li>
+            {% endif %}
+
+            {% for page in 1..tours.pageCount %}
+              {% if page == tours.currentPageNumber %}
+                <li class="active"><span>{{ page }}</span></li>
+              {% else %}
+                <li><a href="{{ path('fo_home', {'page': page}) }}">{{ page }}</a></li>
+              {% endif %}
+            {% endfor %}
+
+            {% if tours.currentPageNumber < tours.pageCount %}
+              <li><a href="{{ path('fo_home', {'page': tours.currentPageNumber + 1}) }}">&gt;</a></li>
+            {% else %}
+              <li class="disabled"><span>&gt;</span></li>
+            {% endif %}
+          </ul>
+        </div>
+      </div>
+    </div>
+    {% endif %}
+
+  </div>
+</section>
+{% endif %}
+
+{# =========================
+   TESTIMONIALS
+========================= #}
+>>>>>>> Stashed changes
 <section class="ftco-section testimony-section bg-light">
   <div class="container">
     <div class="row justify-content-start">
@@ -359,19 +681,8 @@
       <div class="col-md-5 heading-section ftco-animate">
         <span class="subheading">TRAVA Travel Platform</span>
         <h2 class="mb-4 pb-3"><strong>Why</strong> Travel With Us?</h2>
-
-        <p>
-          TRAVA connects you with the best destinations, professional tour guides,
-          and reliable transport services across Tunisia. We make your travel
-          experience simple, organized, and unforgettable.
-        </p>
-
-        <p>
-          Whether you're looking for desert adventures, coastal escapes,
-          or cultural discoveries, our platform ensures safe booking,
-          trusted guides, and comfortable transportation.
-        </p>
-
+        <p>TRAVA connects you with the best destinations, professional tour guides, and reliable transport services across Tunisia. We make your travel experience simple, organized, and unforgettable.</p>
+        <p>Whether you're looking for desert adventures, coastal escapes, or cultural discoveries, our platform ensures safe booking, trusted guides, and comfortable transportation.</p>
         <p>
           ✔ Verified Tour Guides<br>
           ✔ Secure & Organized Tours<br>
@@ -386,7 +697,6 @@
       <div class="col-md-6 heading-section ftco-animate">
         <span class="subheading">Testimonials</span>
         <h2 class="mb-4 pb-3"><strong>Our</strong> Travelers Say</h2>
-
         <div class="row ftco-animate">
           <div class="col-md-12">
             <div class="carousel-testimony owl-carousel">
@@ -394,17 +704,11 @@
               <!-- Testimony 1 -->
               <div class="item">
                 <div class="testimony-wrap d-flex">
-                  <div class="user-img mb-5"
-                       style="background-image: url({{ asset('FrontOffice/images/person_1.jpg') }})">
-                    <span class="quote d-flex align-items-center justify-content-center">
-                      <i class="icon-quote-left"></i>
-                    </span>
+                  <div class="user-img mb-5" style="background-image: url({{ asset('FrontOffice/images/person_1.jpg') }})">
+                    <span class="quote d-flex align-items-center justify-content-center"><i class="icon-quote-left"></i></span>
                   </div>
                   <div class="text ml-md-4">
-                    <p class="mb-5">
-                      TRAVA made my Sahara trip perfectly organized.
-                      The guide was professional and the transport was very comfortable.
-                    </p>
+                    <p class="mb-5">TRAVA made my Sahara trip perfectly organized. The guide was professional and the transport was very comfortable.</p>
                     <p class="name">Ahmed Ben Ali</p>
                     <span class="position">Traveler from Tunis</span>
                   </div>
@@ -414,17 +718,11 @@
               <!-- Testimony 2 -->
               <div class="item">
                 <div class="testimony-wrap d-flex">
-                  <div class="user-img mb-5"
-                       style="background-image: url({{ asset('FrontOffice/images/person_2.jpg') }})">
-                    <span class="quote d-flex align-items-center justify-content-center">
-                      <i class="icon-quote-left"></i>
-                    </span>
+                  <div class="user-img mb-5" style="background-image: url({{ asset('FrontOffice/images/person_2.jpg') }})">
+                    <span class="quote d-flex align-items-center justify-content-center"><i class="icon-quote-left"></i></span>
                   </div>
                   <div class="text ml-md-4">
-                    <p class="mb-5">
-                      I discovered amazing destinations through TRAVA.
-                      Everything was well planned and easy to book.
-                    </p>
+                    <p class="mb-5">I discovered amazing destinations through TRAVA. Everything was well planned and easy to book.</p>
                     <p class="name">Sarah Martin</p>
                     <span class="position">Visitor from France</span>
                   </div>
@@ -434,17 +732,11 @@
               <!-- Testimony 3 -->
               <div class="item">
                 <div class="testimony-wrap d-flex">
-                  <div class="user-img mb-5"
-                       style="background-image: url({{ asset('FrontOffice/images/person_3.jpg') }})">
-                    <span class="quote d-flex align-items-center justify-content-center">
-                      <i class="icon-quote-left"></i>
-                    </span>
+                  <div class="user-img mb-5" style="background-image: url({{ asset('FrontOffice/images/person_3.jpg') }})">
+                    <span class="quote d-flex align-items-center justify-content-center"><i class="icon-quote-left"></i></span>
                   </div>
                   <div class="text ml-md-4">
-                    <p class="mb-5">
-                      The best travel experience I had in Tunisia!
-                      Professional guide, safe transport, and unforgettable memories.
-                    </p>
+                    <p class="mb-5">The best travel experience I had in Tunisia! Professional guide, safe transport, and unforgettable memories.</p>
                     <p class="name">Youssef Trabelsi</p>
                     <span class="position">Traveler from Sfax</span>
                   </div>
@@ -454,8 +746,8 @@
             </div>
           </div>
         </div>
-
       </div>
+
     </div>
   </div>
 </section>
@@ -469,11 +761,41 @@
       </div>
     </div>    		
     <div class="row">
+<<<<<<< Updated upstream
       <div class="col-md-6 col-lg-3 ftco-animate">
         <div class="destination">
           <a href="#" class="img img-2 d-flex justify-content-center align-items-center" style="background-image: url({{ asset('FrontOffice/images/restaurant-1.jpg') }});">
             <div class="icon d-flex justify-content-center align-items-center">
               <span class="icon-search2"></span>
+=======
+      {% for accommodation in accommodations %}
+        {% set accImage = accommodation.imageName
+          ? vich_uploader_asset(accommodation, 'imageFile')
+          : asset('FrontOffice/images/hotel-1.jpg')
+        %}
+        <div class="col-md-6 col-lg-3 ftco-animate">
+          <div class="destination">
+            <a href="{{ path('front_accommodation_show', {id: accommodation.id}) }}"
+               class="img img-2 d-flex justify-content-center align-items-center"
+               style="background-image: url('{{ accImage }}');">
+              <div class="icon d-flex justify-content-center align-items-center">
+                <span class="icon-search2"></span>
+              </div>
+            </a>
+            <div class="text p-3">
+              <h3><a href="{{ path('front_accommodation_show', {id: accommodation.id}) }}">{{ accommodation.name }}</a></h3>
+              <p class="rate">
+                <i class="icon-star"></i><i class="icon-star"></i><i class="icon-star"></i>
+                <i class="icon-star"></i><i class="icon-star-o"></i>
+                <span>{{ accommodation.type }}</span>
+              </p>
+              <p><i class="icon-map-o"></i> {{ accommodation.destination ? accommodation.destination.name : '—' }}</p>
+              <hr>
+              <p class="bottom-area d-flex">
+                <span><strong>{{ accommodation.price }}</strong> TND / night</span>
+                <span class="ml-auto"><a href="{{ path('front_accommodation_show', {id: accommodation.id}) }}">Discover</a></span>
+              </p>
+>>>>>>> Stashed changes
             </div>
           </a>
           <div class="text p-3">
@@ -494,6 +816,7 @@
             </p>
           </div>
         </div>
+<<<<<<< Updated upstream
       </div>
       <div class="col-md-6 col-lg-3 ftco-animate">
         <div class="destination">
@@ -573,11 +896,19 @@
           </div>
         </div>
       </div>
+=======
+      {% else %}
+        <div class="col-12 text-center"><p>No accommodations available.</p></div>
+      {% endfor %}
+>>>>>>> Stashed changes
     </div>
   </div>
 </section>
 
+<<<<<<< Updated upstream
 		
 
 
+=======
+>>>>>>> Stashed changes
 {% endblock %}

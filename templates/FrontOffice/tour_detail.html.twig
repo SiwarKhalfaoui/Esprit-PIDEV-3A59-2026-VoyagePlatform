@@ -6,11 +6,13 @@
   <div class="overlay"></div>
   <div class="container">
     <div class="row no-gutters slider-text js-fullheight align-items-center justify-content-center" data-scrollax-parent="true">
-      <div class="col-md-9 ftco-animate text-center" data-scrollax=" properties: { translateY: '70%' }">
-        <p class="breadcrumbs" data-scrollax="properties: { translateY: '30%', opacity: 1.6 }">
-          <span class="mr-2"><a href="{{ path('fo_home') }}">Home</a></span> <span>Tour</span>
+      <div class="col-md-9 ftco-animate text-center">
+        <p class="breadcrumbs">
+          <span class="mr-2"><a href="{{ path('fo_home') }}">Home</a></span>
+          <span class="mr-2"><a href="{{ path('fo_tour_list') }}">Tours</a></span>
+          <span>{{ tour.title }}</span>
         </p>
-        <h1 class="mb-3 bread" data-scrollax="properties: { translateY: '30%', opacity: 1.6 }">Destination</h1>
+        <h1 class="mb-3 bread">{{ tour.title }}</h1>
       </div>
     </div>
   </div>
@@ -20,92 +22,157 @@
   <div class="container">
     <div class="row">
 
-      {# SIDEBAR GUIDE INFO #}
+      {# ── SIDEBAR ── #}
       <div class="col-lg-3 sidebar">
-        <div class="sidebar-wrap bg-light ftco-animate">
-          <h3 class="heading mb-4">Guide Information</h3>
 
-          {% if tour.guide %}
-              <p><strong>{{ tour.guide.firstName }} {{ tour.guide.lastName }}</strong></p>
-              <p><strong>Email:</strong> {{ tour.guide.email }}</p>
-              <p><strong>Phone:</strong> {{ tour.guide.phone }}</p>
-              <p><strong>Languages:</strong> {{ tour.guide.languages }}</p>
-              <p><strong>Bio:</strong> {{ tour.guide.bio }}</p>
+        {# Guide Info Card #}
+        <div class="sidebar-wrap bg-light ftco-animate mb-4" style="border-radius:12px;padding:24px;">
+          <h3 class="heading mb-4">Your Guide</h3>
+
+          {% if guide %}
+            <div class="text-center mb-3">
+              {% if guide.photo %}
+                <img src="{{ asset('uploads/guides/' ~ guide.photo) }}"
+                     alt="{{ guide.firstName }}"
+                     style="width:90px;height:90px;border-radius:50%;object-fit:cover;border:3px solid #6366f1;">
+              {% else %}
+                <div style="width:90px;height:90px;border-radius:50%;background:#ede9fe;display:flex;align-items:center;justify-content:center;margin:0 auto;font-size:2.2rem;color:#6366f1;">
+                  <i class="bx bx-user"></i>
+                </div>
+              {% endif %}
+              <h5 class="mt-2 mb-0" style="font-weight:800;">{{ guide.firstName }} {{ guide.lastName }}</h5>
+              {% if guide.experienceYears %}
+                <small class="text-muted">{{ guide.experienceYears }} years experience</small>
+              {% endif %}
+            </div>
+
+            {% if guide.rating %}
+              <p class="mb-1">
+                {% for i in 1..5 %}
+                  {% if i <= guide.rating %}
+                    <i class="icon-star" style="color:#f59e0b;"></i>
+                  {% else %}
+                    <i class="icon-star-o" style="color:#f59e0b;"></i>
+                  {% endif %}
+                {% endfor %}
+                <small class="text-muted ms-1">{{ guide.rating }}/5</small>
+              </p>
+            {% endif %}
+
+            {% if guide.languages %}
+              <p class="mb-1"><i class="bx bx-globe me-1" style="color:#6366f1;"></i> <strong>Languages:</strong> {{ guide.languages }}</p>
+            {% endif %}
+
+            {% if guide.email %}
+              <p class="mb-1"><i class="bx bx-envelope me-1" style="color:#6366f1;"></i> {{ guide.email }}</p>
+            {% endif %}
+
+            {% if guide.phone %}
+              <p class="mb-1"><i class="bx bx-phone me-1" style="color:#6366f1;"></i> {{ guide.phone }}</p>
+            {% endif %}
+
+            {% if guide.bio %}
+              <p class="mt-2 mb-0" style="font-size:.88rem;color:#6b7280;">{{ guide.bio }}</p>
+            {% endif %}
+
           {% else %}
-              <p class="text-muted">No guide assigned to this tour.</p>
+            <p class="text-muted">No guide assigned.</p>
           {% endif %}
         </div>
+
+        {# Available Dates Card + Book Now button #}
+        <div class="sidebar-wrap bg-light ftco-animate" style="border-radius:12px;padding:24px;">
+          <h3 class="heading mb-3">Available Dates</h3>
+          {% if availabilities|length > 0 %}
+            {% for slot in availabilities %}
+              <div style="display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid #f1f5f9;">
+                <div>
+                  <div style="font-weight:700;color:#0f172a;">{{ slot.date|date('d M Y') }}</div>
+                  <div style="font-size:.82rem;color:#6b7280;">{{ slot.startTime|date('H:i') }} – {{ slot.endTime|date('H:i') }}</div>
+                </div>
+                <div style="font-size:.8rem;background:#d1fae5;color:#065f46;border-radius:20px;padding:3px 10px;font-weight:600;">
+                  {{ slot.maxPeople }} spots
+                </div>
+              </div>
+            {% endfor %}
+
+            {# ✅ BOOK NOW BUTTON — links to booking form #}
+            <a href="{{ path('fo_booking_form', {'id': tour.id}) }}"
+               class="btn w-100 mt-3"
+               style="background:linear-gradient(135deg,#4f46e5,#7c3aed);color:#fff;border-radius:10px;font-weight:700;border:0;padding:12px;">
+              <i class="bx bx-calendar-check me-1"></i> Book Now →
+            </a>
+
+          {% else %}
+            <p class="text-muted" style="font-size:.9rem;">No availability yet. Check back soon!</p>
+          {% endif %}
+        </div>
+
       </div>
 
-      {# MAIN CONTENT #}
+      {# ── MAIN CONTENT ── #}
       <div class="col-lg-9">
         <div class="row">
 
-          {# TOUR IMAGE SLIDER #}
+          {# Image Slider #}
           <div class="col-md-12 ftco-animate">
             <div class="single-slider owl-carousel">
               {% for photo in tour.photos %}
                 <div class="item">
-                  <div class="hotel-img"
-                       style="background-image: url('{{ asset('uploads/tours/' ~ photo.image) }}');">
-                  </div>
+                  <div class="hotel-img" style="background-image: url('{{ asset('uploads/tours/' ~ photo.image) }}');"></div>
                 </div>
               {% else %}
                 <div class="item">
-                  <div class="hotel-img"
-                       style="background-image: url('{{ asset('FrontOffice/images/default-tour.jpg') }}');">
-                  </div>
+                  <div class="hotel-img" style="background-image: url('{{ asset('FrontOffice/images/default-tour.jpg') }}');"></div>
                 </div>
               {% endfor %}
             </div>
           </div>
 
-          {# TOUR DETAILS #}
-          <div class="col-md-12 hotel-single mt-4 mb-5 ftco-animate">
+          {# Tour Details #}
+          <div class="col-md-12 hotel-single mt-4 mb-4 ftco-animate">
             <span>Tour Package</span>
             <h2>{{ tour.title }}</h2>
 
-            <p class="rate mb-4">
-              <span class="loc">
-                <i class="icon-map"></i> {{ tour.location }}
-              </span>
-              <span class="star">
-                <i class="icon-clock-o"></i> {{ tour.duration }} days
+            <p class="rate mb-3">
+              <span class="loc"><i class="icon-map"></i> {{ tour.location }}</span>
+              <span class="star ms-3"><i class="icon-clock-o"></i> {{ tour.duration }} days</span>
+              <span class="ms-3" style="color:#6b7280;font-size:.88rem;">
+                <i class="bx bx-show me-1"></i> {{ tour.views }} views
               </span>
             </p>
 
             <p>{{ tour.description }}</p>
 
             <hr>
-
             <h4>Price</h4>
-            <p class="price per-price">
-              ${{ tour.price }}
-            </p>
+            <p class="price per-price">${{ tour.price }}</p>
+
+        
           </div>
 
-          {# RELATED TOURS #}
-          {% if relatedTours is defined and relatedTours|length > 1 %}
-          <div class="col-md-12 hotel-single ftco-animate mb-5 mt-5">
+          {# ── Leaflet Map ── #}
+          {% if tour.locationLat and tour.locationLng %}
+          <div class="col-md-12 ftco-animate mb-5">
+            <h4 class="mb-3"><i class="bx bx-map me-2" style="color:#6366f1;"></i>Tour Location</h4>
+            <div id="tourMap" style="height:380px;border-radius:14px;overflow:hidden;box-shadow:0 2px 16px rgba(15,23,42,.1);"></div>
+          </div>
+          {% endif %}
+
+          {# ── Related Tours ── #}
+          {% if relatedTours|length > 0 %}
+          <div class="col-md-12 ftco-animate mb-5 mt-2">
             <h4 class="mb-4">Related Tours</h4>
             <div class="row">
-
               {% for related in relatedTours %}
-                {% if related.id != tour.id %}
                 <div class="col-md-4">
                   <div class="destination">
                     <a href="{{ path('fo_tour_detail', {'id': related.id}) }}"
                        class="img img-2"
-                       style="background-image: url('{{ related.photos|first 
-                          ? asset('uploads/tours/' ~ related.photos|first.image) 
-                          : asset('FrontOffice/images/default-tour.jpg') }}');">
+                       style="background-image: url('{{ related.photos|first ? asset('uploads/tours/' ~ related.photos|first.image) : asset('FrontOffice/images/default-tour.jpg') }}');">
                     </a>
                     <div class="text p-3">
-                      <h3>
-                        <a href="{{ path('fo_tour_detail', {'id': related.id}) }}">
-                          {{ related.title }}
-                        </a>
-                      </h3>
+                      <h3><a href="{{ path('fo_tour_detail', {'id': related.id}) }}">{{ related.title }}</a></h3>
                       <span class="price">${{ related.price }}</span>
                       <p class="bottom-area d-flex">
                         <span><i class="icon-map-o"></i> {{ related.location }}</span>
@@ -113,9 +180,7 @@
                     </div>
                   </div>
                 </div>
-                {% endif %}
               {% endfor %}
-
             </div>
           </div>
           {% endif %}
@@ -127,4 +192,38 @@
   </div>
 </section>
 
+{% endblock %}
+
+{% block javascripts %}
+{{ parent() }}
+
+{% if tour.locationLat and tour.locationLng %}
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+  document.addEventListener('DOMContentLoaded', function () {
+    var lat = {{ tour.locationLat }};
+    var lng = {{ tour.locationLng }};
+
+    var map = L.map('tourMap').setView([lat, lng], 13);
+
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
+      maxZoom: 19
+    }).addTo(map);
+
+    var icon = L.divIcon({
+      html: '<div style="background:#6366f1;width:36px;height:36px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);border:3px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,.3);"></div>',
+      iconSize: [36, 36],
+      iconAnchor: [18, 36],
+      className: ''
+    });
+
+    L.marker([lat, lng], { icon: icon })
+      .addTo(map)
+      .bindPopup('<strong>{{ tour.title|e('js') }}</strong><br>{{ tour.location|e('js') }}')
+      .openPopup();
+  });
+</script>
+{% endif %}
 {% endblock %}

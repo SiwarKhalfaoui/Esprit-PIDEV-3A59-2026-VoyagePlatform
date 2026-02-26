@@ -1,27 +1,29 @@
 {% extends 'FrontOffice/base_front.html.twig' %}
 
 {% block body %}
+
+{# ── HERO ── #}
 <div class="hero-wrap js-fullheight" style="background-image: url('{{ asset('FrontOffice/images/bg_3.jpg') }}');">
   <div class="overlay"></div>
   <div class="container">
     <div class="row no-gutters slider-text js-fullheight align-items-center justify-content-center" data-scrollax-parent="true">
-      <div class="col-md-9 ftco-animate text-center" data-scrollax=" properties: { translateY: '70%' }">
-        <p class="breadcrumbs" data-scrollax="properties: { translateY: '30%', opacity: 1.6 }">
-          <span class="mr-2"><a href="{{ path('fo_home') }}">Home</a></span> <span>Tour</span>
-        </p>
-        <h1 class="mb-3 bread" data-scrollax="properties: { translateY: '30%', opacity: 1.6 }">Destination</h1>
+      <div class="col-md-9 ftco-animate text-center" data-scrollax="properties: { translateY: '70%' }">
+        <p class="breadcrumbs"><span class="mr-2"><a href="{{ path('fo_home') }}">Home</a></span> <span>Tours</span></p>
+        <h1 class="mb-3 bread">Explore Tours</h1>
       </div>
     </div>
   </div>
 </div>
 
+{# ── TOURS ── #}
 <section class="ftco-section ftco-degree-bg">
   <div class="container">
     <div class="row">
 
-      {# Sidebar #}
+      {# ── Sidebar search ── #}
       <div class="col-lg-3 sidebar ftco-animate">
         <div class="sidebar-wrap bg-light ftco-animate">
+<<<<<<< Updated upstream
           <h3 class="heading mb-4">Find City</h3>
       <form action="{{ path('fo_tour_list') }}" method="get">
     <div class="fields">
@@ -34,16 +36,47 @@
     </div>
 </form>
 
+=======
+          <h3 class="heading mb-4">Find Tour</h3>
+          <form action="{{ path('fo_tour_list') }}" method="get">
+            <div class="fields">
+              <div class="form-group">
+                <input type="text" name="q" class="form-control"
+                       placeholder="Search by title"
+                       value="{{ q|default('') }}">
+              </div>
+              <div class="form-group">
+                <input type="submit" value="Search" class="btn btn-primary py-3 px-5">
+              </div>
+              {% if q|default(null) %}
+                <div class="mt-2 text-center">
+                  <a href="{{ path('fo_tour_list') }}" style="font-size:.85rem;color:#6366f1;font-weight:600;">
+                    ✕ Clear search
+                  </a>
+                </div>
+              {% endif %}
+            </div>
+          </form>
+>>>>>>> Stashed changes
         </div>
       </div>
 
-      {# Tours Listing #}
+      {# ── Tour grid ── #}
       <div class="col-lg-9">
+
+        {% if q|default(null) %}
+          <p style="color:#6b7280;margin-bottom:16px;font-size:.9rem;">
+            Showing results for "<strong>{{ q }}</strong>"
+            — <a href="{{ path('fo_tour_list') }}" style="color:#6366f1;">clear</a>
+          </p>
+        {% endif %}
+
         <div class="row">
           {% for tour in tours %}
             <div class="col-md-4 ftco-animate mb-4">
               <div class="destination">
-                <a href="#" class="img img-2 d-flex justify-content-center align-items-center"
+                <a href="{{ path('fo_tour_detail', {'id': tour.id}) }}"
+                   class="img img-2 d-flex justify-content-center align-items-center"
                    style="background-image: url('{{ tour.photos|first ? asset('uploads/tours/' ~ tour.photos|first.image) : asset('FrontOffice/images/default-tour.jpg') }}');">
                   <div class="icon d-flex justify-content-center align-items-center">
                     <span class="icon-search2"></span>
@@ -52,51 +85,52 @@
                 <div class="text p-3">
                   <div class="d-flex">
                     <div class="one">
-                      <h3><a href="#">{{ tour.title }}</a></h3>
-                      <p class="rate">
-                        {% for i in 1..5 %}
-                          {% if i <= tour.rating|default(0) %}
-                            <i class="icon-star"></i>
-                          {% else %}
-                            <i class="icon-star-o"></i>
-                          {% endif %}
-                        {% endfor %}
-                        <span>{{ tour.rating|default('No rating') }} Rating</span>
-                      </p>
+                      <h3><a href="{{ path('fo_tour_detail', {'id': tour.id}) }}">{{ tour.title }}</a></h3>
+                      {% if tour.category is defined and tour.category %}
+                        <p class="mb-1">
+                          <span style="background:#ede9fe;color:#6366f1;border-radius:20px;padding:2px 10px;font-size:.78rem;font-weight:600;">
+                            {{ tour.category.name }}
+                          </span>
+                        </p>
+                      {% endif %}
                     </div>
                     <div class="two">
                       <span class="price">${{ tour.price }}</span>
                     </div>
                   </div>
-
                   <p>{{ tour.description|slice(0, 100) ~ (tour.description|length > 100 ? '...' : '') }}</p>
                   <p class="days"><span>{{ tour.duration }} days</span></p>
                   <hr>
                   <p class="bottom-area d-flex">
                     <span><i class="icon-map-o"></i> {{ tour.location }}</span>
-                    <span class="ml-auto"><a href="{{ path('fo_tour_detail', {'id': tour.id}) }}">Discover</a>
-
-</span>
+                    <span class="ml-auto">
+                      <a href="{{ path('fo_tour_detail', {'id': tour.id}) }}">Discover</a>
+                    </span>
                   </p>
                 </div>
               </div>
             </div>
           {% else %}
-            <div class="col-12 text-center text-muted">
-              No tours found.
+            <div class="col-12 text-center text-muted py-5">
+              <i class="icon-map-o" style="font-size:3rem;color:#c7d2fe;display:block;margin-bottom:12px;"></i>
+              No tours found{% if q|default(null) %} for "<strong>{{ q }}</strong>"{% endif %}.
             </div>
           {% endfor %}
         </div>
 
-        {# Pagination #}
+        {# ── PAGINATION ── #}
+        {% if tours.pageCount is defined and tours.pageCount > 1 %}
         <div class="row mt-5">
           <div class="col text-center">
             <div class="block-27">
               <ul>
-                {# Previous page #}
+
+                {# Previous #}
                 {% if tours.currentPageNumber > 1 %}
                   <li>
-                    <a href="{{ path('fo_tour_list', {'page': tours.currentPageNumber - 1, 'location': location|default('')}) }}">&lt;</a>
+                    <a href="{{ path(app.request.attributes.get('_route'), app.request.query.all|merge({'page': tours.currentPageNumber - 1})) }}">
+                      &lt;
+                    </a>
                   </li>
                 {% else %}
                   <li class="disabled"><span>&lt;</span></li>
@@ -106,28 +140,43 @@
                 {% for page in 1..tours.pageCount %}
                   {% if page == tours.currentPageNumber %}
                     <li class="active"><span>{{ page }}</span></li>
-                  {% else %}
+                  {% elseif page == 1
+                      or page == tours.pageCount
+                      or (page >= tours.currentPageNumber - 2 and page <= tours.currentPageNumber + 2) %}
                     <li>
-                      <a href="{{ path('fo_tour_list', {'page': page, 'location': location|default('')}) }}">{{ page }}</a>
+                      <a href="{{ path(app.request.attributes.get('_route'), app.request.query.all|merge({'page': page})) }}">
+                        {{ page }}
+                      </a>
                     </li>
+                  {% elseif page == tours.currentPageNumber - 3 or page == tours.currentPageNumber + 3 %}
+                    <li><span>…</span></li>
                   {% endif %}
                 {% endfor %}
 
-                {# Next page #}
+                {# Next #}
                 {% if tours.currentPageNumber < tours.pageCount %}
                   <li>
-                    <a href="{{ path('fo_tour_list', {'page': tours.currentPageNumber + 1, 'location': location|default('')}) }}">&gt;</a>
+                    <a href="{{ path(app.request.attributes.get('_route'), app.request.query.all|merge({'page': tours.currentPageNumber + 1})) }}">
+                      &gt;
+                    </a>
                   </li>
                 {% else %}
                   <li class="disabled"><span>&gt;</span></li>
                 {% endif %}
+
               </ul>
             </div>
+            <p class="text-muted mt-2" style="font-size:.85rem;">
+              Page {{ tours.currentPageNumber }} of {{ tours.pageCount }}
+              · {{ tours.totalItemCount }} tours total
+            </p>
           </div>
         </div>
+        {% endif %}
 
-      </div> <!-- .col-lg-9 -->
-    </div> <!-- .row -->
-  </div> <!-- .container -->
+      </div>{# end col-lg-9 #}
+    </div>{# end row #}
+  </div>{# end container #}
 </section>
+
 {% endblock %}

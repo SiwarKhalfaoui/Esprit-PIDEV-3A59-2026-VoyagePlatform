@@ -1,6 +1,7 @@
 parameters:
     photos_directory: '%kernel.project_dir%/public/uploads/tours'
     openai.api_key: '%env(OPENAI_API_KEY)%'
+    mailer_from: 'noreply@piready.com'
 
 services:
     # default configuration for services in *this* file
@@ -36,3 +37,8 @@ services:
     App\Controller\:
         resource: '../src/Controller/'
         tags: ['controller.service_arguments']
+
+    App\Command\SendMailCommand:
+        arguments:
+            $mailtrapApiKey: '%env(MAILTRAP_API_TOKEN)%'
+            $mailtrapInboxId: '%env(MAILTRAP_INBOX_ID)%'

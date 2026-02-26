@@ -38,6 +38,38 @@ public function index(UserRepository $userRepository, Request $request): Respons
     ]);
 }
 
+    #[Route('/dashboard', name: 'app_user_dashboard', methods: ['GET'])]
+    public function dashboard(UserRepository $userRepository): Response
+    {
+        $totalUsers = $userRepository->count([]);
+        $rawRoles = $userRepository->countByRole();
+        $statsByRole = [];
+        foreach ($rawRoles as $item) {
+            $roleName = ($item['role'] === 'ROLE_ADMIN') ? 'Administrateur' : 'Utilisateur';
+            $statsByRole[] = [
+                'name' => $roleName,
+                'count' => $item['count'],
+                'rawRole' => $item['role']
+            ];
+        }
+        $latestUsers = $userRepository->findLatestUsers(5);
+        $usersWithPhone = $userRepository->createQueryBuilder('u')
+            ->select('count(u.id)')
+            ->where('u.tel IS NOT NULL AND u.tel != :empty')
+            ->setParameter('empty', '')
+            ->getQuery()
+            ->getSingleScalarResult();
+
+        return $this->render('user/dashboard.html.twig', [
+            'stats' => [
+                'total' => $totalUsers,
+                'byRole' => $statsByRole,
+                'latest' => $latestUsers,
+                'withPhone' => $usersWithPhone
+            ]
+        ]);
+    }
+
     #[Route('/new', name: 'app_user_new', methods: ['GET', 'POST'])]
     public function new(Request $request, EntityManagerInterface $entityManager): Response
     {
@@ -95,44 +127,4 @@ public function index(UserRepository $userRepository, Request $request): Respons
         return $this->redirectToRoute('app_user_index', [], Response::HTTP_SEE_OTHER);
     }
 
-    #[Route('/dashboard', name: 'app_user_dashboard', methods: ['GET'])]
-public function dashboard(UserRepository $userRepository): Response
-{
-    // 1. Total des utilisateurs
-    $totalUsers = $userRepository->count([]);
-
-    // 2. Répartition par Rôle (Admin vs User)
-    $rawRoles = $userRepository->countByRole();
-    $statsByRole = [];
-    foreach ($rawRoles as $item) {
-        
-    // Nettoyage du nom du rôle pour l'affichage
-        $roleName = ($item['role'] === 'ROLE_ADMIN') ? 'Administrateur' : 'Utilisateur';
-        $statsByRole[] = [
-            'name' => $roleName,
-            'count' => $item['count'],
-            'rawRole' => $item['role']
-        ];
-    }
-
-    // 3. Les 5 derniers inscrits
-    $latestUsers = $userRepository->findLatestUsers(5);
-
-    // 4. Compter combien ont un numéro de téléphone (Qualité des données)
-    $usersWithPhone = $userRepository->createQueryBuilder('u')
-        ->select('count(u.id)')
-        ->where('u.tel IS NOT NULL AND u.tel != :empty')
-        ->setParameter('empty', '')
-        ->getQuery()
-        ->getSingleScalarResult();
-
-    return $this->render('user/dashboard.html.twig', [
-        'stats' => [
-            'total' => $totalUsers,
-            'byRole' => $statsByRole,
-            'latest' => $latestUsers,
-            'withPhone' => $usersWithPhone
-        ]
-    ]);
-}
 }

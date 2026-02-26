@@ -1,4 +1,83 @@
 {{ form_start(form) }}
-    {{ form_widget(form) }}
-    <button class="btn">{{ button_label|default('Save') }}</button>
+
+{# erreurs globales (ex: dates invalides) #}
+{{ form_errors(form) }}
+
+<div class="mb-3">
+    {{ form_label(form.destination) }}
+    {{ form_widget(form.destination, {
+        attr: { class: 'form-control' ~ (form.destination.vars.errors|length ? ' is-invalid' : '') }
+    }) }}
+    <div class="invalid-feedback">
+        {{ form_errors(form.destination) }}
+    </div>
+</div>
+
+<div class="mb-3">
+    {{ form_label(form.price) }}
+    {{ form_widget(form.price, {
+        attr: { class: 'form-control' ~ (form.price.vars.errors|length ? ' is-invalid' : '') }
+    }) }}
+    <div class="invalid-feedback">
+        {{ form_errors(form.price) }}
+    </div>
+    {# 👉 Zone où s'affiche la conversion (mise à jour par le JS) #}
+    <small class="form-text text-muted" id="price-converted-help"></small>
+</div>
+
+{# 👉 Devise cible : doit être DANS le formulaire, avant le bouton #}
+{% if form.targetCurrency is defined %}
+  <div class="mb-3">
+      {{ form_label(form.targetCurrency) }}
+      {{ form_widget(form.targetCurrency, {
+          attr: { class: 'form-select' ~ (form.targetCurrency.vars.errors|length ? ' is-invalid' : '') }
+      }) }}
+      <div class="invalid-feedback">
+          {{ form_errors(form.targetCurrency) }}
+      </div>
+  </div>
+{% endif %}
+
+<div class="mb-3">
+    {{ form_label(form.startDate) }}
+    {{ form_widget(form.startDate, {
+        attr: { class: 'form-control' ~ (form.startDate.vars.errors|length ? ' is-invalid' : '') }
+    }) }}
+    <div class="invalid-feedback">
+        {{ form_errors(form.startDate) }}
+    </div>
+</div>
+
+<div class="mb-3">
+    {{ form_label(form.endDate) }}
+    {{ form_widget(form.endDate, {
+        attr: { class: 'form-control' ~ (form.endDate.vars.errors|length ? ' is-invalid' : '') }
+    }) }}
+    <div class="invalid-feedback">
+        {{ form_errors(form.endDate) }}
+    </div>
+</div>
+
+<div class="mb-3">
+    {{ form_label(form.description) }}
+    {{ form_widget(form.description, {
+        attr: {
+          class: 'form-control' ~ (form.description.vars.errors|length ? ' is-invalid' : ''),
+          id: 'trip_description',
+          rows: 5
+        }
+    }) }}
+    <div class="invalid-feedback">
+        {{ form_errors(form.description) }}
+    </div>
+
+    {# 👉 Bouton IA #}
+    <button type="button" id="btn-ai-desc" class="btn btn-outline-secondary btn-sm mt-2">
+      <i class="fas fa-magic"></i> Générer une description
+    </button>
+    <small id="ai-desc-hint" class="text-muted ms-2"></small>
+</div>
+
+<button class="btn btn-primary">{{ button_label|default('Save') }}</button>
+
 {{ form_end(form) }}

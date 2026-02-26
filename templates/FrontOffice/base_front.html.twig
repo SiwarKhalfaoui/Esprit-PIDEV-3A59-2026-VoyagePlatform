@@ -56,6 +56,10 @@
 
     <script src="{{ asset('FrontOffice/js/google-map.js') }}"></script>
     <script src="{{ asset('FrontOffice/js/main.js') }}"></script>
+    {{ importmap() }}
+<script type="module">
+  import "{{ asset('app.js') }}";
+</script>
 
 </body>
 </html>

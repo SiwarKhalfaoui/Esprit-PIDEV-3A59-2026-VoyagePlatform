@@ -1,13 +1,48 @@
-{% extends 'base.html.twig' %}
+{% extends 'base_admin.html.twig' %}
 
-{% block title %}Edit Reservation{% endblock %}
+{% block title %}Modifier réservation{% endblock %}
 
 {% block body %}
-    <h1>Edit Reservation</h1>
 
-    {{ include('reservation/_form.html.twig', {'button_label': 'Update'}) }}
+<div class="content-header">
+    <div class="container-fluid">
+        <h1 class="m-0">Modifier une réservation</h1>
+    </div>
+</div>
 
-    <a href="{{ path('app_reservation_index') }}">back to list</a>
+<section class="content">
+    <div class="container-fluid">
 
-    {{ include('reservation/_delete_form.html.twig') }}
+        <div class="card card-primary">
+            <div class="card-header">
+                <h3 class="card-title">
+                    <i class="fas fa-edit"></i> Formulaire de modification
+                </h3>
+            </div>
+
+            <div class="card-body">
+
+                {# Résumé global des erreurs (JS) #}
+                <div id="formSummary" class="alert alert-danger" hidden>
+                    <strong>Veuillez corriger les erreurs suivantes :</strong>
+                    <ul id="summaryList" class="mb-0"></ul>
+                </div>
+
+                {# Use the central form partial #}
+                {{ include('reservation/_form.html.twig', { button_label: 'Mettre à jour' }) }}
+
+                <div class="mt-3 d-flex flex-column gap-2">
+                    <a href="{{ path('app_reservation_index') }}" class="btn btn-secondary">
+                        <i class="fas fa-arrow-left"></i> Retour à la liste
+                    </a>
+
+                    {{ include('reservation/_delete_form.html.twig') }}
+                </div>
+
+            </div>
+        </div>
+
+    </div>
+</section>
+
 {% endblock %}

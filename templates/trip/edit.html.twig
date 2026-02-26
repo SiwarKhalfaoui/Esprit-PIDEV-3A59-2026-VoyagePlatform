@@ -1,13 +1,45 @@
-{% extends 'base.html.twig' %}
+{% extends 'base_admin.html.twig' %}
 
-{% block title %}Edit Trip{% endblock %}
+{% block title %}Modifier un voyage{% endblock %}
 
 {% block body %}
-    <h1>Edit Trip</h1>
 
-    {{ include('trip/_form.html.twig', {'button_label': 'Update'}) }}
+<div class="content-header">
+    <div class="container-fluid">
+        <h1 class="m-0">Modifier un voyage</h1>
+    </div>
+</div>
 
-    <a href="{{ path('app_trip_index') }}">back to list</a>
+<section class="content">
+    <div class="container-fluid">
 
-    {{ include('trip/_delete_form.html.twig') }}
+        <div class="card card-primary">
+            <div class="card-header">
+                <h3 class="card-title">
+                    <i class="fas fa-edit"></i> Formulaire de modification
+                </h3>
+            </div>
+
+            <div class="card-body">
+
+                {{ include('trip/_form.html.twig', { button_label: 'Mettre à jour' }) }}
+
+                <hr class="my-4">
+
+                <div class="d-flex flex-column gap-2">
+
+                    {{ path(
+                        <i class="fas fa-arrow-left"></i> Retour à la liste
+                    </a>
+
+                    {{ include('trip/_delete_form.html.twig') }}
+
+                </div>
+
+            </div>
+        </div>
+
+    </div>
+</section>
+
 {% endblock %}

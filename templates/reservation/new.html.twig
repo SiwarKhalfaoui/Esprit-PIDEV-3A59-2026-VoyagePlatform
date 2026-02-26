@@ -1,11 +1,40 @@
-{% extends 'base.html.twig' %}
+{% extends 'base_admin.html.twig' %}
 
-{% block title %}New Reservation{% endblock %}
+{% block title %}Nouvelle réservation{% endblock %}
 
 {% block body %}
-    <h1>Create new Reservation</h1>
 
-    {{ include('reservation/_form.html.twig') }}
+<div class="content-header">
+  <div class="container-fluid">
+    <h1 class="m-0">Créer une réservation</h1>
+  </div>
+</div>
 
-    <a href="{{ path('app_reservation_index') }}">back to list</a>
+<section class="content">
+  <div class="container-fluid">
+
+    <div class="card card-primary">
+      <div class="card-header">
+        <h3 class="card-title">
+          <i class="fas fa-plus"></i> Formulaire
+        </h3>
+      </div>
+
+      <div class="card-body">
+
+        {# Résumé global des erreurs rempli par le JS #}
+        <div id="formSummary" class="alert alert-danger" hidden>
+          <strong>Veuillez corriger les erreurs suivantes :</strong>
+          <ul id="summaryList" class="mb-0"></ul>
+        </div>
+
+        {# Use the central _form partial #}
+        {{ include('reservation/_form.html.twig', { button_label: 'Valider' }) }}
+
+      </div>
+    </div>
+
+  </div>
+</section>
+
 {% endblock %}

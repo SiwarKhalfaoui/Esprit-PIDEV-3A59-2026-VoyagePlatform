@@ -1,11 +1,91 @@
-{% extends 'base.html.twig' %}
+{% extends 'base_admin.html.twig' %}
 
-{% block title %}New Trip{% endblock %}
+{% block title %}Créer un voyage{% endblock %}
 
 {% block body %}
-    <h1>Create new Trip</h1>
 
-    {{ include('trip/_form.html.twig') }}
+<div class="content-header">
+    <div class="container-fluid">
+        <h1 class="m-0">Créer un voyage</h1>
+    </div>
+</div>
 
-    <a href="{{ path('app_trip_index') }}">back to list</a>
+<section class="content">
+    <div class="container-fluid">
+
+        <div class="card card-primary">
+            <div class="card-header">
+                <h3 class="card-title">
+                    <i class="fas fa-plus"></i> Nouveau voyage
+                </h3>
+            </div>
+
+            <div class="card-body">
+
+                {{ include('trip/_form.html.twig', { button_label: 'Créer' }) }}
+
+                <hr>
+
+                <a href="{{ path('app_trip_index') }}" class="btn btn-secondary">
+                    <i class="fas fa-arrow-left"></i> Retour à la liste
+                </a>
+
+            </div>
+        </div>
+
+    </div>
+</section>
+
 {% endblock %}
+
+{# --- JS: conversion monétaire + IA "Générer une description" --- #}
+{% block javascripts %}
+  {{ parent() }}
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const form = document.querySelector('form[name="trip"]');
+      if (!form) return;
+
+      /* =========================
+         1) CONVERSION MONÉTAIRE
+         ========================= */
+      const priceInput     = form.querySelector('input[name$="[price]"]');
+      const currencySelect = form.querySelector('select[name$="[targetCurrency]"]');
+      const help           = document.getElementById('price-converted-help');
+
+      async function refreshConversion() {
+        if (!priceInput || !help) return;
+
+        const amountRaw = (priceInput.value || '').toString().replace(',', '.');
+        const amount    = parseFloat(amountRaw);
+        if (isNaN(amount) || amount < 0) { help.textContent = ''; return; }
+
+        const to = (currencySelect && currencySelect.value) ? currencySelect.value : 'EUR';
+
+        try {
+          const params = new URLSearchParams({ amount: amount.toString(), from: 'TND', to });
+          const res = await fetch(`/api/convert?${params.toString()}`, { method: 'GET' });
+          if (!res.ok) { help.textContent = 'Erreur de conversion (HTTP).'; return; }
+          const data = await res.json();
+          if (data.ok && typeof data.result === 'number') {
+            help.textContent = `≈ ${data.result.toFixed(2)} ${to} (taux temps réel)`;
+          } else {
+            help.textContent = `Conversion indisponible pour ${to}.`;
+          }
+        } catch (e) {
+          help.textContent = 'Erreur de conversion.';
+        }
+      }
+
+      priceInput && priceInput.addEventListener('input', refreshConversion);
+      currencySelect && currencySelect.addEventListener('change', refreshConversion);
+      refreshConversion(); // initial
+
+      /* ===================================
+         2) IA : GÉNÉRER UNE DESCRIPTION
+         =================================== */
+      const btnAi  = document.getElementById('btn-ai-desc');
+      const hintAi = document.getElementById('ai-desc-hint');
+      const descEl = document.getElementById('trip_description');
+
+      const destEl  = form.querySelector('input[name$="[destination]"]');

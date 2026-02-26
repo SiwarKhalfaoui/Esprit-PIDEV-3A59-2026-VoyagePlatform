@@ -6,6 +6,10 @@ use App\Repository\TripRepository;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 
+// ✅ Validator
+use Symfony\Component\Validator\Constraints as Assert;
+use Symfony\Component\Validator\Context\ExecutionContextInterface;
+
 #[ORM\Entity(repositoryClass: TripRepository::class)]
 class Trip
 {
@@ -14,19 +18,44 @@ class Trip
     #[ORM\Column]
     private ?int $id = null;
 
+    // Destination : obligatoire, bornée, regex permissive (lettres/espaces/tirets/apostrophes)
     #[ORM\Column(length: 100)]
+    #[Assert\NotBlank(message: "La destination est obligatoire.")]
+    #[Assert\Length(
+        min: 2, max: 100,
+        minMessage: "La destination doit faire au moins {{ limit }} caractères.",
+        maxMessage: "La destination ne peut pas dépasser {{ limit }} caractères."
+    )]
+    #[Assert\Regex(
+        pattern: "/^[\p{L}\s\-'’]+$/u",
+        message: "La destination contient des caractères non autorisés."
+    )]
     private ?string $destination = null;
 
+    // Prix : numérique >= 0
     #[ORM\Column]
+    #[Assert\NotBlank(message: "Le prix est obligatoire.")]
+    #[Assert\Type(type: 'numeric', message: "Le prix doit être un nombre.")]
+    #[Assert\GreaterThanOrEqual(value: 0, message: "Le prix doit être supérieur ou égal à 0.")]
     private ?float $price = null;
 
+    // Dates : obligatoires + types
     #[ORM\Column]
+    #[Assert\NotBlank(message: "La date de début est obligatoire.")]
+    #[Assert\Type(\DateTimeImmutable::class, message: "Format de date de début invalide.")]
     private ?\DateTimeImmutable $startDate = null;
 
     #[ORM\Column]
+    #[Assert\NotBlank(message: "La date de fin est obligatoire.")]
+    #[Assert\Type(\DateTimeImmutable::class, message: "Format de date de fin invalide.")]
     private ?\DateTimeImmutable $endDate = null;
 
+    // Description : optionnelle mais bornée
     #[ORM\Column(type: Types::TEXT, nullable: true)]
+    #[Assert\Length(
+        max: 1000,
+        maxMessage: "La description ne peut pas dépasser {{ limit }} caractères."
+    )]
     private ?string $description = null;
 
     public function getId(): ?int
@@ -42,7 +71,6 @@ class Trip
     public function setDestination(string $destination): static
     {
         $this->destination = $destination;
-
         return $this;
     }
 
@@ -54,7 +82,6 @@ class Trip
     public function setPrice(float $price): static
     {
         $this->price = $price;
-
         return $this;
     }
 
@@ -66,7 +93,6 @@ class Trip
     public function setStartDate(\DateTimeImmutable $startDate): static
     {
         $this->startDate = $startDate;
-
         return $this;
     }
 
@@ -78,7 +104,6 @@ class Trip
     public function setEndDate(\DateTimeImmutable $endDate): static
     {
         $this->endDate = $endDate;
-
         return $this;
     }
 
@@ -90,12 +115,22 @@ class Trip
     public function setDescription(?string $description): static
     {
         $this->description = $description;
-
         return $this;
     }
 
     public function __toString(): string
     {
         return (string) $this->getDestination();
+    }
+
+    // ✅ Règle métier : endDate > startDate
+    #[Assert\Callback]
+    public function validateDates(ExecutionContextInterface $context): void
+    {
+        if ($this->startDate && $this->endDate && $this->startDate >= $this->endDate) {
+            $context->buildViolation("La date de fin doit être postérieure à la date de début.")
+                ->atPath('endDate')
+                ->addViolation();
+        }
     }
 }

@@ -3,6 +3,8 @@
 namespace App\Entity;
 
 use App\Repository\TransportScheduleRepository;
+use Doctrine\Common\Collections\ArrayCollection;
+use Doctrine\Common\Collections\Collection;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Component\Validator\Constraints as Assert;
@@ -43,6 +45,19 @@ class TransportSchedule
         message: 'Statut invalide'
     )]
     private ?string $status = 'scheduled';
+
+    #[ORM\OneToMany(
+        mappedBy: 'schedule',
+        targetEntity: Booking::class,
+        cascade: ['remove'],
+        orphanRemoval: true
+    )]
+    private Collection $bookings;
+
+    public function __construct()
+    {
+        $this->bookings = new ArrayCollection();
+    }
 
     public function getId(): ?int
     {
@@ -115,16 +130,42 @@ class TransportSchedule
         return $this;
     }
 
-    // Méthode pour afficher le statut en français
     public function getStatusLabel(): string
     {
         $statuses = [
             'scheduled' => 'Programmé',
-            'delayed' => 'Retardé',
+            'delayed'   => 'Retardé',
             'cancelled' => 'Annulé',
             'completed' => 'Terminé'
         ];
 
         return $statuses[$this->status] ?? $this->status;
+    }
+
+    /**
+     * @return Collection<int, Booking>
+     */
+    public function getBookings(): Collection
+    {
+        return $this->bookings;
+    }
+
+    public function addBooking(Booking $booking): static
+    {
+        if (!$this->bookings->contains($booking)) {
+            $this->bookings->add($booking);
+            $booking->setSchedule($this);
+        }
+        return $this;
+    }
+
+    public function removeBooking(Booking $booking): static
+    {
+        if ($this->bookings->removeElement($booking)) {
+            if ($booking->getSchedule() === $this) {
+                $booking->setSchedule(null);
+            }
+        }
+        return $this;
     }
 }

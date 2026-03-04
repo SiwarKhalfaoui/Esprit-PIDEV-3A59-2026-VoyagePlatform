@@ -4,6 +4,7 @@ namespace App\Repository;
 
 use App\Entity\Transport;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
+use Doctrine\ORM\Tools\Pagination\Paginator;
 use Doctrine\Persistence\ManagerRegistry;
 
 /**
@@ -17,7 +18,11 @@ class TransportRepository extends ServiceEntityRepository
     }
 
     /**
-     * Advanced search with multiple filters
+     * Advanced search with multiple filters.
+     *
+     * Fix Doctrine Doctor: Uses Doctrine Paginator to safely combine
+     * ORDER BY + LIMIT + collection JOIN without partial hydration.
+     * Paginator executes 2 queries: one for IDs (with LIMIT), one for entities.
      */
     public function searchTransports(
         ?string $query = null,
@@ -25,25 +30,23 @@ class TransportRepository extends ServiceEntityRepository
         ?float $minPrice = null,
         ?float $maxPrice = null,
         ?string $sortBy = 'id',
-        ?string $order = 'ASC'
+        ?string $order = 'ASC',
+        int $limit = 50
     ): array {
         $qb = $this->createQueryBuilder('t')
             ->leftJoin('t.schedules', 's')
-            ->addSelect('s');
+            ->addSelect('s'); // eager load schedules — avoids N+1 lazy loading
 
-        // Search in company name and cities
         if ($query) {
             $qb->andWhere('t.companyName LIKE :query OR t.departureCity LIKE :query OR t.arrivalCity LIKE :query')
                ->setParameter('query', '%' . $query . '%');
         }
 
-        // Filter by type
         if ($type) {
             $qb->andWhere('t.type = :type')
                ->setParameter('type', $type);
         }
 
-        // Filter by price range
         if ($minPrice !== null) {
             $qb->andWhere('CAST(t.price AS DECIMAL(10,2)) >= :minPrice')
                ->setParameter('minPrice', $minPrice);
@@ -54,45 +57,67 @@ class TransportRepository extends ServiceEntityRepository
                ->setParameter('maxPrice', $maxPrice);
         }
 
-        // Sorting
+        // Sorting whitelist — prevents SQL injection
         $allowedSorts = ['price', 'companyName', 'durationMinutes', 'createdAt', 'id', 'availableSeats'];
-        if (in_array($sortBy, $allowedSorts)) {
+        if (in_array($sortBy, $allowedSorts, true)) {
             $qb->orderBy('t.' . $sortBy, strtoupper($order) === 'DESC' ? 'DESC' : 'ASC');
         }
 
-        return $qb->getQuery()->getResult();
+        $qb->setMaxResults($limit);
+
+        // Doctrine Paginator handles LIMIT + collection JOIN correctly
+        // by running 2 queries: one for entity IDs, one for full entity data
+        $paginator = new Paginator($qb, fetchJoinCollection: true);
+
+        return iterator_to_array($paginator->getIterator());
     }
 
     /**
-     * Find transports with schedules in date range
+     * Find transports with schedules in date range.
+     * Uses EXISTS subquery to filter without collection JOIN conflict.
      */
-    public function findByDateRange(?\DateTimeInterface $startDate, ?\DateTimeInterface $endDate): array
-    {
+    public function findByDateRange(
+        ?\DateTimeInterface $startDate,
+        ?\DateTimeInterface $endDate,
+        int $limit = 50
+    ): array {
         $qb = $this->createQueryBuilder('t')
             ->leftJoin('t.schedules', 's')
             ->addSelect('s');
 
-        if ($startDate) {
-            $qb->andWhere('s.departureDate >= :startDate')
-               ->setParameter('startDate', $startDate);
+        if ($startDate || $endDate) {
+            $subQb = $this->getEntityManager()->createQueryBuilder()
+                ->select('1')
+                ->from('App\Entity\TransportSchedule', 's2')
+                ->where('s2.transport = t');
+
+            if ($startDate) {
+                $subQb->andWhere('s2.departureDate >= :startDate');
+                $qb->setParameter('startDate', $startDate);
+            }
+
+            if ($endDate) {
+                $subQb->andWhere('s2.departureDate <= :endDate');
+                $qb->setParameter('endDate', $endDate);
+            }
+
+            $qb->andWhere($qb->expr()->exists($subQb->getDQL()));
         }
 
-        if ($endDate) {
-            $qb->andWhere('s.departureDate <= :endDate')
-               ->setParameter('endDate', $endDate);
-        }
+        $qb->setMaxResults($limit);
 
-        return $qb->getQuery()->getResult();
+        $paginator = new Paginator($qb, fetchJoinCollection: true);
+
+        return iterator_to_array($paginator->getIterator());
     }
 
     /**
-     * Get transports with most schedules
+     * Get transports with most schedules.
      */
     public function findMostPopular(int $limit = 5): array
     {
         return $this->createQueryBuilder('t')
             ->leftJoin('t.schedules', 's')
-            ->addSelect('s')
             ->groupBy('t.id')
             ->orderBy('COUNT(s.id)', 'DESC')
             ->setMaxResults($limit)

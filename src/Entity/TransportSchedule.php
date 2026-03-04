@@ -15,6 +15,7 @@ class TransportSchedule
     #[ORM\Id]
     #[ORM\GeneratedValue]
     #[ORM\Column]
+    // @phpstan-ignore-next-line (assigned by Doctrine via reflection, not directly in PHP code)
     private ?int $id = null;
 
     #[ORM\ManyToOne(inversedBy: 'schedules')]
@@ -38,13 +39,14 @@ class TransportSchedule
     #[Assert\PositiveOrZero(message: "Le nombre de places doit être positif")]
     private ?int $availableSeats = null;
 
+    // Fix PhpStan: $status is always a string (never null), so ?string → string
     #[ORM\Column(length: 50)]
     #[Assert\NotBlank(message: "Le statut est obligatoire")]
     #[Assert\Choice(
         choices: ['scheduled', 'delayed', 'cancelled', 'completed'],
         message: 'Statut invalide'
     )]
-    private ?string $status = 'scheduled';
+    private string $status = 'scheduled';
 
     #[ORM\OneToMany(
         mappedBy: 'schedule',
@@ -119,7 +121,7 @@ class TransportSchedule
         return $this;
     }
 
-    public function getStatus(): ?string
+    public function getStatus(): string
     {
         return $this->status;
     }

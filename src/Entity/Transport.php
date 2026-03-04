@@ -18,6 +18,7 @@ class Transport
     #[ORM\Id]
     #[ORM\GeneratedValue]
     #[ORM\Column]
+    // @phpstan-ignore-next-line (assigned by Doctrine via reflection, not directly in PHP code)
     private ?int $id = null;
 
     #[ORM\Column(length: 50)]
@@ -298,10 +299,10 @@ class Transport
         if (!$this->durationMinutes) {
             return 'N/A';
         }
-        
+
         $hours = floor($this->durationMinutes / 60);
         $minutes = $this->durationMinutes % 60;
-        
+
         return sprintf('%dh%02d', $hours, $minutes);
     }
 
@@ -370,7 +371,7 @@ class Transport
         if ($this->imageName) {
             return '/uploads/transports/' . $this->imageName;
         }
-        
+
         // Fallback sur imageUrl si pas d'upload
         return $this->imageUrl;
     }

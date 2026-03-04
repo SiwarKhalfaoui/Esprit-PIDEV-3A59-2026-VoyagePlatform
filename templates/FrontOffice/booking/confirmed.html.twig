@@ -1,0 +1,145 @@
+{% extends 'FrontOffice/base_front.html.twig' %}
+
+{% block title %}Booking Confirmed — {{ booking.tour.title }}{% endblock %}
+
+{% block body %}
+
+<div class="hero-wrap hero-wrap-2" style="background-image: url('{{ asset('FrontOffice/images/bg_1.jpg') }}');">
+  <div class="overlay"></div>
+  <div class="container">
+    <div class="row no-gutters slider-text align-items-end justify-content-start">
+      <div class="col-md-9 ftco-animate pb-5">
+        <p class="breadcrumbs">
+          <span class="mr-2"><a href="{{ path('fo_home') }}">Home <i class="ion-ios-arrow-forward"></i></a></span>
+          <span class="mr-2"><a href="{{ path('fo_tour_list') }}">Tours <i class="ion-ios-arrow-forward"></i></a></span>
+          <span>Confirmed</span>
+        </p>
+        <h1 class="mb-0 bread">Booking Confirmed</h1>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+:root {
+  --bk-accent:  #6c63ff;
+  --bk-accent2: #4f46e5;
+  --bk-green:   #10b981;
+  --bk-ink:     #0c0f1d;
+  --bk-muted:   #64748b;
+  --bk-border:  #e4e7f0;
+  --bk-surface: #f7f8fc;
+  --bk-white:   #ffffff;
+}
+.conf-section { padding: 60px 0 100px; background: var(--bk-surface); }
+.conf-card { background: var(--bk-white); border-radius: 16px; border: 1px solid var(--bk-border); box-shadow: 0 4px 32px rgba(12,15,29,.07); overflow: hidden; max-width: 680px; margin: 0 auto; }
+
+.conf-header { background: linear-gradient(135deg, var(--bk-green), #059669); padding: 44px 40px; text-align: center; }
+.conf-header .check-circle { width: 72px; height: 72px; background: rgba(255,255,255,.2); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 18px; font-size: 32px; }
+.conf-header h2 { color: #fff; font-size: 24px; font-weight: 800; margin: 0 0 8px; }
+.conf-header p  { color: rgba(255,255,255,.85); font-size: 14px; margin: 0; }
+
+.conf-body { padding: 36px 40px; }
+
+.conf-row { display: flex; justify-content: space-between; align-items: flex-start; padding: 12px 0; border-bottom: 1px solid var(--bk-border); font-size: 14px; }
+.conf-row:last-child { border-bottom: none; }
+.conf-row .label { color: var(--bk-muted); font-weight: 600; font-size: 12px; letter-spacing: .5px; text-transform: uppercase; }
+.conf-row .value { color: var(--bk-ink); font-weight: 700; text-align: right; max-width: 60%; }
+
+.conf-total { background: #f0eeff; border: 1.5px solid #c7c4ff; border-radius: 12px; padding: 16px 20px; margin: 24px 0; display: flex; justify-content: space-between; align-items: center; }
+.conf-total .tl { font-size: 13px; font-weight: 700; color: var(--bk-muted); text-transform: uppercase; letter-spacing: .8px; }
+.conf-total .tv { font-size: 26px; font-weight: 900; color: var(--bk-accent2); }
+
+.conf-status { display: inline-flex; align-items: center; gap: 6px; background: #fef3c7; color: #92400e; font-size: 12px; font-weight: 700; padding: 5px 12px; border-radius: 20px; border: 1px solid #fde68a; }
+
+.conf-meeting { background: #fffbeb; border: 1.5px solid #fde68a; border-radius: 12px; padding: 18px 20px; margin: 24px 0; }
+.conf-meeting .mtitle { font-size: 13px; font-weight: 700; color: #92400e; margin: 0 0 8px; }
+.conf-meeting .mlink { font-size: 13px; color: var(--bk-accent); font-weight: 600; word-break: break-all; }
+.conf-meeting .mdesc { font-size: 12px; color: #78350f; line-height: 1.6; margin: 6px 0 0; }
+
+.conf-actions { display: flex; gap: 12px; margin-top: 28px; flex-wrap: wrap; }
+.conf-btn { flex: 1; min-width: 160px; padding: 14px 20px; border-radius: 12px; font-size: 14px; font-weight: 700; text-align: center; cursor: pointer; text-decoration: none; border: none; transition: opacity .15s, transform .12s; display: block; }
+.conf-btn.primary { background: linear-gradient(135deg, var(--bk-accent), var(--bk-accent2)); color: #fff; box-shadow: 0 4px 16px rgba(108,99,255,.28); }
+.conf-btn.secondary { background: var(--bk-white); color: var(--bk-ink); border: 2px solid var(--bk-border); }
+.conf-btn:hover { opacity: .88; transform: translateY(-1px); text-decoration: none; color: inherit; }
+.conf-btn.primary:hover { color: #fff; }
+</style>
+
+<section class="conf-section">
+  <div class="container">
+    <div class="conf-card">
+
+      <div class="conf-header">
+        <div class="check-circle">✅</div>
+        <h2>Payment Successful!</h2>
+        <p>Your booking has been received. You'll hear from your guide soon.</p>
+      </div>
+
+      <div class="conf-body">
+
+        <div style="margin-bottom:20px;">
+          <span style="font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--bk-muted);">Status</span><br>
+          <span class="conf-status" style="margin-top:6px;display:inline-flex;">⏳ Pending guide confirmation</span>
+        </div>
+
+        <div class="conf-row">
+          <span class="label">Tour</span>
+          <span class="value">{{ booking.tour.title }}</span>
+        </div>
+        <div class="conf-row">
+          <span class="label">Guide</span>
+          <span class="value">{{ booking.guide }}</span>
+        </div>
+        <div class="conf-row">
+          <span class="label">Date</span>
+          <span class="value">
+            {% if booking.availability is defined and booking.availability %}
+              {{ booking.availability.date|date('l, d F Y') }}
+            {% else %}
+              —
+            {% endif %}
+          </span>
+        </div>
+        <div class="conf-row">
+          <span class="label">People</span>
+          <span class="value">{{ booking.numberOfPeople }}</span>
+        </div>
+        <div class="conf-row">
+          <span class="label">Traveler</span>
+          <span class="value">{{ booking.travelerName }}</span>
+        </div>
+        <div class="conf-row">
+          <span class="label">Email</span>
+          <span class="value">{{ booking.travelerEmail }}</span>
+        </div>
+
+        <div class="conf-total">
+          <span class="tl">Total Paid</span>
+          <span class="tv">${{ booking.totalPrice }}</span>
+        </div>
+
+        <div class="conf-meeting">
+          <p class="mtitle">⚠️ Your Private Meeting Link</p>
+          <p class="mdesc">
+            Use this link to chat with your guide once confirmed. Keep it private — it gives direct access to your booking room.
+          </p>
+          <a href="{{ path('fo_booking_chat', {uuid: booking.meetingLink}) }}" class="mlink">
+            {{ app.request.schemeAndHttpHost }}{{ path('fo_booking_chat', {uuid: booking.meetingLink}) }}
+          </a>
+        </div>
+
+        <div class="conf-actions">
+          <a href="{{ path('fo_booking_chat', {uuid: booking.meetingLink}) }}" class="conf-btn primary">
+            💬 Go to Meeting Room
+          </a>
+          <a href="{{ path('fo_tour_list') }}" class="conf-btn secondary">
+            ← Browse More Tours
+          </a>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</section>
+
+{% endblock %}

@@ -1,0 +1,24 @@
+{% extends 'base_admin.html.twig' %}
+
+{% block title %}New Tour{% endblock %}
+
+{% block body %}
+<div class="content">
+  <div class="container-fluid">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <h1 class="m-0 text-dark">Create Tour</h1>
+
+      <a href="{{ path('app_tour_index') }}" class="btn btn-light">
+        <i class="fas fa-arrow-left"></i> Back
+      </a>
+    </div>
+
+    {{ include('BackOffice/tour/_form.html.twig', {
+      form: form,
+      tour: tour,
+      button_label: 'Save Tour'
+    }) }}
+
+  </div>
+</div>
+{% endblock %}

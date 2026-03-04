@@ -1,0 +1,147 @@
+{% extends 'base_admin.html.twig' %}
+
+{% block title %}Tours{% endblock %}
+
+{% block body %}
+<div class="content">
+  <div class="container-fluid">
+
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <h1 class="m-0 text-dark">Tours</h1>
+      <a href="{{ path('app_tour_new') }}" class="btn btn-primary">
+        <i class="fas fa-plus"></i> Add Tour
+      </a>
+    </div>
+
+    <div class="card border-0 shadow-sm">
+      <div class="card-body table-responsive p-0">
+
+        <table class="table table-hover text-nowrap mb-0 align-middle">
+          <thead class="table-light">
+            <tr>
+              <th>ID</th>
+              <th>Image</th>
+              <th>Title</th>
+              <th>Price</th>
+              <th>Duration</th>
+              <th>Schedules</th>
+              <th>Location</th>
+              <th>Created</th>
+              <th>Status</th>
+              <th width="170">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+          {% for tour in tours %}
+            <tr>
+              <td>{{ tour.id }}</td>
+
+              <td>
+                {% if tour.photos|length > 0 %}
+                  {% set photo = tour.photos|first %}
+                  {% if photo.image %}
+                    <img src="{{ asset('uploads/tours/' ~ photo.image) }}"
+                         width="60" height="60"
+                         style="object-fit:cover;border-radius:10px;"
+                         class="img-fluid shadow-sm border">
+                  {% else %}
+                    <span class="text-muted">No image</span>
+                  {% endif %}
+                {% else %}
+                  <span class="text-muted">No image</span>
+                {% endif %}
+              </td>
+
+              <td style="max-width:320px;">
+                <strong>{{ tour.title }}</strong><br>
+                <small class="text-muted">
+                  {{ tour.description|slice(0,60) }}{% if tour.description|length > 60 %}...{% endif %}
+                </small>
+              </td>
+
+              <td>{{ tour.price }} TND</td>
+              <td>{{ tour.duration }} days</td>
+
+              <td>
+                {% if tour.schedules|length > 0 %}
+                  {% for schedule in tour.schedules %}
+                    <div class="small">{{ schedule.startTime|date('H:i') }} - {{ schedule.endTime|date('H:i') }}</div>
+                  {% endfor %}
+                {% else %}
+                  <span class="text-muted">No schedules</span>
+                {% endif %}
+              </td>
+
+              <td>{{ tour.location }}</td>
+              <td>{{ tour.createdAt ? tour.createdAt|date('d/m/Y') : '' }}</td>
+
+              <td>
+                {% if tour.isActive %}
+                  <span class="badge bg-success">Active</span>
+                {% else %}
+                  <span class="badge bg-secondary">Inactive</span>
+                {% endif %}
+              </td>
+
+              <td>
+                <a href="{{ path('app_tour_show', {'id': tour.id}) }}" class="btn btn-sm btn-info" title="View">
+                  <i class="fas fa-eye"></i>
+                </a>
+                <a href="{{ path('app_tour_edit', {'id': tour.id}) }}" class="btn btn-sm btn-warning" title="Edit">
+                  <i class="fas fa-edit"></i>
+                </a>
+                {{ include('BackOffice/tour/_delete_form.html.twig', { tour: tour }) }}
+              </td>
+            </tr>
+          {% else %}
+            <tr>
+              <td colspan="10" class="text-center text-muted py-4">No tours found.</td>
+            </tr>
+          {% endfor %}
+          </tbody>
+        </table>
+
+        <div class="d-flex justify-content-center my-3">
+          {{ knp_pagination_render(tours, 'pagination.html.twig') }}
+        </div>
+
+      </div>
+    </div>
+  </div>
+</div>
+
+{# ── Slim toast (replaces old modal) ── #}
+{% if savedMsg is defined and savedMsg %}
+<style>
+#idx-toast-wrap{position:fixed;top:18px;right:18px;z-index:99999;width:320px;max-width:92vw;}
+.idx-toast{display:flex;align-items:center;gap:12px;padding:13px 16px;border-radius:10px;font-size:.92rem;font-weight:500;color:#fff;box-shadow:0 4px 18px rgba(0,0,0,.18);animation:idxIn .22s ease;line-height:1.4;}
+.idx-toast.t-success{background:#276749;}
+.idx-toast.t-danger {background:#e53e3e;}
+.idx-toast .t-msg{flex:1;}
+.idx-toast .t-close{background:transparent;border:0;color:rgba(255,255,255,.75);font-size:1.2rem;line-height:1;cursor:pointer;padding:0;}
+.idx-toast .t-close:hover{color:#fff;}
+@keyframes idxIn {from{opacity:0;transform:translateX(30px);}to{opacity:1;transform:translateX(0);}}
+@keyframes idxOut{from{opacity:1;transform:translateX(0);}to{opacity:0;transform:translateX(30px);}}
+</style>
+<div id="idx-toast-wrap"></div>
+<script>
+(function(){
+  var wrap = document.getElementById('idx-toast-wrap');
+  var t    = document.createElement('div');
+  t.className = 'idx-toast t-success';
+  t.innerHTML =
+    '<span>✓</span>' +
+    '<span class="t-msg">{{ savedMsg|e('js') }}</span>' +
+    '<button class="t-close" aria-label="Close">&times;</button>';
+  wrap.appendChild(t);
+  function dismiss(){
+    t.style.animation = 'idxOut .22s ease forwards';
+    setTimeout(function(){ t.remove(); }, 230);
+  }
+  t.querySelector('.t-close').addEventListener('click', dismiss);
+  setTimeout(dismiss, 5000);
+})();
+</script>
+{% endif %}
+
+{% endblock %}

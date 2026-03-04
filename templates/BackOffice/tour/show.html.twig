@@ -1,0 +1,270 @@
+{% extends 'base_admin.html.twig' %}
+
+{% block title %}Tour Details — {{ tour.title }}{% endblock %}
+
+{% block stylesheets %}
+{{ parent() }}
+{% if tour.locationLat and tour.locationLng %}
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+{% endif %}
+<style>
+.tour-show-wrap { padding: 0; }
+.detail-card {
+  background: #fff;
+  border-radius: 16px;
+  box-shadow: 0 2px 12px rgba(15,23,42,.06);
+  border: 0;
+  overflow: hidden;
+}
+.detail-card .dc-header {
+  padding: 22px 28px 0;
+  border-bottom: 1px solid #f1f5f9;
+  display: flex; align-items: flex-start; justify-content: space-between; gap: 16px;
+  padding-bottom: 18px;
+}
+.detail-card .dc-title { font-size: 1.4rem; font-weight: 800; color: #0f172a; margin: 0 0 8px; }
+.detail-card .dc-body { padding: 24px 28px; }
+.stat-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 16px; margin-bottom: 24px; }
+.stat-box {
+  background: #f8fafc; border-radius: 12px; padding: 16px 18px;
+  border-left: 3px solid #6366f1;
+}
+.stat-box .sb-label { font-size: .75rem; font-weight: 700; color: #6b7280; text-transform: uppercase; letter-spacing: .06em; margin-bottom: 4px; }
+.stat-box .sb-val { font-size: 1.05rem; font-weight: 800; color: #0f172a; }
+.badge-active { background: #d1fae5; color: #065f46; border-radius: 20px; padding: 4px 14px; font-size: .8rem; font-weight: 700; }
+.badge-inactive { background: #fee2e2; color: #991b1b; border-radius: 20px; padding: 4px 14px; font-size: .8rem; font-weight: 700; }
+.section-title { font-weight: 800; color: #0f172a; font-size: .97rem; margin-bottom: 14px; display: flex; align-items: center; gap: 8px; }
+.section-title i { color: #6366f1; font-size: 1.1rem; }
+.photo-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.photo-grid img { width: 100%; height: 120px; object-fit: cover; border-radius: 10px; border: 1px solid #f1f5f9; transition: transform .15s; }
+.photo-grid img:hover { transform: scale(1.03); }
+.schedule-tag {
+  display: inline-flex; align-items: center; gap: 6px;
+  background: #ede9fe; color: #4f46e5;
+  border-radius: 8px; padding: 5px 12px;
+  font-size: .82rem; font-weight: 700; margin: 0 6px 6px 0;
+}
+#tourAdminMap { height: 300px; border-radius: 12px; overflow: hidden; box-shadow: 0 2px 12px rgba(15,23,42,.08); }
+.map-footer {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 8px 4px 0;
+  font-size: .82rem; color: #6b7280;
+}
+.map-footer a { color: #6366f1; font-weight: 600; text-decoration: none; }
+.map-footer a:hover { text-decoration: underline; }
+.desc-text { color: #4b5563; line-height: 1.75; font-size: .95rem; }
+.page-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 24px; flex-wrap: wrap; gap: 12px; }
+.page-header h2 { font-weight: 800; color: #0f172a; margin: 0; font-size: 1.4rem; }
+.btn-back { background: #f1f5f9; color: #374151; border: 0; border-radius: 10px; padding: 9px 18px; font-weight: 600; font-size: .88rem; }
+.btn-edit { background: #fef3c7; color: #92400e; border: 0; border-radius: 10px; padding: 9px 18px; font-weight: 700; font-size: .88rem; }
+.btn-del { background: #fee2e2; color: #991b1b; border: 0; border-radius: 10px; padding: 9px 18px; font-weight: 700; font-size: .88rem; }
+.divider { border: 0; border-top: 1px solid #f1f5f9; margin: 20px 0; }
+</style>
+{% endblock %}
+
+{% block body %}
+<div class="content">
+  <div class="container-fluid tour-show-wrap">
+
+    {# ── Page header ── #}
+    <div class="page-header">
+      <h2><i class="fas fa-map-marked-alt me-2" style="color:#6366f1;"></i>Tour Details</h2>
+      <div class="d-flex gap-2 flex-wrap">
+        <a href="{{ path('app_tour_index') }}" class="btn btn-back">
+          <i class="fas fa-arrow-left me-1"></i> Back
+        </a>
+        <a href="{{ path('app_tour_edit', {'id': tour.id}) }}" class="btn btn-edit">
+          <i class="fas fa-edit me-1"></i> Edit
+        </a>
+        {{ include('BackOffice/tour/_delete_form.html.twig', { tour: tour }) }}
+      </div>
+    </div>
+
+    <div class="row g-4">
+
+      {# ── LEFT: main info ── #}
+      <div class="col-lg-8">
+        <div class="detail-card">
+
+          {# Title + status #}
+          <div class="dc-header">
+            <div>
+              <h3 class="dc-title">{{ tour.title }}</h3>
+              {% if tour.isActive %}
+                <span class="badge-active"><i class="fas fa-check-circle me-1"></i>Active</span>
+              {% else %}
+                <span class="badge-inactive"><i class="fas fa-times-circle me-1"></i>Inactive</span>
+              {% endif %}
+            </div>
+            <div style="font-size:.82rem;color:#94a3b8;text-align:right;flex-shrink:0;">
+              {% if tour.createdAt %}
+                Created<br><strong style="color:#374151;">{{ tour.createdAt|date('d M Y') }}</strong>
+              {% endif %}
+            </div>
+          </div>
+
+          <div class="dc-body">
+
+            {# Stats grid #}
+            <div class="stat-row">
+              <div class="stat-box">
+                <div class="sb-label">Price</div>
+                <div class="sb-val">{{ tour.price }} TND</div>
+              </div>
+              <div class="stat-box" style="border-color:#10b981;">
+                <div class="sb-label">Duration</div>
+                <div class="sb-val">{{ tour.duration }} day{{ tour.duration != 1 ? 's' : '' }}</div>
+              </div>
+              <div class="stat-box" style="border-color:#f59e0b;">
+                <div class="sb-label">Location</div>
+                <div class="sb-val">{{ tour.location }}</div>
+              </div>
+              <div class="stat-box" style="border-color:#a78bfa;">
+                <div class="sb-label">Views</div>
+                <div class="sb-val">{{ tour.views ?? 0 }}</div>
+              </div>
+            </div>
+
+            {# Description #}
+            <div class="section-title"><i class="fas fa-align-left"></i> Description</div>
+            <p class="desc-text">{{ tour.description ?: 'No description provided.' }}</p>
+
+            <hr class="divider">
+
+            {# Schedules #}
+            <div class="section-title"><i class="fas fa-clock"></i> Schedules</div>
+            {% if tour.schedules|length > 0 %}
+              {% for schedule in tour.schedules %}
+                <span class="schedule-tag">
+                  <i class="fas fa-clock" style="font-size:.75rem;"></i>
+                  {{ schedule.startTime|date('H:i') }} — {{ schedule.endTime|date('H:i') }}
+                </span>
+              {% endfor %}
+            {% else %}
+              <p class="text-muted" style="font-size:.9rem;">No schedules set.</p>
+            {% endif %}
+
+            {# Map #}
+            {% if tour.locationLat and tour.locationLng %}
+            <hr class="divider">
+            <div class="section-title"><i class="fas fa-map-marker-alt"></i> Tour Location</div>
+            <div id="tourAdminMap"></div>
+            <div class="map-footer">
+              <span><i class="fas fa-map-pin me-1"></i>{{ tour.location }}</span>
+              <a href="https://www.google.com/maps?q={{ tour.locationLat }},{{ tour.locationLng }}"
+                 target="_blank" rel="noopener">
+                Open in Google Maps ↗
+              </a>
+            </div>
+            {% else %}
+            <hr class="divider">
+            <div class="section-title"><i class="fas fa-map-marker-alt"></i> Tour Location</div>
+            <div style="background:#f8fafc;border-radius:12px;padding:18px;text-align:center;color:#94a3b8;border:2px dashed #e5e7eb;">
+              <i class="fas fa-map-marker-alt" style="font-size:1.5rem;color:#c7d2fe;display:block;margin-bottom:6px;"></i>
+              <span style="font-size:.88rem;">No coordinates set. Add <strong>locationLat</strong> and <strong>locationLng</strong> in edit to show the map.</span>
+            </div>
+            {% endif %}
+
+          </div>
+        </div>
+      </div>
+
+      {# ── RIGHT: photos ── #}
+      <div class="col-lg-4">
+        <div class="detail-card">
+          <div class="dc-body">
+            <div class="section-title"><i class="fas fa-images"></i> Photos</div>
+            {% if tour.photos|length > 0 %}
+              <div class="photo-grid">
+                {% for photo in tour.photos %}
+                  {% if photo.image %}
+                    <img src="{{ asset('uploads/tours/' ~ photo.image) }}" alt="Tour photo">
+                  {% endif %}
+                {% endfor %}
+              </div>
+            {% else %}
+              <div style="text-align:center;padding:32px;color:#94a3b8;">
+                <i class="fas fa-image" style="font-size:2.5rem;color:#c7d2fe;display:block;margin-bottom:8px;"></i>
+                No photos uploaded
+              </div>
+            {% endif %}
+          </div>
+        </div>
+
+        {# Quick info card #}
+        <div class="detail-card mt-4">
+          <div class="dc-body">
+            <div class="section-title"><i class="fas fa-info-circle"></i> Quick Info</div>
+            <table style="width:100%;font-size:.9rem;">
+              <tr>
+                <td style="padding:7px 0;color:#6b7280;width:50%;">Category</td>
+                <td style="padding:7px 0;font-weight:600;color:#0f172a;">{{ tour.category ? tour.category.name : '—' }}</td>
+              </tr>
+              <tr>
+                <td style="padding:7px 0;color:#6b7280;border-top:1px solid #f1f5f9;">Guide</td>
+                <td style="padding:7px 0;font-weight:600;color:#0f172a;border-top:1px solid #f1f5f9;">
+                  {{ tour.guide ? (tour.guide.firstName ~ ' ' ~ tour.guide.lastName) : '—' }}
+                </td>
+              </tr>
+              {% if tour.locationLat and tour.locationLng %}
+              <tr>
+                <td style="padding:7px 0;color:#6b7280;border-top:1px solid #f1f5f9;">Coordinates</td>
+                <td style="padding:7px 0;font-weight:600;color:#0f172a;border-top:1px solid #f1f5f9;font-size:.82rem;">
+                  {{ tour.locationLat }}, {{ tour.locationLng }}
+                </td>
+              </tr>
+              {% endif %}
+              <tr>
+                <td style="padding:7px 0;color:#6b7280;border-top:1px solid #f1f5f9;">Created</td>
+                <td style="padding:7px 0;font-weight:600;color:#0f172a;border-top:1px solid #f1f5f9;">
+                  {{ tour.createdAt ? tour.createdAt|date('d M Y') : '—' }}
+                </td>
+              </tr>
+            </table>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block javascripts %}
+{{ parent() }}
+{% if tour.locationLat and tour.locationLng %}
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  var lat  = {{ tour.locationLat }};
+  var lng  = {{ tour.locationLng }};
+  var name = {{ tour.title|json_encode|raw }};
+  var loc  = {{ tour.location|json_encode|raw }};
+
+  var map = L.map('tourAdminMap', { scrollWheelZoom: false }).setView([lat, lng], 13);
+
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
+    maxZoom: 19,
+  }).addTo(map);
+
+  var icon = L.divIcon({
+    html: '<div style="background:linear-gradient(135deg,#6366f1,#4f46e5);width:34px;height:34px;border-radius:50% 50% 50% 4px;transform:rotate(-45deg);border:3px solid #fff;box-shadow:0 3px 10px rgba(99,102,241,.5);"></div>',
+    iconSize:   [34, 34],
+    iconAnchor: [17, 34],
+    popupAnchor:[0, -36],
+    className:  '',
+  });
+
+  L.marker([lat, lng], { icon: icon })
+   .addTo(map)
+   .bindPopup(
+     '<strong>' + name + '</strong><br>' +
+     '<span style="color:#6b7280;font-size:.85rem;">' + loc + '</span>',
+     { maxWidth: 220, closeButton: false }
+   )
+   .openPopup();
+});
+</script>
+{% endif %}
+{% endblock %}

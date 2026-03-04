@@ -1,0 +1,315 @@
+{% extends 'BackOffice/guide/base_guide.html.twig' %}
+
+{% block title %}My Availability{% endblock %}
+{% block page_title %}My Availability{% endblock %}
+{% block breadcrumb %}Manage your calendar{% endblock %}
+
+{% block stylesheets %}
+<link href="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.10/index.global.min.css" rel="stylesheet">
+<style>
+.avail-wrap{background:#fff;border-radius:16px;padding:28px;box-shadow:0 2px 12px rgba(15,23,42,.06);}
+.avail-legend{display:flex;gap:16px;flex-wrap:wrap;margin-bottom:20px;}
+.avail-legend .leg-item{display:flex;align-items:center;gap:6px;font-size:.85rem;color:#374151;}
+.avail-legend .leg-dot{width:12px;height:12px;border-radius:3px;flex-shrink:0;}
+/* FullCalendar overrides */
+.fc .fc-toolbar-title{font-size:1.1rem;font-weight:800;color:#0f172a;}
+.fc .fc-button-primary{background:#6366f1!important;border-color:#6366f1!important;border-radius:8px!important;font-weight:600!important;}
+.fc .fc-button-primary:hover{background:#4f46e5!important;border-color:#4f46e5!important;}
+.fc .fc-button-primary:disabled{background:#a5b4fc!important;border-color:#a5b4fc!important;}
+.fc .fc-daygrid-day-number{font-weight:600;color:#374151;}
+.fc .fc-day-today{background:#f5f3ff!important;}
+.fc-event{cursor:pointer;border-radius:6px!important;font-size:.82rem!important;padding:2px 6px!important;}
+/* Modal */
+#slotModal .modal-content{border-radius:16px;border:0;box-shadow:0 20px 60px rgba(15,23,42,.18);}
+#slotModal .modal-header{border-bottom:1px solid #f1f5f9;padding:20px 24px;}
+#slotModal .modal-title{font-weight:800;color:#0f172a;}
+#slotModal .modal-body{padding:24px;}
+#slotModal .modal-footer{border-top:1px solid #f1f5f9;padding:16px 24px;}
+.form-control{border-radius:10px;border:1px solid #e5e7eb;}
+.form-control:focus{border-color:#6366f1;box-shadow:0 0 0 3px rgba(99,102,241,.15);}
+.btn-save{background:linear-gradient(135deg,#6366f1,#4f46e5);border:0;border-radius:10px;padding:9px 24px;font-weight:700;color:#fff;}
+.btn-save:hover{opacity:.9;color:#fff;}
+/* Toast */
+#av-toast-wrap{position:fixed;top:18px;right:18px;z-index:99999;display:flex;flex-direction:column;gap:10px;width:300px;pointer-events:none;}
+.av-toast{pointer-events:all;display:flex;align-items:center;gap:10px;padding:12px 16px;border-radius:10px;font-size:.9rem;font-weight:500;color:#fff;box-shadow:0 4px 18px rgba(0,0,0,.18);animation:avIn .2s ease;line-height:1.4;}
+.av-toast.t-success{background:#276749;}
+.av-toast.t-danger{background:#e53e3e;}
+.av-toast .t-msg{flex:1;}
+.av-toast .t-x{background:transparent;border:0;color:rgba(255,255,255,.75);font-size:1.1rem;cursor:pointer;padding:0;}
+@keyframes avIn{from{opacity:0;transform:translateX(20px);}to{opacity:1;transform:translateX(0);}}
+@keyframes avOut{from{opacity:1;}to{opacity:0;transform:translateX(20px);}}
+</style>
+{% endblock %}
+
+{% block body %}
+
+<div id="av-toast-wrap"></div>
+
+<div class="avail-wrap">
+
+  {# Header + Add button #}
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+      <h4 style="font-weight:800;color:#0f172a;margin-bottom:4px;">Availability Calendar</h4>
+      <p class="text-muted mb-0" style="font-size:.9rem;">Click a date to add a slot · Click a slot to edit or delete</p>
+    </div>
+    <button class="btn btn-save" id="btnAddSlot">
+      <i class="bx bx-plus me-1"></i> Add Slot
+    </button>
+  </div>
+
+  {# Legend #}
+  <div class="avail-legend">
+    <div class="leg-item"><div class="leg-dot" style="background:#d1fae5;border:1px solid #10b981;"></div> Available</div>
+    <div class="leg-item"><div class="leg-dot" style="background:#fef3c7;border:1px solid #f59e0b;"></div> Marked Unavailable</div>
+    <div class="leg-item"><div class="leg-dot" style="background:#fee2e2;border:1px solid #ef4444;"></div> Full (no spots)</div>
+  </div>
+
+  {# Calendar #}
+  <div id="availabilityCalendar"></div>
+
+</div>
+
+{# ── Slot Modal ── #}
+<div class="modal fade" id="slotModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="slotModalTitle">Add Availability Slot</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+
+        <div class="row g-3">
+          <div class="col-12">
+            <label class="form-label fw-semibold">Date <span style="color:#ef4444;">*</span></label>
+            <input type="date" id="slotDate" class="form-control" required>
+          </div>
+          <div class="col-6">
+            <label class="form-label fw-semibold">Start Time <span style="color:#ef4444;">*</span></label>
+            <input type="time" id="slotStart" class="form-control" required>
+          </div>
+          <div class="col-6">
+            <label class="form-label fw-semibold">End Time <span style="color:#ef4444;">*</span></label>
+            <input type="time" id="slotEnd" class="form-control" required>
+          </div>
+          <div class="col-6">
+            <label class="form-label fw-semibold">Max People <span style="color:#ef4444;">*</span></label>
+            <input type="number" id="slotMaxPeople" class="form-control" min="1" max="100" value="10" required>
+          </div>
+          <div class="col-6">
+            <label class="form-label fw-semibold">Status</label>
+            <select id="slotAvailable" class="form-select" style="border-radius:10px;">
+              <option value="1">✅ Available</option>
+              <option value="0">⛔ Unavailable (busy day)</option>
+            </select>
+          </div>
+        </div>
+
+        {# Show remaining spots info when editing #}
+        <div id="slotInfo" class="mt-3 d-none">
+          <div style="background:#f8fafc;border-radius:10px;padding:12px 16px;font-size:.88rem;color:#374151;">
+            <strong>Bookings:</strong> <span id="slotBookedInfo">—</span>
+          </div>
+        </div>
+
+      </div>
+      <div class="modal-footer">
+        <button type="button" id="btnDeleteSlot" class="btn btn-sm btn-danger me-auto d-none" style="border-radius:10px;">
+          <i class="bx bx-trash me-1"></i> Delete Slot
+        </button>
+        <button type="button" class="btn btn-light px-4" data-bs-dismiss="modal" style="border-radius:10px;">Cancel</button>
+        <button type="button" class="btn btn-save" id="btnSaveSlot">
+          <i class="bx bx-save me-1"></i> Save
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+{% endblock %}
+
+{% block javascripts %}
+<script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.10/index.global.min.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+
+  // ── Toast ──────────────────────────────────────────────────────────────────
+  var wrap = document.getElementById('av-toast-wrap');
+  function toast(msg, type) {
+    type = type || 'success';
+    var t = document.createElement('div');
+    t.className = 'av-toast t-' + type;
+    t.innerHTML = '<span class="t-msg">'+msg+'</span><button class="t-x">&times;</button>';
+    wrap.appendChild(t);
+    t.querySelector('.t-x').addEventListener('click', function(){ dismiss(t); });
+    setTimeout(function(){ dismiss(t); }, 4000);
+  }
+  function dismiss(t){ t.style.animation='avOut .2s ease forwards'; setTimeout(function(){t.remove();},220); }
+
+  // ── Modal setup ────────────────────────────────────────────────────────────
+  var modalEl   = document.getElementById('slotModal');
+  var bsModal   = new bootstrap.Modal(modalEl);
+  var editingId = null;
+
+  var slotDate      = document.getElementById('slotDate');
+  var slotStart     = document.getElementById('slotStart');
+  var slotEnd       = document.getElementById('slotEnd');
+  var slotMaxPeople = document.getElementById('slotMaxPeople');
+  var slotAvailable = document.getElementById('slotAvailable');
+  var slotInfo      = document.getElementById('slotInfo');
+  var slotBookedInfo= document.getElementById('slotBookedInfo');
+  var btnDelete     = document.getElementById('btnDeleteSlot');
+  var modalTitle    = document.getElementById('slotModalTitle');
+
+  function resetModal(date) {
+    editingId = null;
+    modalTitle.textContent = 'Add Availability Slot';
+    slotDate.value       = date || '';
+    slotStart.value      = '09:00';
+    slotEnd.value        = '17:00';
+    slotMaxPeople.value  = '10';
+    slotAvailable.value  = '1';
+    slotInfo.classList.add('d-none');
+    btnDelete.classList.add('d-none');
+  }
+
+  function openForEdit(id) {
+    fetch('/guide/availability/' + id)
+      .then(function(r){ return r.json(); })
+      .then(function(d) {
+        if (d.error) { toast(d.error, 'danger'); return; }
+        editingId = id;
+        modalTitle.textContent   = 'Edit Availability Slot';
+        slotDate.value           = d.date;
+        slotStart.value          = d.startTime;
+        slotEnd.value            = d.endTime;
+        slotMaxPeople.value      = d.maxPeople;
+        slotAvailable.value      = d.isAvailable ? '1' : '0';
+
+        var bookedPeople = d.maxPeople - d.remaining;
+        slotBookedInfo.textContent = bookedPeople + ' people booked / ' + d.maxPeople + ' max · ' + d.remaining + ' spots left';
+        slotInfo.classList.remove('d-none');
+        btnDelete.classList.remove('d-none');
+        bsModal.show();
+      })
+      .catch(function(){ toast('Failed to load slot.', 'danger'); });
+  }
+
+  // ── Add slot button ────────────────────────────────────────────────────────
+  document.getElementById('btnAddSlot').addEventListener('click', function () {
+    var today = new Date().toISOString().split('T')[0];
+    resetModal(today);
+    bsModal.show();
+  });
+
+  // ── Save slot ──────────────────────────────────────────────────────────────
+  document.getElementById('btnSaveSlot').addEventListener('click', function () {
+    var payload = {
+      date:        slotDate.value,
+      startTime:   slotStart.value,
+      endTime:     slotEnd.value,
+      maxPeople:   parseInt(slotMaxPeople.value),
+      isAvailable: slotAvailable.value === '1',
+    };
+
+    var url    = editingId ? '/guide/availability/' + editingId : '/guide/availability/create';
+    var method = editingId ? 'PUT' : 'POST';
+
+    fetch(url, {
+      method:  method,
+      headers: { 'Content-Type': 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
+      body:    JSON.stringify(payload),
+    })
+    .then(function(r){ return r.json(); })
+    .then(function(d) {
+      if (d.error) { toast(d.error, 'danger'); return; }
+      toast(editingId ? '✓ Slot updated!' : '✓ Slot added!', 'success');
+      bsModal.hide();
+      calendar.refetchEvents();
+    })
+    .catch(function(){ toast('Save failed. Try again.', 'danger'); });
+  });
+
+  // ── Delete slot ────────────────────────────────────────────────────────────
+  document.getElementById('btnDeleteSlot').addEventListener('click', function () {
+    if (!editingId) return;
+    if (!confirm('Delete this availability slot?')) return;
+
+    fetch('/guide/availability/' + editingId, {
+      method:  'DELETE',
+      headers: { 'X-Requested-With': 'XMLHttpRequest' },
+    })
+    .then(function(r){ return r.json(); })
+    .then(function(d) {
+      if (d.error) { toast(d.error, 'danger'); return; }
+      toast('✓ Slot deleted.', 'success');
+      bsModal.hide();
+      calendar.refetchEvents();
+    })
+    .catch(function(){ toast('Delete failed.', 'danger'); });
+  });
+
+  // ── FullCalendar init ──────────────────────────────────────────────────────
+  var calEl = document.getElementById('availabilityCalendar');
+  var calendar = new FullCalendar.Calendar(calEl, {
+    initialView: 'dayGridMonth',
+    headerToolbar: {
+      left:   'prev,next today',
+      center: 'title',
+      right:  'dayGridMonth,timeGridWeek,listMonth',
+    },
+    height: 'auto',
+    events: '/guide/availability/events',
+    eventTimeFormat: { hour: '2-digit', minute: '2-digit', hour12: false },
+
+    // Click empty date → open add modal pre-filled
+    dateClick: function (info) {
+      var today = new Date().toISOString().split('T')[0];
+      if (info.dateStr < today) {
+        toast('Cannot add availability in the past.', 'danger');
+        return;
+      }
+      resetModal(info.dateStr);
+      bsModal.show();
+    },
+
+    // Click event → open edit modal
+    eventClick: function (info) {
+      openForEdit(info.event.id);
+    },
+
+    // Drag to reschedule
+    editable: true,
+    eventDrop: function (info) {
+      var newDate = info.event.startStr.split('T')[0];
+      var today   = new Date().toISOString().split('T')[0];
+      if (newDate < today) {
+        toast('Cannot move slot to the past.', 'danger');
+        info.revert();
+        return;
+      }
+
+      var id      = info.event.id;
+      var startH  = info.event.start ? info.event.start.toTimeString().slice(0,5) : '09:00';
+      var endH    = info.event.end   ? info.event.end.toTimeString().slice(0,5)   : '17:00';
+
+      fetch('/guide/availability/' + id, {
+        method:  'PUT',
+        headers: { 'Content-Type': 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
+        body:    JSON.stringify({ date: newDate, startTime: startH, endTime: endH }),
+      })
+      .then(function(r){ return r.json(); })
+      .then(function(d) {
+        if (d.error) { toast(d.error, 'danger'); info.revert(); return; }
+        toast('✓ Slot moved!', 'success');
+      })
+      .catch(function(){ info.revert(); toast('Move failed.', 'danger'); });
+    },
+  });
+
+  calendar.render();
+
+});
+</script>
+{% endblock %}

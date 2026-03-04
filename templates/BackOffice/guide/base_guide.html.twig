@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Guide Dashboard{% endblock %} — VoyagePlatform</title>
+
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+  <link href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css" rel="stylesheet">
+
+  <style>
+    :root {
+      --brand:   #4f46e5;
+      --brand2:  #7c3aed;
+      --sidebar: #0f172a;
+      --sidebar-hover: #1e293b;
+      --sidebar-active: rgba(99,102,241,.18);
+      --sidebar-w: 240px;
+      --topbar-h: 60px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Segoe UI', sans-serif; background: #f8fafc; color: #1e293b; display: flex; min-height: 100vh; }
+
+    /* ── Sidebar ── */
+    .g-sidebar {
+      width: var(--sidebar-w);
+      background: var(--sidebar);
+      display: flex;
+      flex-direction: column;
+      position: fixed;
+      top: 0; left: 0; bottom: 0;
+      z-index: 100;
+      transition: transform .25s ease;
+    }
+
+    .g-sidebar .brand {
+      padding: 20px 20px 16px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      border-bottom: 1px solid rgba(255,255,255,.07);
+    }
+    .g-sidebar .brand i { font-size: 1.6rem; color: #818cf8; }
+    .g-sidebar .brand span { font-size: 1rem; font-weight: 800; color: #fff; }
+
+    /* Guide avatar block */
+    .g-sidebar .guide-info {
+      padding: 18px 20px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      border-bottom: 1px solid rgba(255,255,255,.07);
+    }
+    .g-sidebar .guide-info img,
+    .g-sidebar .guide-info .g-avatar {
+      width: 40px; height: 40px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 2px solid rgba(255,255,255,.2);
+      flex-shrink: 0;
+    }
+    .g-sidebar .guide-info .g-avatar {
+      background: rgba(255,255,255,.1);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.2rem; color: #a5b4fc;
+    }
+    .g-sidebar .guide-info .g-name { font-size: .88rem; font-weight: 700; color: #fff; }
+    .g-sidebar .guide-info .g-role { font-size: .75rem; color: #94a3b8; }
+
+    /* Nav items */
+    .g-nav { flex: 1; padding: 12px 0; overflow-y: auto; }
+    .g-nav-section { padding: 14px 20px 6px; font-size: .7rem; font-weight: 700; color: #475569; text-transform: uppercase; letter-spacing: .08em; }
+
+    .g-nav a {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 20px;
+      color: #94a3b8;
+      text-decoration: none;
+      font-size: .9rem;
+      font-weight: 500;
+      border-radius: 0;
+      transition: background .15s, color .15s;
+      position: relative;
+    }
+    .g-nav a i { font-size: 1.2rem; flex-shrink: 0; }
+    .g-nav a:hover { background: var(--sidebar-hover); color: #e2e8f0; }
+    .g-nav a.active {
+      background: var(--sidebar-active);
+      color: #818cf8;
+      border-right: 3px solid #6366f1;
+    }
+
+    /* Badge for unread messages */
+    .g-nav .g-badge {
+      margin-left: auto;
+      background: #ef4444;
+      color: #fff;
+      font-size: .7rem;
+      font-weight: 700;
+      border-radius: 20px;
+      padding: 2px 7px;
+      min-width: 20px;
+      text-align: center;
+    }
+
+    /* Logout at bottom */
+    .g-sidebar .g-logout {
+      padding: 16px 20px;
+      border-top: 1px solid rgba(255,255,255,.07);
+    }
+    .g-sidebar .g-logout a {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: #f87171;
+      text-decoration: none;
+      font-size: .9rem;
+      font-weight: 600;
+      padding: 8px 12px;
+      border-radius: 10px;
+      transition: background .15s;
+    }
+    .g-sidebar .g-logout a:hover { background: rgba(248,113,113,.1); }
+
+    /* ── Main content ── */
+    .g-main {
+      margin-left: var(--sidebar-w);
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+    }
+
+    /* Top bar */
+    .g-topbar {
+      height: var(--topbar-h);
+      background: #fff;
+      border-bottom: 1px solid #e2e8f0;
+      display: flex;
+      align-items: center;
+      padding: 0 28px;
+      gap: 14px;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+    .g-topbar .g-page-title { font-weight: 800; font-size: 1.05rem; color: #0f172a; }
+    .g-topbar .g-breadcrumb { font-size: .82rem; color: #94a3b8; margin-left: 8px; }
+    .g-topbar .ms-auto { margin-left: auto !important; }
+    .g-topbar .g-date { font-size: .85rem; color: #64748b; }
+
+    /* Page body */
+    .g-content { padding: 28px; flex: 1; }
+
+    /* Mobile toggle */
+    .g-menu-toggle {
+      display: none;
+      background: transparent;
+      border: 0;
+      font-size: 1.4rem;
+      color: #0f172a;
+      cursor: pointer;
+    }
+
+    @media (max-width: 768px) {
+      .g-sidebar { transform: translateX(-100%); }
+      .g-sidebar.open { transform: translateX(0); }
+      .g-main { margin-left: 0; }
+      .g-menu-toggle { display: block; }
+    }
+  </style>
+
+  {% block stylesheets %}{% endblock %}
+</head>
+<body>
+
+{# ════════════════════════════════
+   SIDEBAR
+════════════════════════════════ #}
+<aside class="g-sidebar" id="guideSidebar">
+
+  {# Brand #}
+  <div class="brand">
+    <i class="bx bx-compass"></i>
+    <span>VoyagePlatform</span>
+  </div>
+
+  {# Guide info #}
+  <div class="guide-info">
+    {% if app.user is defined and app.user and app.user.photo %}
+      <img src="{{ asset('uploads/guides/' ~ app.user.photo) }}" alt="Photo">
+    {% else %}
+      <div class="g-avatar"><i class="bx bx-user"></i></div>
+    {% endif %}
+    <div>
+      {% if app.user is defined and app.user %}
+        <div class="g-name">{{ app.user.firstName }} {{ app.user.lastName }}</div>
+      {% endif %}
+      <div class="g-role">Guide</div>
+    </div>
+  </div>
+
+  {# Navigation #}
+  <nav class="g-nav">
+
+    <div class="g-nav-section">Main</div>
+
+    <a href="{{ path('guide_dashboard') }}"
+       class="{{ app.request.attributes.get('_route') == 'guide_dashboard' ? 'active' : '' }}">
+      <i class="bx bxs-dashboard"></i>
+      Dashboard
+    </a>
+
+    <a href="{{ path('guide_availability_index') }}"
+       class="{{ app.request.attributes.get('_route') starts with 'guide_availability' ? 'active' : '' }}">
+      <i class="bx bx-calendar"></i>
+      My Availability
+    </a>
+
+    <a href="{{ path('guide_bookings') }}"
+       class="{{ app.request.attributes.get('_route') == 'guide_bookings' ? 'active' : '' }}">
+      <i class="bx bx-list-check"></i>
+      My Bookings
+      {# TODO: show badge when pending bookings exist #}
+    </a>
+
+    <div class="g-nav-section">Communication</div>
+
+    <a href="{{ path('guide_messages') }}"
+       class="{{ app.request.attributes.get('_route') == 'guide_messages' ? 'active' : '' }}">
+      <i class="bx bx-message-dots"></i>
+      Messages
+      {# unread badge — controller passes unreadCount #}
+      {% if unreadCount is defined and unreadCount > 0 %}
+        <span class="g-badge">{{ unreadCount }}</span>
+      {% endif %}
+    </a>
+
+    <div class="g-nav-section">Account</div>
+
+    <a href="{{ path('guide_profile') }}"
+       class="{{ app.request.attributes.get('_route') == 'guide_profile' ? 'active' : '' }}">
+      <i class="bx bx-user-circle"></i>
+      My Profile
+    </a>
+
+  </nav>
+
+  {# Logout #}
+  <div class="g-logout">
+    <a href="{{ path('guide_logout') }}">
+      <i class="bx bx-log-out"></i>
+      Logout
+    </a>
+  </div>
+
+</aside>
+
+{# ════════════════════════════════
+   MAIN
+════════════════════════════════ #}
+<div class="g-main">
+
+  {# Top bar #}
+  <div class="g-topbar">
+    <button class="g-menu-toggle" onclick="document.getElementById('guideSidebar').classList.toggle('open')">
+      <i class="bx bx-menu"></i>
+    </button>
+    <span class="g-page-title">{% block page_title %}Dashboard{% endblock %}</span>
+    <span class="g-breadcrumb">{% block breadcrumb %}{% endblock %}</span>
+    <div class="ms-auto g-date">
+      <i class="bx bx-calendar me-1"></i>
+      {{ "now"|date("d M Y") }}
+    </div>
+  </div>
+
+  {# Page content #}
+  <div class="g-content">
+    {% block body %}{% endblock %}
+  </div>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+{% block javascripts %}{% endblock %}
+
+</body>
+</html>

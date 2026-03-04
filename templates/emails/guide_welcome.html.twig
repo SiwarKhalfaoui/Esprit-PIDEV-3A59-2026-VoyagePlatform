@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Welcome to VoyagePlatform</title>
+</head>
+<body style="margin:0;padding:0;background:#f1f5f9;font-family:Arial,Helvetica,sans-serif;">
+
+  <table width="100%" cellpadding="0" cellspacing="0" style="background:#f1f5f9;padding:40px 0;">
+    <tr>
+      <td align="center">
+        <table width="600" cellpadding="0" cellspacing="0" style="max-width:600px;width:100%;border-radius:16px;overflow:hidden;box-shadow:0 8px 32px rgba(15,23,42,.10);">
+
+          {# ── Header ── #}
+          <tr>
+            <td style="background:linear-gradient(135deg,#6366f1,#4f46e5);padding:36px 40px;text-align:center;">
+              <h1 style="margin:0;color:#fff;font-size:26px;font-weight:800;letter-spacing:-0.5px;">
+                🌍 VoyagePlatform
+              </h1>
+              <p style="margin:8px 0 0;color:rgba(255,255,255,.80);font-size:15px;">
+                Your Guide Account is Ready
+              </p>
+            </td>
+          </tr>
+
+          {# ── Body ── #}
+          <tr>
+            <td style="background:#ffffff;padding:36px 40px;">
+
+              <p style="margin:0 0 20px;color:#0f172a;font-size:16px;line-height:1.6;">
+                Hello <strong>{{ guide.firstName }} {{ guide.lastName }}</strong>,
+              </p>
+
+              <p style="margin:0 0 24px;color:#475569;font-size:15px;line-height:1.7;">
+                Welcome to <strong>VoyagePlatform</strong>! Your guide account has been created by the admin.
+                Here are your login credentials:
+              </p>
+
+              {# ── Credentials box ── #}
+              <table width="100%" cellpadding="0" cellspacing="0" style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;margin-bottom:28px;">
+                <tr>
+                  <td style="padding:20px 24px;">
+                    <table width="100%" cellpadding="0" cellspacing="0">
+                      <tr>
+                        <td style="padding:8px 0;border-bottom:1px solid #e2e8f0;">
+                          <span style="color:#6b7280;font-size:13px;font-weight:600;text-transform:uppercase;letter-spacing:.5px;">Username</span><br>
+                          <span style="color:#0f172a;font-size:16px;font-weight:700;font-family:monospace;">{{ username }}</span>
+                        </td>
+                      </tr>
+                      <tr>
+                        <td style="padding:8px 0;border-bottom:1px solid #e2e8f0;">
+                          <span style="color:#6b7280;font-size:13px;font-weight:600;text-transform:uppercase;letter-spacing:.5px;">Email</span><br>
+                          <span style="color:#0f172a;font-size:16px;font-weight:700;">{{ guide.email }}</span>
+                        </td>
+                      </tr>
+                      <tr>
+                        <td style="padding:8px 0 0;">
+                          <span style="color:#6b7280;font-size:13px;font-weight:600;text-transform:uppercase;letter-spacing:.5px;">Login URL</span><br>
+                          <a href="{{ loginUrl }}" style="color:#6366f1;font-size:15px;font-weight:600;text-decoration:none;">{{ loginUrl }}</a>
+                        </td>
+                      </tr>
+                    </table>
+                  </td>
+                </tr>
+              </table>
+
+              {# ── CTA Button ── #}
+              <table width="100%" cellpadding="0" cellspacing="0" style="margin-bottom:28px;">
+                <tr>
+                  <td align="center">
+                    <a href="{{ loginUrl }}"
+                       style="display:inline-block;background:linear-gradient(135deg,#6366f1,#4f46e5);color:#fff;text-decoration:none;font-size:16px;font-weight:700;padding:14px 36px;border-radius:12px;letter-spacing:.3px;">
+                      Log in to your Dashboard →
+                    </a>
+                  </td>
+                </tr>
+              </table>
+
+              <p style="margin:0;color:#94a3b8;font-size:13px;line-height:1.6;">
+                If you didn't expect this email, please ignore it or contact the administrator.
+              </p>
+
+            </td>
+          </tr>
+
+          {# ── Footer ── #}
+          <tr>
+            <td style="background:#f8fafc;padding:20px 40px;text-align:center;border-top:1px solid #e2e8f0;">
+              <p style="margin:0;color:#94a3b8;font-size:12px;">
+                © {{ "now"|date("Y") }} VoyagePlatform · ESPRIT 2026 ·
+                <a href="{{ loginUrl }}" style="color:#6366f1;text-decoration:none;">Guide Portal</a>
+              </p>
+            </td>
+          </tr>
+
+        </table>
+      </td>
+    </tr>
+  </table>
+
+</body>
+</html>

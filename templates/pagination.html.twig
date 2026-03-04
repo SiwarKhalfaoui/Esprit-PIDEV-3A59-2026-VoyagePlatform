@@ -1,0 +1,56 @@
+{# templates/pagination.html.twig #}
+<div class="d-flex justify-content-center mt-4">
+  <ul class="pagination">
+
+    {# Previous #}
+    {% if previous is defined %}
+      <li class="page-item">
+        <a class="page-link"
+           href="{{ path(app.request.attributes.get('_route'), app.request.query.all|merge({'page': previous})) }}">
+          &laquo;
+        </a>
+      </li>
+    {% else %}
+      <li class="page-item disabled">
+        <span class="page-link">&laquo;</span>
+      </li>
+    {% endif %}
+
+    {# Page numbers #}
+    {% for page in pagesInRange %}
+      {% if page == current %}
+        <li class="page-item active">
+          <span class="page-link"
+                style="background:linear-gradient(135deg,#4f46e5,#7c3aed);border-color:#4f46e5;">
+            {{ page }}
+          </span>
+        </li>
+      {% else %}
+        <li class="page-item">
+          <a class="page-link"
+             href="{{ path(app.request.attributes.get('_route'), app.request.query.all|merge({'page': page})) }}">
+            {{ page }}
+          </a>
+        </li>
+      {% endif %}
+    {% endfor %}
+
+    {# Next #}
+    {% if next is defined %}
+      <li class="page-item">
+        <a class="page-link"
+           href="{{ path(app.request.attributes.get('_route'), app.request.query.all|merge({'page': next})) }}">
+          &raquo;
+        </a>
+      </li>
+    {% else %}
+      <li class="page-item disabled">
+        <span class="page-link">&raquo;</span>
+      </li>
+    {% endif %}
+
+  </ul>
+</div>
+<p class="text-center text-muted" style="font-size:.85rem;">
+  Page {{ current }} of {{ pageCount }} · {{ totalCount }} tours total
+</p>

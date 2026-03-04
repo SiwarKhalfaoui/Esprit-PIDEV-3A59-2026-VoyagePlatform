@@ -1,42 +1,77 @@
-{% extends 'base.html.twig' %}
+{% extends 'base_admin.html.twig' %}
 
-{% block title %}Trip{% endblock %}
+{% block title %}Détails du voyage{% endblock %}
 
 {% block body %}
-    <h1>Trip</h1>
 
-    <table class="table">
-        <tbody>
-            <tr>
-                <th>Id</th>
-                <td>{{ trip.id }}</td>
-            </tr>
-            <tr>
-                <th>Destination</th>
-                <td>{{ trip.destination }}</td>
-            </tr>
-            <tr>
-                <th>Price</th>
-                <td>{{ trip.price }}</td>
-            </tr>
-            <tr>
-                <th>StartDate</th>
-                <td>{{ trip.startDate ? trip.startDate|date('Y-m-d H:i:s') : '' }}</td>
-            </tr>
-            <tr>
-                <th>EndDate</th>
-                <td>{{ trip.endDate ? trip.endDate|date('Y-m-d H:i:s') : '' }}</td>
-            </tr>
-            <tr>
-                <th>Description</th>
-                <td>{{ trip.description }}</td>
-            </tr>
-        </tbody>
-    </table>
+<div class="content-header">
+    <div class="container-fluid">
+        <h1 class="m-0">Détails du voyage</h1>
+    </div>
+</div>
 
-    <a href="{{ path('app_trip_index') }}">back to list</a>
+<section class="content">
+    <div class="container-fluid">
 
-    <a href="{{ path('app_trip_edit', {'id': trip.id}) }}">edit</a>
+        <div class="card">
+            <div class="card-header">
+                <h3 class="card-title">
+                    <i class="fas fa-map"></i> Informations
+                </h3>
+            </div>
 
-    {{ include('trip/_delete_form.html.twig') }}
+            <div class="card-body">
+
+                <table class="table table-bordered">
+                    <tbody>
+                        <tr>
+                            <th style="width:200px;">ID</th>
+                            <td>{{ trip.id }}</td>
+                        </tr>
+
+                        <tr>
+                            <th>Destination</th>
+                            <td>{{ trip.destination }}</td>
+                        </tr>
+
+                        <tr>
+                            <th>Prix (DT)</th>
+                            <td>{{ trip.price }}</td>
+                        </tr>
+
+                        <tr>
+                            <th>Date début</th>
+                            <td>{{ trip.startDate ? trip.startDate|date('Y-m-d H:i') : '' }}</td>
+                        </tr>
+
+                        <tr>
+                            <th>Date fin</th>
+                            <td>{{ trip.endDate ? trip.endDate|date('Y-m-d H:i') : '' }}</td>
+                        </tr>
+
+                        <tr>
+                            <th>Description</th>
+                            <td>{{ trip.description }}</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <div class="mt-3 d-flex gap-3">
+                    <a href="{{ path('app_trip_index') }}" class="btn btn-secondary">
+                        <i class="fas fa-arrow-left"></i> Retour à la liste
+                    </a>
+
+                    <a href="{{ path('app_trip_edit', {'id': trip.id}) }}" class="btn btn-primary">
+                        <i class="fas fa-edit"></i> Modifier
+                    </a>
+
+                    {{ include('trip/_delete_form.html.twig') }}
+
+                </div>
+            </div>
+        </div>
+
+    </div>
+</section>
+
 {% endblock %}

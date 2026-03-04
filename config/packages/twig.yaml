@@ -1,5 +1,7 @@
 twig:
     file_name_pattern: '*.twig'
+    form_themes:
+        - '@KarserRecaptcha3/Form/karser_recaptcha3_widget.html.twig'
 
 when@test:
     twig:

@@ -360,7 +360,7 @@ class ReservationController extends AbstractController
     /* ==========================================
        VIEW RESERVATION DETAILS
     ========================================== */
-    #[Route('/{id}', name: 'reservation_view', methods: ['GET'])]
+    #[Route('/{id}', name: 'reservation_view', methods: ['GET'], requirements: ['id' => '\\d+'])]
     #[IsGranted('ROLE_USER')]
     public function viewReservation(
         int $id,

@@ -58,9 +58,11 @@ class FavoriteACCOMController extends AbstractController
         $em->persist($user);
         $em->flush();
 
-        // Return Turbo Stream response (correct content-type)
-        return $this->render('FrontOffice/partials/_favorite_toggle_stream.html.twig', [
+        // Render template to string and return explicit TurboStreamResponse
+        $body = $this->renderView('FrontOffice/partials/_favorite_toggle_stream.html.twig', [
             'acc' => $accommodation,
-        ], new TurboStreamResponse());
+        ]);
+
+        return new TurboStreamResponse($body);
     }
 }

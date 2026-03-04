@@ -15,41 +15,32 @@ class ReservationType extends AbstractType
     public function buildForm(FormBuilderInterface $builder, array $options): void
     {
         $builder
-            // Relation vers Trip (utilise les enregistrements de la table trip)
             ->add('trip', EntityType::class, [
-                'class'        => Trip::class,
-                'choice_label' => 'destination',     // ce qui s'affiche dans la liste
-                'placeholder'  => 'Choisissez un voyage',
-                'label'        => 'Trip',
+                'class' => Trip::class,
+                'choice_label' => 'destination',
+                'placeholder' => 'Choisissez un voyage',
+                'label' => 'Voyage',
+                'attr' => ['data-field' => 'trip']
             ])
-
-            // Si plus tard tu ajoutes Hotel/Room :
-            // ->add('room', EntityType::class, [
-            //     'class' => Room::class,
-            //     'choice_label' => 'roomNumber',
-            //     'placeholder' => 'Choisissez une chambre',
-            // ])
-
             ->add('nbPersons', null, [
-                'label' => 'Nb persons',
-                'attr'  => ['min' => 1],
+                'label' => 'Nombre de personnes',
+                'attr' => [
+                    'min' => 1,
+                    'max' => 10,
+                    'placeholder' => 'Ex: 2',
+                    'data-field' => 'nbPersons'
+                ]
             ])
-
             ->add('paymentMethod', ChoiceType::class, [
-                'label'    => 'Payment method',
-                'choices'  => [
+                'label' => 'Mode de paiement',
+                'choices' => [
                     'Carte bancaire' => 'card',
-                    'PayPal'         => 'paypal',
-                    'Cash'           => 'cash',
+                    'PayPal' => 'paypal',
+                    'Espèces' => 'cash',
                 ],
                 'placeholder' => 'Choisissez un mode de paiement',
+                'attr' => ['data-field' => 'paymentMethod']
             ]);
-
-        // IMPORTANT : Ne PAS exposer ces champs ici (gérés côté serveur dans le contrôleur)
-        // - user
-        // - dateReservation
-        // - status
-        // - totalPrice
     }
 
     public function configureOptions(OptionsResolver $resolver): void

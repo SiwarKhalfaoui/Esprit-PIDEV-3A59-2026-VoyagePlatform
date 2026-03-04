@@ -11,14 +11,49 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 
+// ✅ Add these:
+use App\Model\TripSearch;
+use App\Form\TripSearchType;
+// If you plan to use KnpPaginator, uncomment the next line and inject it:
+// use Knp\Component\Pager\PaginatorInterface;
+
 #[Route('/trip')]
 final class TripController extends AbstractController
 {
     #[Route(name: 'app_trip_index', methods: ['GET'])]
-    public function index(TripRepository $tripRepository): Response
-    {
+    public function index(
+        Request $request,
+        TripRepository $tripRepository
+        // , PaginatorInterface $paginator // <- if using KnpPaginator
+    ): Response {
+        // Build search model and bind from GET
+        $search = new TripSearch();
+        $search->page = max(1, (int) $request->query->get('page', 1));
+
+        $form = $this->createForm(TripSearchType::class, $search, [
+            'method' => 'GET',
+        ]);
+        $form->handleRequest($request);
+
+        // Build filtered query
+        $qb = $tripRepository->createFilteredQueryBuilder($search);
+
+        // OPTION A: without paginator
+        $trips = $qb->getQuery()->getResult();
+
+        // OPTION B: with KnpPaginator (uncomment if installed)
+        /*
+        $pagination = $paginator->paginate(
+            $qb,             // Query|QueryBuilder
+            $search->page,   // current page
+            10               // per page
+        );
+        */
+
         return $this->render('trip/index.html.twig', [
-            'trips' => $tripRepository->findAll(),
+            'form'  => $form,     // so you can render the search form
+            'trips' => $trips,    // remove if you use pagination
+            // 'pagination' => $pagination, // uncomment if using paginator
         ]);
     }
 
@@ -33,6 +68,7 @@ final class TripController extends AbstractController
             $entityManager->persist($trip);
             $entityManager->flush();
 
+            $this->addFlash('success', 'Voyage créé avec succès.');
             return $this->redirectToRoute('app_trip_index', [], Response::HTTP_SEE_OTHER);
         }
 
@@ -59,6 +95,7 @@ final class TripController extends AbstractController
         if ($form->isSubmitted() && $form->isValid()) {
             $entityManager->flush();
 
+            $this->addFlash('success', 'Voyage modifié avec succès.');
             return $this->redirectToRoute('app_trip_index', [], Response::HTTP_SEE_OTHER);
         }
 
@@ -74,6 +111,7 @@ final class TripController extends AbstractController
         if ($this->isCsrfTokenValid('delete'.$trip->getId(), $request->getPayload()->getString('_token'))) {
             $entityManager->remove($trip);
             $entityManager->flush();
+            $this->addFlash('success', 'Voyage supprimé avec succès.');
         }
 
         return $this->redirectToRoute('app_trip_index', [], Response::HTTP_SEE_OTHER);

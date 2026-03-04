@@ -1,7 +1,6 @@
 <turbo-frame id="fav-btn-{{ acc.id }}">
-  <form method="post"
-        action="{{ path('fo_favorite_toggle', { slug: acc.slug }) }}"
-        data-turbo-stream>
+    <form method="post"
+      action="{{ path('fo_favorite_toggle', { slug: acc.slug }) }}">
     <input type="hidden" name="_token" value="{{ csrf_token('favorite' ~ acc.id) }}">
 
     <button type="submit"

@@ -1,0 +1,460 @@
+{% extends 'FrontOffice/base_front.html.twig' %}
+
+{% block title %}Book — {{ tour.title }}{% endblock %}
+
+{% block body %}
+
+{# ── Keep original site hero ── #}
+{# ── HERO ── #}
+<div class="hero-wrap js-fullheight" style="background-image: url('{{ asset('FrontOffice/images/bg_3.jpg') }}');">
+  <div class="overlay"></div>
+  <div class="container">
+    <div class="row no-gutters slider-text js-fullheight align-items-center justify-content-center" data-scrollax-parent="true">
+      <div class="col-md-9 ftco-animate text-center" data-scrollax="properties: { translateY: '70%' }">
+        <p class="breadcrumbs"><span class="mr-2"><a href="{{ path('fo_home') }}">Home</a></span> <span>Tours</span></p>
+        <h1 class="mb-3 bread">Explore Tours</h1>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+:root {
+  --bk-accent:  #6c63ff;
+  --bk-accent2: #4f46e5;
+  --bk-green:   #10b981;
+  --bk-ink:     #0c0f1d;
+  --bk-muted:   #64748b;
+  --bk-border:  #e4e7f0;
+  --bk-surface: #f7f8fc;
+  --bk-white:   #ffffff;
+  --bk-red:     #ef4444;
+}
+.bk-section { padding: 56px 0 100px; background: var(--bk-surface); }
+.bk-grid { display: grid; grid-template-columns: 1fr 340px; gap: 28px; align-items: start; }
+@media (max-width: 900px) { .bk-grid { grid-template-columns: 1fr; } .bk-sidebar-col { order: -1; } }
+
+.bk-card { background: var(--bk-white); border-radius: 16px; border: 1px solid var(--bk-border); box-shadow: 0 4px 32px rgba(12,15,29,.07); overflow: hidden; }
+.bk-card-head { padding: 22px 28px 18px; border-bottom: 1px solid var(--bk-border); }
+.bk-card-body { padding: 28px 28px 32px; }
+
+.bk-steps { display: flex; align-items: center; margin-bottom: 10px; }
+.bk-step-dot { width: 30px; height: 30px; border-radius: 50%; background: var(--bk-border); color: var(--bk-muted); font-size: 12px; font-weight: 700; display: flex; align-items: center; justify-content: center; flex-shrink: 0; transition: background .2s, color .2s; }
+.bk-step-dot.active  { background: var(--bk-accent); color: #fff; }
+.bk-step-dot.done    { background: var(--bk-green);  color: #fff; }
+.bk-step-line { flex: 1; height: 2px; background: var(--bk-border); transition: background .2s; }
+.bk-step-line.done { background: var(--bk-green); }
+.bk-steps-labels { display: flex; justify-content: space-between; font-size: 10px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: var(--bk-muted); }
+
+.bk-sec-label { font-size: 10px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; color: var(--bk-muted); margin: 0 0 14px; }
+
+.bk-slot { display: flex; align-items: center; gap: 14px; padding: 14px 16px; border: 2px solid var(--bk-border); border-radius: 12px; cursor: pointer; transition: border-color .15s, background .15s, box-shadow .15s; margin-bottom: 10px; background: var(--bk-white); user-select: none; }
+.bk-slot:hover { border-color: #b4b0ff; background: #fafafe; }
+.bk-slot.selected { border-color: var(--bk-accent); background: #f5f4ff; box-shadow: 0 0 0 4px rgba(108,99,255,.08); }
+.bk-slot input[type=radio] { display: none; }
+.bk-slot-radio { width: 18px; height: 18px; border-radius: 50%; border: 2px solid var(--bk-border); flex-shrink: 0; position: relative; transition: border-color .15s, background .15s; }
+.bk-slot.selected .bk-slot-radio { border-color: var(--bk-accent); background: var(--bk-accent); }
+.bk-slot.selected .bk-slot-radio::after { content: ''; position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%); width: 6px; height: 6px; border-radius: 50%; background: #fff; }
+.bk-slot-date { font-weight: 700; color: var(--bk-ink); font-size: 14px; line-height: 1.3; }
+.bk-slot-time { font-size: 12px; color: var(--bk-muted); margin-top: 2px; }
+.bk-slot-spots { margin-left: auto; font-size: 11px; font-weight: 700; color: var(--bk-green); background: rgba(16,185,129,.09); border-radius: 20px; padding: 4px 10px; white-space: nowrap; flex-shrink: 0; }
+
+.bk-counter { display: inline-flex; align-items: center; border: 2px solid var(--bk-border); border-radius: 12px; overflow: hidden; background: var(--bk-surface); }
+.bk-counter-btn { width: 44px; height: 44px; border: none; background: transparent; font-size: 18px; color: var(--bk-ink); cursor: pointer; transition: background .12s; display: flex; align-items: center; justify-content: center; }
+.bk-counter-btn:hover:not(:disabled) { background: var(--bk-border); }
+.bk-counter-btn:disabled { color: #ccc; cursor: not-allowed; }
+.bk-counter-val { min-width: 48px; height: 44px; line-height: 44px; text-align: center; font-size: 18px; font-weight: 800; color: var(--bk-ink); border-left: 1px solid var(--bk-border); border-right: 1px solid var(--bk-border); }
+
+.bk-price-pill { display: inline-flex; align-items: center; gap: 10px; background: #f0eeff; border: 1.5px solid #c7c4ff; border-radius: 40px; padding: 10px 22px; margin-top: 20px; }
+.bk-price-label { font-size: 12px; color: var(--bk-muted); font-weight: 500; }
+.bk-price-amount { font-size: 20px; font-weight: 800; color: var(--bk-accent2); }
+
+.bk-btn { width: 100%; padding: 15px 24px; background: linear-gradient(135deg, var(--bk-accent), var(--bk-accent2)); color: #fff; font-size: 15px; font-weight: 700; border: none; border-radius: 12px; cursor: pointer; transition: opacity .15s, transform .12s, box-shadow .15s; box-shadow: 0 4px 16px rgba(108,99,255,.28); margin-top: 24px; letter-spacing: .2px; display: block; }
+.bk-btn:hover:not(:disabled) { opacity: .91; transform: translateY(-1px); box-shadow: 0 8px 24px rgba(108,99,255,.32); }
+.bk-btn:disabled { opacity: .4; cursor: not-allowed; transform: none; box-shadow: none; }
+.bk-btn-back { display: block; width: 100%; background: none; border: none; color: var(--bk-muted); font-size: 13px; cursor: pointer; padding: 12px 0 0; text-align: center; transition: color .15s; }
+.bk-btn-back:hover { color: var(--bk-ink); }
+
+.bk-form-group { margin-bottom: 16px; }
+.bk-form-group label { display: block; font-size: 11px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: var(--bk-muted); margin-bottom: 6px; }
+.bk-form-group input { width: 100%; padding: 12px 14px; border: 2px solid var(--bk-border); border-radius: 10px; font-size: 14px; color: var(--bk-ink); background: var(--bk-white); transition: border-color .15s, box-shadow .15s; box-sizing: border-box; font-family: inherit; }
+.bk-form-group input:focus { outline: none; border-color: var(--bk-accent); box-shadow: 0 0 0 4px rgba(108,99,255,.1); }
+.bk-form-group input.error { border-color: var(--bk-red) !important; }
+
+#card-element { padding: 13px 14px; border: 2px solid var(--bk-border); border-radius: 10px; background: var(--bk-white); transition: border-color .15s, box-shadow .15s; min-height: 46px; }
+.StripeElement--focus { border-color: var(--bk-accent) !important; box-shadow: 0 0 0 4px rgba(108,99,255,.1) !important; }
+#card-errors { font-size: 13px; color: var(--bk-red); margin-top: 8px; min-height: 18px; }
+
+.bk-recap { background: var(--bk-surface); border: 1px solid var(--bk-border); border-radius: 10px; padding: 14px 18px; margin-bottom: 20px; font-size: 13px; color: var(--bk-muted); }
+.bk-recap-row { display: flex; justify-content: space-between; margin-bottom: 6px; }
+.bk-recap-row:last-child { margin-bottom: 0; }
+.bk-recap-row strong { color: var(--bk-ink); }
+.bk-recap-divider { height: 1px; background: var(--bk-border); margin: 10px 0; }
+.bk-recap-total { font-size: 15px; font-weight: 800; color: var(--bk-accent2); }
+
+.bk-secure { display: flex; align-items: center; gap: 8px; background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 8px; padding: 10px 14px; margin-top: 14px; font-size: 12px; color: #166534; font-weight: 500; }
+
+.bk-spinner { display: inline-block; width: 15px; height: 15px; border: 2px solid rgba(255,255,255,.3); border-top-color: #fff; border-radius: 50%; animation: bk-spin .6s linear infinite; vertical-align: middle; margin-right: 7px; }
+@keyframes bk-spin { to { transform: rotate(360deg); } }
+
+.bk-sidebar { background: var(--bk-white); border-radius: 16px; border: 1px solid var(--bk-border); box-shadow: 0 4px 32px rgba(12,15,29,.07); overflow: hidden; position: sticky; top: 24px; }
+.bk-sidebar-img { width: 100%; height: 190px; object-fit: cover; display: block; }
+.bk-sidebar-img-placeholder { width: 100%; height: 190px; background: linear-gradient(135deg,#ede9fe,#ddd6fe); display: flex; align-items: center; justify-content: center; font-size: 44px; }
+.bk-sidebar-body { padding: 20px 22px 24px; }
+.bk-sidebar-tag { font-size: 10px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; color: var(--bk-accent); margin-bottom: 8px; }
+.bk-sidebar-title { font-size: 17px; font-weight: 800; color: var(--bk-ink); margin: 0 0 14px; line-height: 1.3; }
+.bk-sidebar-meta { font-size: 13px; color: var(--bk-muted); display: flex; align-items: center; gap: 7px; margin-bottom: 8px; }
+.bk-sidebar-divider { height: 1px; background: var(--bk-border); margin: 14px 0; }
+.bk-sidebar-price { font-size: 26px; font-weight: 900; color: var(--bk-ink); line-height: 1; }
+
+.bk-alert-warn { background: #fffbeb; border: 1.5px solid #fde68a; border-radius: 10px; padding: 14px 18px; font-size: 13px; color: #92400e; margin-bottom: 20px; }
+</style>
+
+<section class="bk-section">
+  <div class="container">
+
+    {% if error is defined and error %}
+      <div class="bk-alert-warn">⚠️ {{ error }}</div>
+    {% endif %}
+
+    {% if availabilities|length == 0 %}
+      <div class="bk-card"><div class="bk-card-body">
+        <div class="bk-alert-warn">No availability slots are open for this tour right now. Please check back later.</div>
+      </div></div>
+    {% else %}
+
+    <div class="bk-grid">
+
+      {# ── Main card ── #}
+      <div>
+        <div class="bk-card">
+
+          <div class="bk-card-head">
+            <div class="bk-steps">
+              <div class="bk-step-dot active" id="dot1">1</div>
+              <div class="bk-step-line" id="line1"></div>
+              <div class="bk-step-dot" id="dot2">2</div>
+              <div class="bk-step-line" id="line2"></div>
+              <div class="bk-step-dot" id="dot3">3</div>
+            </div>
+            <div class="bk-steps-labels">
+              <span>Date &amp; People</span>
+              <span>Your Info</span>
+              <span>Payment</span>
+            </div>
+          </div>
+
+          <div class="bk-card-body">
+
+            {# Step 1 #}
+            <div id="step1">
+              <p class="bk-sec-label">Choose a date</p>
+
+              {% for slot in availabilities %}
+                <label class="bk-slot" id="slotCard_{{ slot.id }}">
+                  <input type="radio" name="slot_pick" value="{{ slot.id }}"
+                         data-max="{{ slot.remainingSpots }}"
+                         data-date="{{ slot.date|date('l, d F Y') }}">
+                  <div class="bk-slot-radio"></div>
+                  <div style="flex:1;">
+                    <div class="bk-slot-date">{{ slot.date|date('l, d F Y') }}</div>
+                    <div class="bk-slot-time">{{ slot.startTime|date('H:i') }} – {{ slot.endTime|date('H:i') }}</div>
+                  </div>
+                  <span class="bk-slot-spots">{{ slot.remainingSpots }} spots</span>
+                </label>
+              {% endfor %}
+
+              <div style="margin-top:26px;">
+                <p class="bk-sec-label">Number of people</p>
+                <div style="display:flex;align-items:center;gap:20px;flex-wrap:wrap;">
+                  <div class="bk-counter">
+                    <button type="button" class="bk-counter-btn" id="btnMinus" disabled>−</button>
+                    <div class="bk-counter-val" id="peopleCount">1</div>
+                    <button type="button" class="bk-counter-btn" id="btnPlus" disabled>+</button>
+                  </div>
+                  <span style="font-size:13px;color:var(--bk-muted);">
+                    max <strong id="maxSpots" style="color:var(--bk-ink);">—</strong> people
+                  </span>
+                </div>
+              </div>
+
+              <div id="priceSummary" style="display:none;">
+                <div class="bk-price-pill">
+                  <span class="bk-price-label">Total</span>
+                  <span class="bk-price-amount">$<span id="totalPrice">0</span></span>
+                </div>
+              </div>
+
+              <button type="button" id="btnToStep2" class="bk-btn" disabled>
+                Continue →
+              </button>
+            </div>
+
+            {# Step 2 #}
+            <div id="step2" style="display:none;">
+              <p class="bk-sec-label">Your details</p>
+              <div class="bk-form-group">
+                <label>Full Name *</label>
+                <input type="text" id="inp_name" placeholder="Your full name" autocomplete="name">
+              </div>
+              <div class="bk-form-group">
+                <label>Email Address *</label>
+                <input type="email" id="inp_email" placeholder="you@email.com" autocomplete="email">
+              </div>
+              <div class="bk-form-group">
+                <label>Phone <span style="font-weight:400;text-transform:none;letter-spacing:0;">(optional)</span></label>
+                <input type="text" id="inp_phone" placeholder="+216 ..." autocomplete="tel">
+              </div>
+              <button type="button" id="btnToStep3" class="bk-btn" style="margin-top:8px;">
+                Continue to Payment →
+              </button>
+              <button type="button" class="bk-btn-back" data-go="1">← Back to dates</button>
+            </div>
+
+            {# Step 3 #}
+            <div id="step3" style="display:none;">
+              <form id="bookingForm" method="post" action="{{ path('fo_booking_submit', {id: tour.id}) }}">
+                <input type="hidden" name="availability_id"   id="hidAvailId">
+                <input type="hidden" name="number_of_people"  id="hidPeople">
+                <input type="hidden" name="traveler_name"     id="hidName">
+                <input type="hidden" name="traveler_email"    id="hidEmail">
+                <input type="hidden" name="traveler_phone"    id="hidPhone">
+                <input type="hidden" name="payment_intent_id" id="hidPaymentIntent">
+
+                <div class="bk-recap">
+                  <div class="bk-recap-row">
+                    <span>{{ tour.title }}</span>
+                    <strong id="recapPeople"></strong>
+                  </div>
+                  <div class="bk-recap-row">
+                    <span>Date</span>
+                    <strong id="recapDate"></strong>
+                  </div>
+                  <div class="bk-recap-divider"></div>
+                  <div class="bk-recap-row">
+                    <strong style="color:var(--bk-ink);">Total</strong>
+                    <span class="bk-recap-total">$<span id="recapTotal"></span></span>
+                  </div>
+                </div>
+
+                <p class="bk-sec-label">Card details</p>
+                <div id="card-element"></div>
+                <div id="card-errors"></div>
+
+                <div class="bk-secure">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#166534" stroke-width="2.5"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                  Secured by Stripe · 256-bit SSL encryption
+                </div>
+
+                <button type="submit" id="btnPay" class="bk-btn" style="margin-top:20px;">
+                  <span id="btnPayInner">Pay $<span id="btnPayAmount">0</span> &amp; Confirm Booking</span>
+                </button>
+              </form>
+              <button type="button" class="bk-btn-back" data-go="2">← Back to your info</button>
+            </div>
+
+          </div>
+        </div>
+      </div>
+
+      {# ── Sidebar ── #}
+      <div class="bk-sidebar-col">
+        <div class="bk-sidebar">
+      {% if tour.photos is defined and tour.photos|length > 0 %}
+    <img src="{{ asset('uploads/tours/' ~ tour.photos|first.image) }}" alt="{{ tour.title }}" class="bk-sidebar-img">
+{% else %}
+    <div class="bk-sidebar-img-placeholder">🗺️</div>
+{% endif %}
+          <div class="bk-sidebar-body">
+            <div class="bk-sidebar-tag">Tour Details</div>
+            <div class="bk-sidebar-title">{{ tour.title }}</div>
+            <div class="bk-sidebar-meta">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg>
+              {{ tour.location }}
+            </div>
+            <div class="bk-sidebar-meta">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+              {{ tour.duration }} days
+            </div>
+            {% if tour.guide is defined and tour.guide %}
+            <div class="bk-sidebar-meta">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+              {{ tour.guide }}
+            </div>
+            {% endif %}
+            <div class="bk-sidebar-divider"></div>
+            <div style="display:flex;align-items:flex-end;justify-content:space-between;">
+              <span style="font-size:12px;color:var(--bk-muted);">Price per person</span>
+              <div>
+                <span class="bk-sidebar-price">${{ tour.price }}</span>
+                <span style="font-size:12px;color:var(--bk-muted);">/person</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+    {% endif %}
+
+  </div>
+</section>
+
+<script src="https://js.stripe.com/v3/"></script>
+<script>
+(function () {
+  'use strict';
+
+  var stripeKey = '{{ stripeKey|e('js') }}';
+  if (!stripeKey) { console.error('[Trava] Stripe key missing'); return; }
+
+  var stripe      = Stripe(stripeKey);
+  var elements    = stripe.elements();
+  var card        = null;
+  var cardMounted = false;
+
+  var selectedSlotId   = null;
+  var selectedSlotDate = '';
+  var maxSpots = 1;
+  var people   = 1;
+  var pricePerPerson = parseFloat('{{ tour.price|e('js') }}') || 0;
+
+  function total() { return (pricePerPerson * people).toFixed(2); }
+
+  function refreshPrice() {
+    var t = total();
+    document.getElementById('totalPrice').textContent   = t;
+    document.getElementById('btnPayAmount').textContent = t;
+    document.getElementById('recapTotal').textContent   = t;
+    document.getElementById('recapPeople').textContent  = people + (people > 1 ? ' people' : ' person');
+    document.getElementById('recapDate').textContent    = selectedSlotDate;
+    document.getElementById('priceSummary').style.display = selectedSlotId ? 'block' : 'none';
+  }
+
+  function goStep(n) {
+    document.getElementById('step1').style.display = n === 1 ? 'block' : 'none';
+    document.getElementById('step2').style.display = n === 2 ? 'block' : 'none';
+    document.getElementById('step3').style.display = n === 3 ? 'block' : 'none';
+    for (var i = 1; i <= 3; i++) {
+      var dot  = document.getElementById('dot' + i);
+      var line = i < 3 ? document.getElementById('line' + i) : null;
+      dot.className  = 'bk-step-dot' + (i < n ? ' done' : i === n ? ' active' : '');
+      if (line) line.className = 'bk-step-line' + (i < n ? ' done' : '');
+    }
+    /* Mount Stripe exactly once when first entering step 3 */
+    if (n === 3 && !cardMounted) {
+      card = elements.create('card', {
+        style: {
+          base: { fontSize: '15px', color: '#0c0f1d', '::placeholder': { color: '#94a3b8' } },
+          invalid: { color: '#ef4444' }
+        }
+      });
+      card.mount('#card-element');
+      cardMounted = true;
+      card.on('change', function(e) {
+        document.getElementById('card-errors').textContent = e.error ? e.error.message : '';
+      });
+    }
+  }
+
+  /* Slot selection */
+  document.querySelectorAll('input[name="slot_pick"]').forEach(function(radio) {
+    radio.addEventListener('change', function() {
+      document.querySelectorAll('.bk-slot').forEach(function(el) { el.classList.remove('selected'); });
+      this.closest('.bk-slot').classList.add('selected');
+      selectedSlotId   = this.value;
+      selectedSlotDate = this.dataset.date || '';
+      maxSpots = parseInt(this.dataset.max) || 1;
+      people   = Math.min(people, maxSpots);
+      document.getElementById('peopleCount').textContent = people;
+      document.getElementById('maxSpots').textContent    = maxSpots;
+      document.getElementById('btnMinus').disabled = people <= 1;
+      document.getElementById('btnPlus').disabled  = people >= maxSpots;
+      document.getElementById('btnToStep2').disabled = false;
+      refreshPrice();
+    });
+  });
+
+  /* Counter */
+  function syncCounter() {
+    document.getElementById('peopleCount').textContent = people;
+    document.getElementById('btnMinus').disabled = people <= 1;
+    document.getElementById('btnPlus').disabled  = people >= maxSpots;
+    refreshPrice();
+  }
+  document.getElementById('btnMinus').addEventListener('click', function() { if (people > 1)        { people--; syncCounter(); } });
+  document.getElementById('btnPlus').addEventListener('click',  function() { if (people < maxSpots) { people++; syncCounter(); } });
+
+  /* Step navigation */
+  document.getElementById('btnToStep2').addEventListener('click', function() {
+    if (!selectedSlotId) return;
+    refreshPrice(); goStep(2);
+  });
+  document.getElementById('btnToStep3').addEventListener('click', function() {
+    var n = document.getElementById('inp_name');
+    var e = document.getElementById('inp_email');
+    var ok = true;
+    if (!n.value.trim()) { n.classList.add('error');  ok = false; } else { n.classList.remove('error'); }
+    if (!e.value.trim()) { e.classList.add('error'); ok = false; } else { e.classList.remove('error'); }
+    if (!ok) return;
+    refreshPrice(); goStep(3);
+  });
+  document.querySelectorAll('.bk-btn-back').forEach(function(btn) {
+    btn.addEventListener('click', function() { goStep(parseInt(this.dataset.go)); });
+  });
+
+  /* Payment submit */
+  document.getElementById('bookingForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    e.stopPropagation();
+
+    var btn   = document.getElementById('btnPay');
+    var inner = document.getElementById('btnPayInner');
+    var errEl = document.getElementById('card-errors');
+    if (btn.disabled) return;
+
+    btn.disabled = true;
+    inner.innerHTML = '<span class="bk-spinner"></span>Processing…';
+    errEl.textContent = '';
+
+    var numPeople = people;
+
+    fetch('{{ path('fo_payment_intent', {id: tour.id}) }}', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ numberOfPeople: numPeople })
+    })
+    .then(function(res) {
+      if (!res.ok) throw new Error('Server error ' + res.status);
+      return res.json();
+    })
+    .then(function(data) {
+      if (data.error) throw new Error(data.error);
+      return stripe.confirmCardPayment(data.clientSecret, { payment_method: { card: card } });
+    })
+    .then(function(result) {
+      if (result.error) throw new Error(result.error.message);
+      if (result.paymentIntent.status !== 'succeeded') throw new Error('Payment incomplete. Please retry.');
+
+      document.getElementById('hidAvailId').value       = selectedSlotId;
+      document.getElementById('hidPeople').value        = numPeople;
+      document.getElementById('hidName').value          = document.getElementById('inp_name').value.trim();
+      document.getElementById('hidEmail').value         = document.getElementById('inp_email').value.trim();
+      document.getElementById('hidPhone').value         = document.getElementById('inp_phone').value.trim();
+      document.getElementById('hidPaymentIntent').value = result.paymentIntent.id;
+
+      inner.innerHTML = '✓ Redirecting…';
+      document.getElementById('bookingForm').submit();
+    })
+    .catch(function(err) {
+      errEl.textContent = err.message || 'Unexpected error. Please try again.';
+      btn.disabled = false;
+      inner.innerHTML = 'Pay $<span id="btnPayAmount">' + total() + '</span> &amp; Confirm Booking';
+    });
+  });
+
+})();
+</script>
+
+{% endblock %}
+

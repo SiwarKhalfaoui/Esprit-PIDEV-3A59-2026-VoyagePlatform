@@ -1,20 +1,21 @@
 {% extends 'FrontOffice/base_front.html.twig' %}
 
 {% block body %}
+
+{# ── HERO ── #}
 <div class="hero-wrap js-fullheight" style="background-image: url('{{ asset('FrontOffice/images/bg_3.jpg') }}');">
   <div class="overlay"></div>
   <div class="container">
     <div class="row no-gutters slider-text js-fullheight align-items-center justify-content-center" data-scrollax-parent="true">
-      <div class="col-md-9 ftco-animate text-center" data-scrollax=" properties: { translateY: '70%' }">
-        <p class="breadcrumbs" data-scrollax="properties: { translateY: '30%', opacity: 1.6 }">
-          <span class="mr-2"><a href="{{ path('fo_home') }}">Home</a></span> <span>Tour</span>
-        </p>
-        <h1 class="mb-3 bread" data-scrollax="properties: { translateY: '30%', opacity: 1.6 }">Destination</h1>
+      <div class="col-md-9 ftco-animate text-center" data-scrollax="properties: { translateY: '70%' }">
+        <p class="breadcrumbs"><span class="mr-2"><a href="{{ path('fo_home') }}">Home</a></span> <span>Tours</span></p>
+        <h1 class="mb-3 bread">Explore Tours</h1>
       </div>
     </div>
   </div>
 </div>
 
+{# ── TOURS ── #}
 <section class="ftco-section ftco-degree-bg">
   <div class="container">
     <div class="row">
@@ -38,6 +39,14 @@
 
       {# Tours Listing #}
       <div class="col-lg-9">
+
+        {% if q|default(null) %}
+          <p style="color:#6b7280;margin-bottom:16px;font-size:.9rem;">
+            Showing results for "<strong>{{ q }}</strong>"
+            — <a href="{{ path('fo_tour_list') }}" style="color:#6366f1;">clear</a>
+          </p>
+        {% endif %}
+
         <div class="row">
           {% for tour in tours %}
             <div class="col-md-4 ftco-animate mb-4">
@@ -67,7 +76,6 @@
                       <span class="price">${{ tour.price }}</span>
                     </div>
                   </div>
-
                   <p>{{ tour.description|slice(0, 100) ~ (tour.description|length > 100 ? '...' : '') }}</p>
                   <p class="days"><span>{{ tour.duration }} days</span></p>
                   <hr>
@@ -122,6 +130,10 @@
                 {% endif %}
               </ul>
             </div>
+            <p class="text-muted mt-2" style="font-size:.85rem;">
+              Page {{ tours.currentPageNumber }} of {{ tours.pageCount }}
+              · {{ tours.totalItemCount }} tours total
+            </p>
           </div>
         </div>
 

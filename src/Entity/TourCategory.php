@@ -2,9 +2,11 @@
 
 namespace App\Entity;
 
-use Doctrine\ORM\Mapping as ORM;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
+use Doctrine\ORM\Mapping as ORM;
+use Symfony\Component\Validator\Constraints as Assert;
+use Symfony\Component\Validator\Context\ExecutionContextInterface;
 
 #[ORM\Entity]
 class TourCategory
@@ -15,7 +17,23 @@ class TourCategory
     private ?int $id = null;
 
     #[ORM\Column(length: 100)]
+    #[Assert\NotBlank(message: 'Category name is required.')]
+    #[Assert\Length(min: 2, max: 100)]
+    #[Assert\Regex(pattern: '/^[\pL\pN\s\-_]+$/u', message: 'Only letters, numbers, space, - and _ allowed.')]
     private ?string $name = null;
+
+    // ✅ Suggested price range for this category
+    #[ORM\Column(type: 'decimal', precision: 10, scale: 2)]
+    #[Assert\NotBlank(message: 'Min price is required.')]
+    #[Assert\Type(type: 'numeric', message: 'Min price must be a number.')]
+    #[Assert\PositiveOrZero(message: 'Min price must be >= 0.')]
+    private ?string $minPrice = null;
+
+    #[ORM\Column(type: 'decimal', precision: 10, scale: 2)]
+    #[Assert\NotBlank(message: 'Max price is required.')]
+    #[Assert\Type(type: 'numeric', message: 'Max price must be a number.')]
+    #[Assert\Positive(message: 'Max price must be > 0.')]
+    private ?string $maxPrice = null;
 
     #[ORM\OneToMany(mappedBy: 'category', targetEntity: Tour::class)]
     private Collection $tours;
@@ -60,7 +78,6 @@ class TourCategory
             $this->tours->add($tour);
             $tour->setCategory($this);
         }
-
         return $this;
     }
 

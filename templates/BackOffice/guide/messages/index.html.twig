@@ -1,0 +1,348 @@
+{% extends 'BackOffice/guide/base_guide.html.twig' %}
+
+{% block title %}Messages{% endblock %}
+{% block page_title %}Messages{% endblock %}
+{% block breadcrumb %}Chat with your travelers{% endblock %}
+
+{% block stylesheets %}
+<style>
+.g-content { padding: 20px; height: calc(100vh - 60px); display: flex; flex-direction: column; }
+
+.msg-layout {
+  display: grid; grid-template-columns: 300px 1fr;
+  gap: 16px; flex: 1; min-height: 0;
+}
+@media (max-width: 768px) { .msg-layout { grid-template-columns: 1fr; } }
+
+.conv-list {
+  background: #fff; border-radius: 16px;
+  box-shadow: 0 2px 10px rgba(15,23,42,.06);
+  display: flex; flex-direction: column; overflow: hidden;
+}
+.cl-header {
+  padding: 16px 18px; border-bottom: 1px solid #f1f5f9;
+  font-weight: 800; color: #0f172a; font-size: .95rem; flex-shrink: 0;
+}
+.conv-scroll { flex: 1; overflow-y: auto; }
+.conv-scroll::-webkit-scrollbar { width: 4px; }
+.conv-scroll::-webkit-scrollbar-thumb { background: #e2e8f0; border-radius: 4px; }
+
+.conv-item {
+  display: flex; align-items: center; gap: 10px;
+  padding: 13px 14px; cursor: pointer; border-bottom: 1px solid #f8fafc;
+  text-decoration: none; transition: background .12s;
+}
+.conv-item:hover  { background: #f8fafc; }
+.conv-item.active { background: #ede9fe; border-right: 3px solid #6366f1; }
+
+.conv-av {
+  width: 40px; height: 40px; border-radius: 50%;
+  background: #ede9fe; color: #6366f1;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1rem; font-weight: 800; flex-shrink: 0;
+}
+.conv-item.active .conv-av { background: #6366f1; color: #fff; }
+
+.conv-name    { font-weight: 700; color: #0f172a; font-size: .88rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.conv-preview { font-size: .76rem; color: #6b7280; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.conv-right   { margin-left: auto; text-align: right; flex-shrink: 0; }
+.conv-date    { font-size: .7rem; color: #94a3b8; }
+.unread-dot   { width: 9px; height: 9px; border-radius: 50%; background: #6366f1; margin: 4px 0 0 auto; }
+
+.conv-empty   { padding: 32px 16px; text-align: center; color: #94a3b8; font-size: .88rem; }
+.conv-empty i { font-size: 2rem; color: #c7d2fe; display: block; margin-bottom: 8px; }
+
+.chat-window {
+  background: #fff; border-radius: 16px;
+  box-shadow: 0 2px 10px rgba(15,23,42,.06);
+  display: flex; flex-direction: column; overflow: hidden;
+}
+.cw-header {
+  padding: 14px 20px; border-bottom: 1px solid #f1f5f9;
+  display: flex; align-items: center; gap: 12px; flex-shrink: 0; flex-wrap: wrap;
+}
+.cw-av {
+  width: 36px; height: 36px; border-radius: 50%;
+  background: #ede9fe; color: #6366f1;
+  display: flex; align-items: center; justify-content: center;
+  font-size: .95rem; font-weight: 800; flex-shrink: 0;
+}
+.cw-name { font-weight: 800; color: #0f172a; font-size: .95rem; }
+.cw-sub  { font-size: .76rem; color: #6b7280; margin-top: 1px; }
+.cw-link {
+  margin-left: auto; background: #ede9fe; color: #4f46e5;
+  border-radius: 8px; padding: 5px 12px; font-size: .78rem; font-weight: 700;
+  text-decoration: none; display: inline-flex; align-items: center; gap: 5px; flex-shrink: 0;
+}
+.cw-link:hover { background: #ddd6fe; }
+
+/* Video call — opens new tab */
+.btn-video-call {
+  background: #10b981; color: #fff; border: none; border-radius: 8px;
+  padding: 6px 14px; font-size: .78rem; font-weight: 700; cursor: pointer;
+  display: inline-flex; align-items: center; gap: 5px; margin-left: 8px;
+  text-decoration: none; flex-shrink: 0; transition: background .15s;
+}
+.btn-video-call:hover { background: #059669; color: #fff; text-decoration: none; }
+
+.cw-messages {
+  flex: 1; overflow-y: auto; padding: 14px;
+  display: flex; flex-direction: column; gap: 10px; scroll-behavior: smooth;
+}
+.cw-messages::-webkit-scrollbar { width: 4px; }
+.cw-messages::-webkit-scrollbar-thumb { background: #e2e8f0; border-radius: 4px; }
+
+.msg-empty-state {
+  flex: 1; display: flex; align-items: center; justify-content: center;
+  flex-direction: column; color: #94a3b8; text-align: center; padding: 32px;
+}
+.msg-empty-state i { font-size: 2.5rem; color: #c7d2fe; display: block; margin-bottom: 10px; }
+
+.msg-row            { display: flex; gap: 8px; align-items: flex-end; }
+.msg-row.from-guide { flex-direction: row-reverse; }
+
+.msg-av-sm {
+  width: 28px; height: 28px; border-radius: 50%;
+  background: #ede9fe; color: #6366f1;
+  display: flex; align-items: center; justify-content: center;
+  font-size: .78rem; font-weight: 700; flex-shrink: 0;
+}
+.msg-row.from-guide .msg-av-sm { background: #d1fae5; color: #10b981; }
+
+.msg-bbl {
+  max-width: 74%; padding: 9px 13px;
+  background: #f1f5f9; border-radius: 14px 14px 14px 4px;
+  font-size: .88rem; color: #0f172a; line-height: 1.45; word-break: break-word;
+}
+.msg-row.from-guide .msg-bbl {
+  background: linear-gradient(135deg,#6366f1,#4f46e5);
+  color: #fff; border-radius: 14px 14px 4px 14px;
+}
+.msg-tm { font-size: .7rem; color: #94a3b8; margin-top: 3px; }
+.msg-row.from-guide .msg-tm { text-align: left; }
+
+.cw-input {
+  padding: 12px 14px; border-top: 1px solid #f1f5f9;
+  display: flex; gap: 8px; flex-shrink: 0; align-items: center;
+}
+.cw-input input {
+  flex: 1; border-radius: 10px; border: 1.5px solid #e5e7eb;
+  padding: 9px 13px; font-size: .9rem; outline: none;
+}
+.cw-input input:focus { border-color: #6366f1; box-shadow: 0 0 0 3px rgba(99,102,241,.1); }
+
+.btn-reply {
+  background: #6366f1; color: #fff; border: none; border-radius: 10px;
+  padding: 9px 16px; font-weight: 700; cursor: pointer;
+  font-size: .85rem; display: flex; align-items: center; gap: 5px; flex-shrink: 0;
+}
+.btn-reply:hover    { background: #4f46e5; }
+.btn-reply:disabled { background: #a5b4fc; cursor: not-allowed; }
+
+.no-conv {
+  flex: 1; display: flex; align-items: center; justify-content: center;
+  flex-direction: column; color: #94a3b8; text-align: center; padding: 32px;
+}
+.no-conv i { font-size: 3rem; color: #c7d2fe; display: block; margin-bottom: 12px; }
+</style>
+{% endblock %}
+
+{% block body %}
+<div class="msg-layout">
+
+  {# ── Conversation list ── #}
+  <div class="conv-list">
+    <div class="cl-header">
+      <i class="bx bx-message-dots me-2" style="color:#6366f1;"></i>Conversations
+      {% if unreadCount is defined and unreadCount > 0 %}
+        <span style="background:#ef4444;color:#fff;border-radius:20px;padding:1px 8px;font-size:.72rem;font-weight:700;margin-left:6px;">
+          {{ unreadCount }}
+        </span>
+      {% endif %}
+    </div>
+    <div class="conv-scroll">
+      {% if bookings|length > 0 %}
+        {% for b in bookings %}
+          {% set unreadInConv = 0 %}
+          {% for m in b.messages %}
+            {% if m.senderType == 'traveler' and not m.isRead() %}
+              {% set unreadInConv = unreadInConv + 1 %}
+            {% endif %}
+          {% endfor %}
+          <a class="conv-item {{ activeUuid == b.meetingLink ? 'active' : '' }}"
+             href="{{ path('guide_messages') }}?uuid={{ b.meetingLink }}">
+            <div class="conv-av">{{ b.travelerName|slice(0,1)|upper }}</div>
+            <div style="min-width:0;flex:1;">
+              <div class="conv-name">{{ b.travelerName }}</div>
+              <div class="conv-preview">{{ b.tour.title }}</div>
+            </div>
+            <div class="conv-right">
+              {% if b.availability %}
+                <div class="conv-date">{{ b.availability.date|date('d M') }}</div>
+              {% endif %}
+              {% if unreadInConv > 0 %}
+                <div class="unread-dot"></div>
+              {% endif %}
+            </div>
+          </a>
+        {% endfor %}
+      {% else %}
+        <div class="conv-empty">
+          <i class="bx bx-message-x"></i>
+          No conversations yet.<br>They appear after travelers book your tours.
+        </div>
+      {% endif %}
+    </div>
+  </div>
+
+  {# ── Chat window ── #}
+  <div class="chat-window">
+    {% if activeBooking %}
+
+      {# Build Jitsi URL once — same room name formula as traveler side #}
+      {% set jitsiRoom = 'trava-' ~ activeBooking.meetingLink|replace({'-': ''})|slice(0, 20) %}
+      {% set jitsiUrl  = 'https://meet.jit.si/' ~ jitsiRoom
+        ~ '#config.prejoinPageEnabled=false'
+        ~ '&config.startWithAudioMuted=false'
+        ~ '&config.startWithVideoMuted=false'
+        ~ '&config.disableDeepLinking=true'
+        ~ '&config.enableWelcomePage=false'
+        ~ '&interfaceConfig.SHOW_JITSI_WATERMARK=false'
+        ~ '&interfaceConfig.HIDE_INVITE_MORE_HEADER=true'
+        ~ '&userInfo.displayName=' ~ (guide.firstName ~ ' ' ~ guide.lastName)|url_encode %}
+
+      <div class="cw-header">
+        <div class="cw-av">{{ activeBooking.travelerName|slice(0,1)|upper }}</div>
+        <div>
+          <div class="cw-name">{{ activeBooking.travelerName }}</div>
+          <div class="cw-sub">
+            {{ activeBooking.tour.title }}
+            {% if activeBooking.availability %} · {{ activeBooking.availability.date|date('d M Y') }}{% endif %}
+            · <span style="color:#10b981;font-weight:700;">{{ activeBooking.status|capitalize }}</span>
+          </div>
+        </div>
+        <a href="{{ jitsiUrl }}" target="_blank" class="cw-link">
+          <i class="bx bx-link-external"></i> Open Meeting Page
+        </a>
+
+      </div>
+
+      <div class="cw-messages" id="cwMessages">
+        {% for msg in activeBooking.messages %}
+          <div class="msg-row {{ msg.senderType == 'guide' ? 'from-guide' : '' }}" id="msg-{{ msg.id }}">
+            <div class="msg-av-sm">{{ msg.senderName|slice(0,1)|upper }}</div>
+            <div>
+              <div class="msg-bbl">{{ msg.content|nl2br }}</div>
+              <div class="msg-tm">{{ msg.senderName }} · {{ msg.createdAt|date('H:i') }}</div>
+            </div>
+          </div>
+        {% else %}
+          <div class="msg-empty-state">
+            <i class="bx bx-message"></i>
+            <p class="fw-semibold mb-1" style="color:#0f172a;">No messages yet</p>
+            <p style="font-size:.85rem;">Send the first message to {{ activeBooking.travelerName }}.</p>
+          </div>
+        {% endfor %}
+      </div>
+
+      <div class="cw-input">
+        <input type="text" id="guideInput"
+               placeholder="Reply to {{ activeBooking.travelerName }}…"
+               maxlength="500" autocomplete="off">
+        <button class="btn-reply" id="replyBtn">
+          <i class="bx bx-send"></i> Reply
+        </button>
+      </div>
+
+    {% else %}
+      <div class="no-conv">
+        <i class="bx bx-message-rounded-dots"></i>
+        <p class="fw-semibold mb-1" style="color:#0f172a;font-size:1rem;">Select a conversation</p>
+        <p style="font-size:.88rem;">Click a traveler on the left to start chatting</p>
+      </div>
+    {% endif %}
+  </div>
+
+</div>
+{% endblock %}
+
+{% block javascripts %}
+<script>
+{% if activeBooking %}
+(function () {
+  'use strict';
+
+  var UUID   = {{ activeBooking.meetingLink|json_encode|raw }};
+  var GUIDE  = {{ (guide.firstName ~ ' ' ~ guide.lastName)|json_encode|raw }};
+  var lastId = {{ activeBooking.messages|length > 0 ? activeBooking.messages|last.id : 0 }};
+
+  function guideReply() {
+    var input = document.getElementById('guideInput');
+    var btn   = document.getElementById('replyBtn');
+    var text  = input.value.trim();
+    if (!text) return;
+    btn.disabled = true;
+    fetch('/tour/booking/' + UUID + '/message', {
+      method:  'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body:    JSON.stringify({ content: text, senderType: 'guide', senderName: GUIDE })
+    })
+    .then(function(r) { return r.json(); })
+    .then(function(d) { btn.disabled = false; if (d.success) { input.value = ''; renderMsg(d.message); } })
+    .catch(function() { btn.disabled = false; });
+  }
+
+  function renderMsg(msg) {
+    var box   = document.getElementById('cwMessages');
+    var empty = box.querySelector('.msg-empty-state');
+    if (empty) empty.remove();
+    var row = document.createElement('div');
+    row.className = 'msg-row' + (msg.senderType === 'guide' ? ' from-guide' : '');
+    row.id = 'msg-' + msg.id;
+    row.innerHTML =
+      '<div class="msg-av-sm">' + esc(msg.senderName.charAt(0).toUpperCase()) + '</div>' +
+      '<div>' +
+        '<div class="msg-bbl">' + esc(msg.content) + '</div>' +
+        '<div class="msg-tm">' + esc(msg.senderName) + ' · ' + esc(msg.time) + '</div>' +
+      '</div>';
+    box.appendChild(row);
+    box.scrollTop = box.scrollHeight;
+    lastId = Math.max(lastId, msg.id || 0);
+  }
+
+  function esc(s) { var d = document.createElement('div'); d.textContent = String(s); return d.innerHTML; }
+
+  var pollTimer = setInterval(poll, 3000);
+  function poll() {
+    fetch('/tour/booking/' + UUID + '/messages?after=' + lastId, {
+      headers: { 'X-Requested-With': 'XMLHttpRequest' }
+    })
+    .then(function(r) { return r.json(); })
+    .then(function(d) {
+      if (d.messages && d.messages.length) {
+        d.messages.forEach(function(m) { if (!document.getElementById('msg-' + m.id)) renderMsg(m); });
+      }
+    })
+    .catch(function() {});
+  }
+
+  document.addEventListener('visibilitychange', function() {
+    if (document.hidden) clearInterval(pollTimer);
+    else { poll(); pollTimer = setInterval(poll, 3000); }
+  });
+
+  document.addEventListener('DOMContentLoaded', function() {
+    var box = document.getElementById('cwMessages');
+    if (box) box.scrollTop = box.scrollHeight;
+  });
+
+  document.getElementById('guideInput').addEventListener('keydown', function(e) {
+    if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); guideReply(); }
+  });
+  document.getElementById('replyBtn').addEventListener('click', guideReply);
+
+})();
+{% endif %}
+</script>
+{% endblock %}
+

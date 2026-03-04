@@ -4,99 +4,100 @@
 
 {% block body %}
 <div class="content">
-    <div class="container-fluid">
+  <div class="container-fluid">
 
-        <!-- Page Header -->
-        <div class="d-flex justify-content-between align-items-center mb-4">
-            <h2 class="m-0">Category Details</h2>
-
-            <div class="d-flex gap-2">
-
-                <!-- Back -->
-                <a href="{{ path('app_tour_category_index') }}" class="btn btn-light">
-                    <i class="fas fa-arrow-left"></i> Back
-                </a>
-
-                <!-- Edit -->
-                <a href="{{ path('app_tour_category_edit', {'id': tour_category.id}) }}" class="btn btn-warning">
-                    <i class="fas fa-edit"></i> Edit
-                </a>
-
-                <!-- Delete -->
-                <form method="post"
-                      action="{{ path('app_tour_category_delete', {'id': tour_category.id}) }}"
-                      class="delete-category-form"
-                      style="display:inline-block">
-                    <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ tour_category.id) }}">
-                    <button class="btn btn-danger">
-                        <i class="fas fa-trash"></i> Delete
-                    </button>
-                </form>
-
-            </div>
-        </div>
-
-        <!-- Main Card -->
-        <div class="card shadow-sm border-0">
-            <div class="card-body p-4">
-
-                <div class="row">
-
-                    <div class="col-md-12">
-
-                        <h3 class="mb-3">{{ tour_category.name }}</h3>
-
-                        <hr>
-
-                        <div class="row mt-4">
-
-                            <div class="col-md-6">
-                                <strong>Category ID</strong>
-                                <p>{{ tour_category.id }}</p>
-                            </div>
-
-                            <div class="col-md-6">
-                                <strong>Category Name</strong>
-                                <p>{{ tour_category.name }}</p>
-                            </div>
-
-                        </div>
-
-                    </div>
-
-                </div>
-
-            </div>
-        </div>
-
+    <div class="d-flex justify-content-between align-items-center mb-4">
+      <h2 class="m-0">Category Details</h2>
+      <div class="d-flex gap-2">
+        <a href="{{ path('app_tour_category_index') }}" class="btn btn-light">
+          <i class="fas fa-arrow-left"></i> Back
+        </a>
+        <a href="{{ path('app_tour_category_edit', {'id': tour_category.id}) }}" class="btn btn-warning">
+          <i class="fas fa-edit"></i> Edit
+        </a>
+        <form method="post"
+              action="{{ path('app_tour_category_delete', {'id': tour_category.id}) }}"
+              class="delete-category-form d-inline-block"
+              data-id="{{ tour_category.id }}">
+          <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ tour_category.id) }}">
+          <button class="btn btn-danger"><i class="fas fa-trash"></i> Delete</button>
+        </form>
+      </div>
     </div>
+
+    <div class="card shadow-sm border-0">
+      <div class="card-body p-4">
+
+        <h3 class="mb-3">{{ tour_category.name }}</h3>
+        <hr>
+
+        <div class="row mt-4">
+          <div class="col-md-4">
+            <strong>ID</strong>
+            <p>{{ tour_category.id }}</p>
+          </div>
+          <div class="col-md-4">
+            <strong>Min Price</strong>
+            <p>{{ tour_category.minPrice }} TND</p>
+          </div>
+          <div class="col-md-4">
+            <strong>Max Price</strong>
+            <p>{{ tour_category.maxPrice }} TND</p>
+          </div>
+        </div>
+
+        <div class="mt-3">
+          <strong>Tours in this category</strong>
+          <p>{{ tour_category.tours|length }}</p>
+        </div>
+
+      </div>
+    </div>
+
+  </div>
 </div>
 
-<!-- JS for delete confirmation + check tours -->
+{# Slim toast #}
+<style>
+#show-cat-wrap{position:fixed;top:18px;right:18px;z-index:99999;display:flex;flex-direction:column;gap:10px;width:320px;max-width:92vw;pointer-events:none;}
+.c-toast{pointer-events:all;display:flex;align-items:center;gap:12px;padding:12px 16px;border-radius:10px;font-size:.92rem;font-weight:500;color:#fff;box-shadow:0 4px 18px rgba(0,0,0,.18);animation:cIdxIn .22s ease;}
+.c-toast.t-danger{background:#e53e3e;}
+.c-toast .t-msg{flex:1;}
+.c-toast .t-close{background:transparent;border:0;color:rgba(255,255,255,.75);font-size:1.15rem;cursor:pointer;padding:0;}
+@keyframes cIdxIn{from{opacity:0;transform:translateX(30px);}to{opacity:1;transform:translateX(0);}}
+@keyframes cIdxOut{from{opacity:1;transform:translateX(0);}to{opacity:0;transform:translateX(30px);}}
+</style>
+<div id="show-cat-wrap"></div>
+
 <script>
 document.addEventListener('DOMContentLoaded', function () {
-    const form = document.querySelector('.delete-category-form');
-    
-    form.addEventListener('submit', function (e) {
-        e.preventDefault(); // Stop default submission
+  function showT(msg, type) {
+    var wrap = document.getElementById('show-cat-wrap');
+    var t = document.createElement('div');
+    t.className = 'c-toast t-' + (type||'danger');
+    t.innerHTML = '<span>✕</span><span class="t-msg">'+msg+'</span><button class="t-close">&times;</button>';
+    wrap.appendChild(t);
+    t.querySelector('.t-close').addEventListener('click', function(){ dismiss(t); });
+    setTimeout(function(){ dismiss(t); }, 5000);
+    function dismiss(el){ el.style.animation='cIdxOut .22s ease forwards'; setTimeout(function(){el.remove();},230); }
+  }
 
-        // Make an AJAX request to check if category has tours
-        fetch('{{ path("app_tour_category_check", {"id": tour_category.id}) }}')
-            .then(response => response.json())
-            .then(data => {
-                if (data.hasTours) {
-                    alert('Cannot delete this category because it is associated with one or more tours.');
-                } else {
-                    if (confirm('Are you sure you want to delete this category?')) {
-                        form.submit(); // Only submit if confirmed
-                    }
-                }
-            })
-            .catch(err => {
-                console.error(err);
-                alert('Error checking category. Try again.');
-            });
+  var form = document.querySelector('.delete-category-form');
+  if (form) {
+    form.addEventListener('submit', function(e) {
+      e.preventDefault();
+      fetch('{{ path("app_tour_category_check", {"id": tour_category.id}) }}')
+        .then(function(r){ return r.json(); })
+        .then(function(data) {
+          if (data.hasTours) {
+            showT('Cannot delete: this category is assigned to one or more tours.', 'danger');
+          } else {
+            if (confirm('Delete this category?')) form.submit();
+          }
+        })
+        .catch(function(){ showT('Error checking category. Try again.', 'danger'); });
     });
+  }
 });
 </script>
 

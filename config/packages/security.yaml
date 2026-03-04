@@ -7,6 +7,10 @@ security:
             entity:
                 class: App\Entity\User
                 property: email
+        app_guide_provider:
+            entity:
+                class: App\Entity\Guide
+                property: email
 
     role_hierarchy:
         ROLE_ADMIN: ROLE_USER
@@ -15,6 +19,21 @@ security:
         dev:
             pattern: ^/(_(profiler|wdt)|css|images|js)/
             security: false
+
+        guide:
+            pattern: ^/guide
+            lazy: true
+            provider: app_guide_provider
+            form_login:
+                login_path: guide_login
+                check_path: guide_login
+                username_parameter: email
+                password_parameter: password
+                default_target_path: /guide/dashboard
+                enable_csrf: true
+            logout:
+                path: guide_logout
+                target: /
 
         main:
             lazy: true
@@ -48,6 +67,12 @@ security:
     - { path: ^/BackOffice/, roles: ROLE_ADMIN }
     - { path: ^/trip, roles: ROLE_ADMIN }
     - { path: ^/booking, roles: ROLE_ADMIN }
+
+    # 🔒 GUIDE: guide dashboard and availability
+    - { path: ^/guide/login$, roles: PUBLIC_ACCESS }
+    - { path: ^/guide/logout$, roles: PUBLIC_ACCESS }
+    - { path: ^/guide/dashboard$, roles: PUBLIC_ACCESS }
+    - { path: ^/guide, roles: ROLE_GUIDE }
 
     # 🔒 ADMIN ONLY: matches /dest/anything (NOT /destinations)
     - { path: ^/dest/.*$, roles: ROLE_ADMIN }

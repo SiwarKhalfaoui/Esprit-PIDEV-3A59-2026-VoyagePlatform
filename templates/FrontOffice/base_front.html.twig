@@ -1,18 +1,18 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
-
     <title>{% block title %}TRAVA{% endblock %}</title>
+    {% block stylesheets %}{% endblock %} 
+
 
     {{- importmap('app') }}
 
-    {# Ensure Turbo is available even if assets weren't rebuilt yet (temporary CDN helper) #}
-    <script src="https://cdn.jsdelivr.net/npm/@hotwired/turbo@7.3.0/dist/turbo.min.js"></script>
-
     <link href="https://fonts.googleapis.com/css?family=Poppins:300,400,500,600,700" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css?family=Alex+Brush" rel="stylesheet">
+
 
     <link rel="stylesheet" href="{{ asset('FrontOffice/css/open-iconic-bootstrap.min.css') }}">
     <link rel="stylesheet" href="{{ asset('FrontOffice/css/animate.css') }}">
@@ -58,10 +58,7 @@
     <script src="{{ asset('FrontOffice/js/scrollax.min.js') }}"></script>
     <script src="{{ asset('FrontOffice/js/google-map.js') }}"></script>
     <script src="{{ asset('FrontOffice/js/main.js') }}"></script>
-    {{ importmap() }}
-<script type="module">
-  import "{{ asset('app.js') }}";
-</script>
+    
 
     <style>
     .user-avatar {

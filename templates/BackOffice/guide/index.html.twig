@@ -4,6 +4,7 @@
 
 {% block body %}
 <div class="content">
+<<<<<<< HEAD
     <div class="container-fluid">
 
         <!-- Page Header -->
@@ -140,6 +141,157 @@ document.addEventListener('DOMContentLoaded', function () {
         });
     });
 });
+=======
+  <div class="container-fluid">
+
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <h1 class="m-0 text-dark">Guides</h1>
+      <a href="{{ path('app_guide_new') }}" class="btn btn-primary">
+        <i class="fas fa-plus"></i> Add Guide
+      </a>
+    </div>
+
+    <div class="card border-0 shadow-sm">
+      <div class="card-body table-responsive p-0">
+        <table class="table table-hover text-nowrap mb-0 align-middle">
+          <thead class="table-light">
+            <tr>
+              <th>ID</th>
+              <th>Photo</th>
+              <th>Full Name</th>
+              <th>Languages</th>
+              <th>Email</th>
+              <th>Phone</th>
+              <th>Created</th>
+              <th width="150">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+          {% for guide in guides %}
+            <tr>
+              <td>{{ guide.id }}</td>
+
+              <td>
+                {% if guide.photo %}
+                  <img src="{{ asset('uploads/guides/' ~ guide.photo) }}"
+                       width="48" height="48"
+                       style="object-fit:cover;border-radius:50%;border:2px solid #e5e7eb;"
+                       alt="{{ guide.firstName }}">
+                {% else %}
+                  <div style="width:48px;height:48px;border-radius:50%;background:#f1f5f9;border:2px dashed #e5e7eb;display:flex;align-items:center;justify-content:center;color:#9ca3af;font-size:1.2rem;">
+                    <i class="fas fa-user"></i>
+                  </div>
+                {% endif %}
+              </td>
+
+              <td>
+                <strong>{{ guide.firstName }} {{ guide.lastName }}</strong><br>
+                <small class="text-muted">
+                  {{ guide.bio ? guide.bio|slice(0,50)~(guide.bio|length>50?'...':'') : '' }}
+                </small>
+              </td>
+
+              <td>{{ guide.languages }}</td>
+              <td>{{ guide.email }}</td>
+              <td>{{ guide.phone }}</td>
+              <td>{{ guide.createdAt ? guide.createdAt|date('d/m/Y') : '' }}</td>
+
+              <td>
+                <a href="{{ path('app_guide_show', {'id': guide.id}) }}" class="btn btn-sm btn-info" title="View">
+                  <i class="fas fa-eye"></i>
+                </a>
+                <a href="{{ path('app_guide_edit', {'id': guide.id}) }}" class="btn btn-sm btn-warning" title="Edit">
+                  <i class="fas fa-edit"></i>
+                </a>
+                <form method="post"
+                      action="{{ path('app_guide_delete', {'id': guide.id}) }}"
+                      class="delete-guide-form d-inline-block"
+                      data-id="{{ guide.id }}">
+                  <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ guide.id) }}">
+                  <button class="btn btn-sm btn-danger" title="Delete">
+                    <i class="fas fa-trash"></i>
+                  </button>
+                </form>
+              </td>
+            </tr>
+          {% else %}
+            <tr>
+              <td colspan="8" class="text-center text-muted py-4">No guides found.</td>
+            </tr>
+          {% endfor %}
+          </tbody>
+        </table>
+
+        <div class="d-flex justify-content-center my-3">
+          {{ knp_pagination_render(guides, 'pagination.html.twig') }}
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+{# ── Slim toasts ── #}
+<style>
+#guide-idx-wrap{position:fixed;top:18px;right:18px;z-index:99999;display:flex;flex-direction:column;gap:10px;width:320px;max-width:92vw;pointer-events:none;}
+.g-toast{pointer-events:all;display:flex;align-items:center;gap:12px;padding:12px 16px;border-radius:10px;font-size:.92rem;font-weight:500;color:#fff;box-shadow:0 4px 18px rgba(0,0,0,.18);animation:gIdxIn .22s ease;line-height:1.4;}
+.g-toast.t-success{background:#276749;}
+.g-toast.t-danger{background:#e53e3e;}
+.g-toast.t-warning{background:#b7791f;}
+.g-toast .t-msg{flex:1;}
+.g-toast .t-close{background:transparent;border:0;color:rgba(255,255,255,.75);font-size:1.15rem;line-height:1;cursor:pointer;padding:0;}
+.g-toast .t-close:hover{color:#fff;}
+@keyframes gIdxIn{from{opacity:0;transform:translateX(30px);}to{opacity:1;transform:translateX(0);}}
+@keyframes gIdxOut{from{opacity:1;transform:translateX(0);}to{opacity:0;transform:translateX(30px);}}
+</style>
+<div id="guide-idx-wrap"></div>
+
+<script>
+(function(){
+  var wrap = document.getElementById('guide-idx-wrap');
+
+  function showToast(msg, type) {
+    var icons = { success:'✓', danger:'✕', warning:'⚠' };
+    var t = document.createElement('div');
+    t.className = 'g-toast t-' + type;
+    t.innerHTML = '<span>'+(icons[type]||'✕')+'</span><span class="t-msg">'+msg+'</span><button class="t-close">&times;</button>';
+    wrap.appendChild(t);
+    t.querySelector('.t-close').addEventListener('click', function(){ dismiss(t); });
+    setTimeout(function(){ dismiss(t); }, 5000);
+  }
+
+  function dismiss(t){
+    t.style.animation = 'gIdxOut .22s ease forwards';
+    setTimeout(function(){ t.remove(); }, 230);
+  }
+
+  {% if savedMsg is defined and savedMsg %}
+    {% set toastType = 'success' %}
+    {% if app.request.query.get('saved') == 'hasTours' or app.request.query.get('saved') == 'csrf' %}
+      {% set toastType = 'danger' %}
+    {% endif %}
+    showToast('{{ savedMsg|e('js') }}', '{{ toastType }}');
+  {% endif %}
+
+  /* Delete with AJAX check */
+  document.querySelectorAll('.delete-guide-form').forEach(function(form) {
+    form.addEventListener('submit', function(e) {
+      e.preventDefault();
+      var id = form.dataset.id;
+      fetch('/BackOffice/guide/' + id + '/check')
+        .then(function(r){ return r.json(); })
+        .then(function(data) {
+          if (data.hasTours) {
+            showToast('Cannot delete: this guide is assigned to one or more tours.', 'danger');
+          } else {
+            if (confirm('Delete this guide?')) form.submit();
+          }
+        })
+        .catch(function(){ showToast('Error checking guide. Try again.', 'danger'); });
+    });
+  });
+})();
+>>>>>>> origin/tour_guide
 </script>
 
 {% endblock %}

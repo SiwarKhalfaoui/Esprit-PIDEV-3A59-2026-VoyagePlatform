@@ -3,7 +3,8 @@
 namespace App\Form;
 
 use App\Entity\User;
-use EWZ\Bundle\RecaptchaBundle\Form\Type\EWZRecaptchaType;
+use Karser\Recaptcha3Bundle\Form\Recaptcha3Type;
+use Karser\Recaptcha3Bundle\Validator\Constraints\Recaptcha3;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\Extension\Core\Type\CheckboxType;
 use Symfony\Component\Form\Extension\Core\Type\EmailType;
@@ -24,9 +25,12 @@ class RegistrationFormType extends AbstractType
             ->add('prenom', TextType::class, ['attr' => ['class' => 'form-control']])
             ->add('tel', TextType::class, ['attr' => ['class' => 'form-control']])
             ->add('email', EmailType::class, ['attr' => ['class' => 'form-control']])
-            ->add('recaptcha', EWZRecaptchaType::class, [
+            ->add('recaptcha', Recaptcha3Type::class, [
                 'mapped' => false,
                 'label' => false,
+                'constraints' => new Recaptcha3(),
+                'action_name' => 'registration',
+                'locale' => 'fr',
             ])
             ->add('agreeTerms', CheckboxType::class, [
                 'mapped' => false, // Ce champ n'est pas stocké en base de données

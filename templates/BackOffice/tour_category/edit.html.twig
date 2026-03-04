@@ -1,13 +1,54 @@
 {% extends 'base_admin.html.twig' %}
 
-{% block title %}Edit TourCategory{% endblock %}
+{% block title %}Edit Category{% endblock %}
 
 {% block body %}
-    <h1>Edit TourCategory</h1>
+<div class="content">
+  <div class="container-fluid">
 
-    {{ include('BackOffice/tour_category/_form.html.twig', {'button_label': 'Update'}) }}
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <h1 class="m-0 text-dark">Edit Category</h1>
+      <div class="d-flex gap-2">
+        <a href="{{ path('app_tour_category_index') }}" class="btn btn-light">
+          <i class="fas fa-arrow-left"></i> Back
+        </a>
+        <form method="post"
+              action="{{ path('app_tour_category_delete', {'id': tour_category.id}) }}"
+              class="delete-category-form d-inline-block"
+              data-id="{{ tour_category.id }}">
+          <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ tour_category.id) }}">
+          <button class="btn btn-danger"><i class="fas fa-trash"></i> Delete</button>
+        </form>
+      </div>
+    </div>
 
-    <a href="{{ path('app_tour_category_index') }}">back to list</a>
+    {{ include('BackOffice/tour_category/_form.html.twig', {
+      form: form,
+      button_label: 'Update Category'
+    }) }}
 
-    {{ include('BackOffice/tour_category/_delete_form.html.twig') }}
+  </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  var form = document.querySelector('.delete-category-form');
+  if (!form) return;
+  form.addEventListener('submit', function(e) {
+    e.preventDefault();
+    fetch('/BackOffice/tour/category/' + form.dataset.id + '/check')
+      .then(function(r){ return r.json(); })
+      .then(function(data) {
+        if (data.hasTours) {
+          window.showCatToast('Cannot delete: this category is assigned to one or more tours.', 'danger');
+        } else {
+          if (confirm('Delete this category?')) form.submit();
+        }
+      })
+      .catch(function(){ window.showCatToast('Error checking category. Try again.', 'danger'); });
+  });
+});
+</script>
+
 {% endblock %}
+

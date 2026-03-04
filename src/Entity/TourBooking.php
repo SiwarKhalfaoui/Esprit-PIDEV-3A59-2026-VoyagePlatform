@@ -3,8 +3,10 @@
 namespace App\Entity;
 
 use Doctrine\ORM\Mapping as ORM;
+use Symfony\Component\Validator\Constraints as Assert;
 
 #[ORM\Entity]
+#[ORM\HasLifecycleCallbacks]
 class TourBooking
 {
     #[ORM\Id]
@@ -13,21 +15,29 @@ class TourBooking
     private ?int $id = null;
 
     #[ORM\Column]
+    #[Assert\NotNull]
     private ?\DateTimeImmutable $bookingDate = null;
 
     #[ORM\Column]
+    #[Assert\NotNull(message: 'Number of places is required.')]
+    #[Assert\Positive(message: 'Number of places must be > 0.')]
     private ?int $numberOfPlaces = null;
 
     #[ORM\Column(length: 20)]
+    #[Assert\NotBlank]
+    #[Assert\Choice(choices: ['PENDING', 'CONFIRMED', 'CANCELLED'], message: 'Invalid status.')]
     private ?string $status = 'PENDING';
 
     #[ORM\ManyToOne(inversedBy: 'bookings')]
     #[ORM\JoinColumn(nullable: false)]
+    #[Assert\NotNull(message: 'Schedule is required.')]
     private ?TourSchedule $schedule = null;
 
-    public function __construct()
+    #[ORM\PrePersist]
+    public function onCreate(): void
     {
-        $this->bookingDate = new \DateTimeImmutable();
+        $this->bookingDate ??= new \DateTimeImmutable();
+        $this->status ??= 'PENDING';
     }
 
     public function getId(): ?int

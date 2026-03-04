@@ -48,8 +48,13 @@
         ]
     },
 <<<<<<< HEAD
+<<<<<<< HEAD
     "easycorp/easyadmin-bundle": {
         "version": "4.29",
+=======
+    "easycorp/easyadmin-bundle": {
+        "version": "4.28",
+>>>>>>> origin/tour_guide
         "recipe": {
             "repo": "github.com/symfony/recipes",
             "branch": "main",
@@ -60,6 +65,7 @@
             "./config/routes/easyadmin.yaml"
         ]
     },
+<<<<<<< HEAD
     "karser/karser-recaptcha3-bundle": {
         "version": "0.3",
         "recipe": {
@@ -87,6 +93,8 @@
 >>>>>>> 1ca3c311fc9cbc8c12f925c0b51759772b86f1a6
         }
     },
+=======
+>>>>>>> origin/tour_guide
     "knplabs/knp-paginator-bundle": {
         "version": "v6.10.0"
     },
@@ -97,6 +105,7 @@
             "branch": "main",
             "version": "1.20",
             "ref": "1ff300d8c030f55c99219cc55050b97a695af3f6"
+<<<<<<< HEAD
         }
     },
     "php-http/discovery": {
@@ -109,6 +118,11 @@
         },
         "files": [
             "./config/packages/http_discovery.yaml"
+=======
+        },
+        "files": [
+            "./config/packages/knpu_oauth2_client.yaml"
+>>>>>>> origin/tour_guide
         ]
     },
     "phpunit/phpunit": {
@@ -133,7 +147,14 @@
             "branch": "main",
             "version": "1.2",
             "ref": "e805aba9eff5372e2d149a9ff56566769e22819d"
+<<<<<<< HEAD
         }
+=======
+        },
+        "files": [
+            "./config/packages/stof_doctrine_extensions.yaml"
+        ]
+>>>>>>> origin/tour_guide
     },
     "stripe/stripe-php": {
         "version": "19.4",
@@ -214,6 +235,15 @@
             "./src/Controller/.gitignore",
             "./src/Kernel.php"
         ]
+    },
+    "symfony/google-mailer": {
+        "version": "6.4",
+        "recipe": {
+            "repo": "github.com/symfony/recipes",
+            "branch": "main",
+            "version": "4.4",
+            "ref": "f8fd4ddb9b477510f8f4bce2b9c054ab428c0120"
+        }
     },
     "symfony/mailer": {
         "version": "6.4",
@@ -350,6 +380,21 @@
             "./config/packages/uid.yaml"
         ]
     },
+<<<<<<< HEAD
+=======
+    "symfony/ux-autocomplete": {
+        "version": "2.32",
+        "recipe": {
+            "repo": "github.com/symfony/recipes",
+            "branch": "main",
+            "version": "2.6",
+            "ref": "07d9602b7231ba355f484305d6cea58310c01741"
+        },
+        "files": [
+            "./config/routes/ux_autocomplete.yaml"
+        ]
+    },
+>>>>>>> origin/tour_guide
     "symfony/ux-turbo": {
         "version": "2.32",
         "recipe": {

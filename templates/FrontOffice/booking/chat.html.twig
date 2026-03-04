@@ -1,0 +1,340 @@
+{% extends 'FrontOffice/base_front.html.twig' %}
+
+{% block title %}Book — {{ tour.title }}{% endblock %}
+
+{% block body %}
+
+{# ── Keep original site hero ── #}
+{# ── HERO ── #}
+<div class="hero-wrap js-fullheight" style="background-image: url('{{ asset('FrontOffice/images/bg_3.jpg') }}');">
+  <div class="overlay"></div>
+  <div class="container">
+    <div class="row no-gutters slider-text js-fullheight align-items-center justify-content-center" data-scrollax-parent="true">
+      <div class="col-md-9 ftco-animate text-center" data-scrollax="properties: { translateY: '70%' }">
+        <p class="breadcrumbs"><span class="mr-2"><a href="{{ path('fo_home') }}">Home</a></span> <span>Tours</span></p>
+        <h1 class="mb-3 bread">Chat</h1>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+:root {
+  --ch-accent:  #6c63ff;
+  --ch-accent2: #4f46e5;
+  --ch-green:   #10b981;
+  --ch-ink:     #0c0f1d;
+  --ch-muted:   #64748b;
+  --ch-border:  #e4e7f0;
+  --ch-surface: #f7f8fc;
+  --ch-white:   #ffffff;
+}
+
+.ch-page { background: var(--ch-surface); min-height: 100vh; padding: 40px 0 80px; }
+
+.ch-banner {
+  background: linear-gradient(135deg, var(--ch-accent), var(--ch-accent2));
+  border-radius: 16px; padding: 24px 28px;
+  display: flex; align-items: center; justify-content: space-between;
+  flex-wrap: wrap; gap: 16px; margin-bottom: 24px;
+}
+.ch-banner-left h2 { color: #fff; font-size: 18px; font-weight: 800; margin: 0 0 4px; }
+.ch-banner-left p  { color: rgba(255,255,255,.75); font-size: 13px; margin: 0; }
+
+.ch-status {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 6px 14px; border-radius: 20px; font-size: 12px; font-weight: 700; border: 1.5px solid;
+}
+.ch-status.pending   { background: #fef3c7; color: #92400e; border-color: #fde68a; }
+.ch-status.confirmed { background: #d1fae5; color: #065f46; border-color: #6ee7b7; }
+.ch-status.cancelled { background: #fee2e2; color: #991b1b; border-color: #fca5a5; }
+
+.ch-grid { display: grid; grid-template-columns: 1fr 360px; gap: 24px; align-items: start; }
+@media (max-width: 860px) { .ch-grid { grid-template-columns: 1fr; } }
+
+.ch-card {
+  background: var(--ch-white); border-radius: 16px;
+  border: 1px solid var(--ch-border);
+  box-shadow: 0 4px 24px rgba(12,15,29,.06); overflow: hidden;
+}
+.ch-card-head {
+  padding: 16px 20px; border-bottom: 1px solid var(--ch-border);
+  font-size: 12px; font-weight: 700; letter-spacing: 1.2px;
+  text-transform: uppercase; color: var(--ch-muted);
+  display: flex; align-items: center; gap: 8px;
+}
+
+.ch-messages {
+  height: 400px; overflow-y: auto; padding: 20px;
+  display: flex; flex-direction: column; gap: 12px; scroll-behavior: smooth;
+}
+.ch-messages::-webkit-scrollbar { width: 4px; }
+.ch-messages::-webkit-scrollbar-track { background: transparent; }
+.ch-messages::-webkit-scrollbar-thumb { background: var(--ch-border); border-radius: 4px; }
+
+.ch-msg { display: flex; gap: 10px; max-width: 80%; }
+.ch-msg.traveler { align-self: flex-end; flex-direction: row-reverse; }
+.ch-msg.guide    { align-self: flex-start; }
+
+.ch-avatar {
+  width: 34px; height: 34px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 14px; flex-shrink: 0; font-weight: 700;
+}
+.ch-msg.traveler .ch-avatar { background: linear-gradient(135deg,#6c63ff,#4f46e5); color: #fff; }
+.ch-msg.guide    .ch-avatar { background: linear-gradient(135deg,#10b981,#059669); color: #fff; }
+
+.ch-bubble {
+  padding: 10px 14px; border-radius: 14px;
+  font-size: 13.5px; line-height: 1.5; max-width: 100%; word-break: break-word;
+}
+.ch-msg.traveler .ch-bubble { background: linear-gradient(135deg,#6c63ff,#4f46e5); color: #fff; border-bottom-right-radius: 4px; }
+.ch-msg.guide    .ch-bubble { background: var(--ch-surface); color: var(--ch-ink); border: 1px solid var(--ch-border); border-bottom-left-radius: 4px; }
+
+.ch-meta { font-size: 10px; margin-top: 4px; color: var(--ch-muted); }
+.ch-msg.traveler .ch-meta { text-align: right; }
+
+.ch-input-row {
+  padding: 16px 20px; border-top: 1px solid var(--ch-border);
+  display: flex; gap: 10px; align-items: flex-end;
+}
+.ch-textarea {
+  flex: 1; border: 2px solid var(--ch-border); border-radius: 10px;
+  padding: 10px 14px; font-size: 14px; font-family: inherit;
+  resize: none; min-height: 44px; max-height: 120px;
+  transition: border-color .15s, box-shadow .15s; color: var(--ch-ink); background: var(--ch-white);
+}
+.ch-textarea:focus { outline: none; border-color: var(--ch-accent); box-shadow: 0 0 0 4px rgba(108,99,255,.1); }
+.ch-send-btn {
+  width: 44px; height: 44px; border-radius: 10px; border: none;
+  background: linear-gradient(135deg, var(--ch-accent), var(--ch-accent2));
+  color: #fff; cursor: pointer; display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0; transition: opacity .15s, transform .12s;
+  box-shadow: 0 3px 10px rgba(108,99,255,.3);
+}
+.ch-send-btn:hover { opacity: .88; transform: translateY(-1px); }
+
+.ch-info-row {
+  display: flex; justify-content: space-between; align-items: flex-start;
+  padding: 11px 0; border-bottom: 1px solid var(--ch-border); font-size: 13px;
+}
+.ch-info-row:last-child { border-bottom: none; }
+.ch-info-row .ilabel { color: var(--ch-muted); font-size: 11px; font-weight: 700; letter-spacing: .5px; text-transform: uppercase; }
+.ch-info-row .ivalue { color: var(--ch-ink); font-weight: 600; text-align: right; max-width: 55%; }
+
+/* Video button — opens new tab */
+.ch-video-btn {
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+  width: 100%; padding: 14px 20px;
+  background: linear-gradient(135deg, #10b981, #059669);
+  color: #fff; font-size: 14px; font-weight: 700;
+  border: none; border-radius: 12px; cursor: pointer;
+  text-decoration: none;
+  box-shadow: 0 4px 14px rgba(16,185,129,.3);
+  transition: opacity .15s, transform .12s; margin-top: 4px;
+}
+.ch-video-btn:hover { opacity: .88; transform: translateY(-1px); color: #fff; text-decoration: none; }
+
+.ch-video-hint {
+  font-size: 11px; color: #94a3b8; text-align: center;
+  margin-top: 10px; line-height: 1.5;
+}
+
+.ch-empty { text-align: center; padding: 40px 20px; color: var(--ch-muted); }
+.ch-empty .icon { font-size: 36px; margin-bottom: 10px; }
+.ch-empty p { font-size: 13px; margin: 0; }
+</style>
+
+<div class="ch-page">
+  <div class="container">
+
+    <div class="ch-banner">
+      <div class="ch-banner-left">
+        <h2>🗺️ {{ tour.title }}</h2>
+        <p>Private meeting room · Guide: {{ guide }}</p>
+      </div>
+      <span class="ch-status {{ booking.status }}">
+        {% if booking.status == 'confirmed' %}✅ Confirmed
+        {% elseif booking.status == 'cancelled' %}❌ Cancelled
+        {% else %}⏳ Pending{% endif %}
+      </span>
+    </div>
+
+    <div class="ch-grid">
+
+      {# ── Chat panel ── #}
+      <div class="ch-card">
+        <div class="ch-card-head">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>
+          Chat with your Guide
+        </div>
+
+        <div class="ch-messages" id="chatMessages">
+          {% if booking.messages is defined and booking.messages|length > 0 %}
+            {% for msg in booking.messages %}
+              <div class="ch-msg {{ msg.senderType }}" data-id="{{ msg.id }}">
+                <div class="ch-avatar">{{ msg.senderName|first|upper }}</div>
+                <div>
+                  <div class="ch-bubble">{{ msg.content }}</div>
+                  <div class="ch-meta">{{ msg.senderName }} · {{ msg.createdAt|date('H:i') }}</div>
+                </div>
+              </div>
+            {% endfor %}
+          {% else %}
+            <div class="ch-empty" id="emptyState">
+              <div class="icon">💬</div>
+              <p>No messages yet. Start the conversation!</p>
+            </div>
+          {% endif %}
+        </div>
+
+        <div class="ch-input-row">
+          <textarea class="ch-textarea" id="msgInput" placeholder="Type a message…" rows="1"></textarea>
+          <button type="button" class="ch-send-btn" id="sendBtn">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+          </button>
+        </div>
+      </div>
+
+      {# ── Sidebar ── #}
+      <div>
+        <div class="ch-card" style="margin-bottom:20px;">
+          <div class="ch-card-head">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+            Booking Details
+          </div>
+          <div style="padding:16px 20px;">
+            <div class="ch-info-row"><span class="ilabel">Tour</span><span class="ivalue">{{ tour.title }}</span></div>
+            <div class="ch-info-row"><span class="ilabel">Guide</span><span class="ivalue">{{ guide }}</span></div>
+            <div class="ch-info-row"><span class="ilabel">Traveler</span><span class="ivalue">{{ booking.travelerName }}</span></div>
+            <div class="ch-info-row"><span class="ilabel">People</span><span class="ivalue">{{ booking.numberOfPeople }}</span></div>
+            {% if booking.availability is defined and booking.availability %}
+            <div class="ch-info-row"><span class="ilabel">Date</span><span class="ivalue">{{ booking.availability.date|date('d M Y') }}</span></div>
+            {% endif %}
+            <div class="ch-info-row">
+              <span class="ilabel">Total</span>
+              <span class="ivalue" style="color:#4f46e5;font-size:16px;font-weight:800;">{{ booking.totalPrice }} TND</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="ch-card">
+          <div class="ch-card-head">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg>
+            Video Call
+          </div>
+          <div style="padding:16px 20px 20px;">
+            {% if booking.status == 'confirmed' %}
+              {# Build the Jitsi URL with hash config — opens in new tab, no lobby #}
+              {% set roomName = 'trava-' ~ booking.meetingLink|replace({'-': ''})|slice(0, 20) %}
+              {% set jitsiUrl = 'https://meet.jit.si/' ~ roomName
+                ~ '#config.prejoinPageEnabled=false'
+                ~ '&config.startWithAudioMuted=false'
+                ~ '&config.startWithVideoMuted=false'
+                ~ '&config.disableDeepLinking=true'
+                ~ '&config.enableWelcomePage=false'
+                ~ '&interfaceConfig.SHOW_JITSI_WATERMARK=false'
+                ~ '&interfaceConfig.HIDE_INVITE_MORE_HEADER=true'
+                ~ '&userInfo.displayName=' ~ booking.travelerName|url_encode %}
+              <a href="{{ jitsiUrl }}" target="_blank" rel="noopener" class="ch-video-btn">
+                🎥 Join Video Call
+              </a>
+              <p class="ch-video-hint">
+                Opens in a new tab.<br>
+                Your guide uses the same room — just click Join.
+              </p>
+            {% else %}
+              <p style="font-size:13px;color:var(--ch-muted);margin:0;text-align:center;padding:8px 0;">
+                ⏳ Video call available once your guide confirms the booking.
+              </p>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  var uuid       = '{{ booking.meetingLink }}';
+  var msgUrl     = '/tour/booking/' + uuid + '/message';
+  var pollUrl    = '/tour/booking/' + uuid + '/messages';
+  var lastId     = {{ booking.messages is defined and booking.messages|length > 0 ? booking.messages|last.id : 0 }};
+  var senderType = 'traveler';
+  var senderName = '{{ booking.travelerName|e('js') }}';
+
+  function renderMsg(msg) {
+    var empty = document.getElementById('emptyState');
+    if (empty) empty.remove();
+    var wrap = document.createElement('div');
+    wrap.className = 'ch-msg ' + msg.senderType;
+    wrap.dataset.id = msg.id;
+    wrap.innerHTML =
+      '<div class="ch-avatar">' + msg.senderName.charAt(0).toUpperCase() + '</div>' +
+      '<div>' +
+        '<div class="ch-bubble">' + esc(msg.content) + '</div>' +
+        '<div class="ch-meta">' + esc(msg.senderName) + ' · ' + msg.time + '</div>' +
+      '</div>';
+    var box = document.getElementById('chatMessages');
+    box.appendChild(wrap);
+    box.scrollTop = box.scrollHeight;
+    if (msg.id > lastId) lastId = msg.id;
+  }
+
+  function esc(s) {
+    return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  }
+
+  function sendMessage() {
+    var input   = document.getElementById('msgInput');
+    var content = input.value.trim();
+    if (!content) return;
+    input.value = '';
+    input.style.height = 'auto';
+    fetch(msgUrl, {
+      method:  'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body:    JSON.stringify({ content: content, senderType: senderType, senderName: senderName })
+    })
+    .then(function(r) { return r.json(); })
+    .then(function(d) { if (d.success) renderMsg(d.message); })
+    .catch(function() {});
+  }
+
+  document.getElementById('sendBtn').addEventListener('click', sendMessage);
+  document.getElementById('msgInput').addEventListener('keydown', function(e) {
+    if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMessage(); }
+  });
+  document.getElementById('msgInput').addEventListener('input', function() {
+    this.style.height = 'auto';
+    this.style.height = Math.min(this.scrollHeight, 120) + 'px';
+  });
+
+  var pollTimer = setInterval(poll, 3000);
+  document.addEventListener('visibilitychange', function() {
+    if (document.hidden) clearInterval(pollTimer);
+    else { poll(); pollTimer = setInterval(poll, 3000); }
+  });
+
+  function poll() {
+    fetch(pollUrl + '?after=' + lastId)
+      .then(function(r) { return r.json(); })
+      .then(function(d) {
+        (d.messages || []).forEach(function(msg) {
+          if (!document.querySelector('[data-id="' + msg.id + '"]')) renderMsg(msg);
+        });
+      })
+      .catch(function() {});
+  }
+
+  var box = document.getElementById('chatMessages');
+  if (box) box.scrollTop = box.scrollHeight;
+
+})();
+</script>
+
+{% endblock %}

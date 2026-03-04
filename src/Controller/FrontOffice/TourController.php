@@ -6,15 +6,16 @@ use App\Entity\Tour;
 use App\Repository\TourRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
-use Symfony\Component\HttpFoundation\Request;
 use Knp\Component\Pager\PaginatorInterface;
 
 
 
 class TourController extends AbstractController
 {
+    // ======================= INDEX PAGE =======================
     #[Route('/tour', name: 'fo_tour')]
 public function index(Request $request, PaginatorInterface $paginator, TourRepository $tourRepository): Response
 {

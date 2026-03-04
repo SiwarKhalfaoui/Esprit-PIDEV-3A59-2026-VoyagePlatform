@@ -3,6 +3,7 @@
 namespace App\Entity;
 
 use App\Repository\ReservationRepository;
+use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 
 #[ORM\Entity(repositoryClass: ReservationRepository::class)]
@@ -30,11 +31,22 @@ class Reservation
     #[ORM\Column]
     private ?int $nbPersons = null;
 
-    #[ORM\Column]
-    private ?float $totalPrice = null;
+    /**
+     * ✅ FIX: money stored as DECIMAL instead of float
+     */
+    #[ORM\Column(type: Types::DECIMAL, precision: 10, scale: 2)]
+    private string $totalPrice = '0.00';
 
     #[ORM\Column(length: 20)]
     private ?string $paymentMethod = null;
+
+    /**
+     * Normalize money value
+     */
+    private function normalizeMoney(float|int|string $value): string
+    {
+        return number_format((float)$value, 2, '.', '');
+    }
 
     public function getId(): ?int
     {
@@ -101,16 +113,30 @@ class Reservation
         return $this;
     }
 
-    public function getTotalPrice(): ?float
+    /**
+     * ✅ Return price as string
+     */
+    public function getTotalPrice(): string
     {
         return $this->totalPrice;
     }
 
-    public function setTotalPrice(float $totalPrice): static
+    /**
+     * ✅ Set price safely
+     */
+    public function setTotalPrice(string|float|int $totalPrice): static
     {
-        $this->totalPrice = $totalPrice;
+        $this->totalPrice = $this->normalizeMoney($totalPrice);
 
         return $this;
+    }
+
+    /**
+     * Optional helper for display
+     */
+    public function getTotalPriceAsFloat(): float
+    {
+        return (float) $this->totalPrice;
     }
 
     public function getPaymentMethod(): ?string

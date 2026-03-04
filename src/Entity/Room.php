@@ -5,6 +5,7 @@ namespace App\Entity;
 use App\Repository\RoomRepository;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
+use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 
 #[ORM\Entity(repositoryClass: RoomRepository::class)]
@@ -21,8 +22,11 @@ class Room
     #[ORM\Column]
     private ?int $capacity = null;
 
-    #[ORM\Column]
-    private ?float $price = null;
+    /**
+     * ✅ FIX: price stored as DECIMAL instead of float
+     */
+    #[ORM\Column(type: Types::DECIMAL, precision: 10, scale: 2)]
+    private string $price = '0.00';
 
     #[ORM\Column(name: 'is_available')]
     private ?bool $isAvailable = null;
@@ -40,6 +44,14 @@ class Room
     public function __construct()
     {
         $this->reservations = new ArrayCollection();
+    }
+
+    /**
+     * Normalize money format
+     */
+    private function normalizeMoney(float|int|string $value): string
+    {
+        return number_format((float) $value, 2, '.', '');
     }
 
     public function getId(): ?int
@@ -71,16 +83,30 @@ class Room
         return $this;
     }
 
-    public function getPrice(): ?float
+    /**
+     * ✅ Return price as string (decimal)
+     */
+    public function getPrice(): string
     {
         return $this->price;
     }
 
-    public function setPrice(float $price): static
+    /**
+     * ✅ Set price safely
+     */
+    public function setPrice(string|float|int $price): static
     {
-        $this->price = $price;
+        $this->price = $this->normalizeMoney($price);
 
         return $this;
+    }
+
+    /**
+     * Optional helper if you need float display
+     */
+    public function getPriceAsFloat(): float
+    {
+        return (float) $this->price;
     }
 
     public function isAvailable(): ?bool

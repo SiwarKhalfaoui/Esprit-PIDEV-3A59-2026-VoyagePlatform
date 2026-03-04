@@ -116,6 +116,12 @@
                             </small>
                         </div>
 
+                        <!-- reCAPTCHA -->
+                        <div class="mb-3">
+                            {{ form_widget(registrationForm.recaptcha) }}
+                            {{ form_errors(registrationForm.recaptcha) }}
+                        </div>
+
                         <!-- Terms Checkbox -->
                         <div class="form-check mb-4">
                             {{ form_widget(registrationForm.agreeTerms, {
@@ -156,7 +162,7 @@
                     <div class="text-center mt-4">
                         <p class="text-muted mb-0">
                             Déjà un compte ? 
-                            <a href="{{ path('fo_home') }}" class="text-primary fw-semibold">
+                            <a href="{{ path('app_login') }}" class="text-primary fw-semibold">
                                 Se connecter
                             </a>
                         </p>

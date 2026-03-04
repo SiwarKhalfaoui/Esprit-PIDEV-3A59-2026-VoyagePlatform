@@ -3,12 +3,11 @@
 namespace App\Entity;
 
 use App\Repository\DestinationRepository;
-use Doctrine\Common\Collections\ArrayCollection;
-use Doctrine\Common\Collections\Collection;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Component\HttpFoundation\File\File;
 use Vich\UploaderBundle\Mapping\Annotation as Vich;
+use Gedmo\Mapping\Annotation as Gedmo;
 
 #[ORM\Entity(repositoryClass: DestinationRepository::class)]
 #[Vich\Uploadable]
@@ -22,26 +21,25 @@ class Destination
     #[ORM\Column(length: 255)]
     private ?string $name = null;
 
+    // ✅ NEW: Slug for SEO-friendly URL
+    #[Gedmo\Slug(fields: ['name'])]
+    #[ORM\Column(length: 255, unique: true)]
+    private ?string $slug = null;
+
     #[ORM\Column(length: 255)]
     private ?string $country = null;
 
     #[ORM\Column(type: Types::TEXT, nullable: true)]
     private ?string $description = null;
 
-    /**
-     * ✅ Stored in DB (this is what Twig was calling: destination.imageName)
-     */
     #[ORM\Column(length: 255, nullable: true)]
     private ?string $imageName = null;
 
-    /**
-     * ✅ Not stored in DB. Vich uses it to upload.
-     */
     #[Vich\UploadableField(mapping: 'destination_images', fileNameProperty: 'imageName')]
     private ?File $imageFile = null;
 
     /**
-     * ✅ Needed so Doctrine detects changes when uploading a new file
+     * Doctrine detects changes when uploading a new file
      */
     #[ORM\Column(type: Types::DATETIME_MUTABLE, nullable: true)]
     private ?\DateTimeInterface $updatedAt = null;
@@ -49,22 +47,10 @@ class Destination
     #[ORM\Column(nullable: true)]
     private ?\DateTime $createdat = null;
 
-    /**
-     * @var Collection<int, UserBehavior>
-     */
-    #[ORM\OneToMany(targetEntity: UserBehavior::class, mappedBy: 'destination')]
-    private Collection $userBehaviors;
-
-    /**
-     * @var Collection<int, Recommendation>
-     */
-    #[ORM\OneToMany(targetEntity: Recommendation::class, mappedBy: 'destination')]
-    private Collection $recommendations;
-
     public function __construct()
     {
-        $this->userBehaviors = new ArrayCollection();
-        $this->recommendations = new ArrayCollection();
+        $this->createdat = new \DateTime();
+        $this->updatedAt = new \DateTime();
     }
 
     public function getId(): ?int
@@ -80,6 +66,18 @@ class Destination
     public function setName(string $name): static
     {
         $this->name = $name;
+        return $this;
+    }
+
+    // ✅ Slug getter/setter
+    public function getSlug(): ?string
+    {
+        return $this->slug;
+    }
+
+    public function setSlug(string $slug): static
+    {
+        $this->slug = $slug;
         return $this;
     }
 
@@ -126,7 +124,6 @@ class Destination
         $this->imageFile = $imageFile;
 
         if ($imageFile !== null) {
-            // ✅ forces Doctrine update
             $this->updatedAt = new \DateTime();
         }
 
@@ -152,66 +149,6 @@ class Destination
     public function setCreatedat(?\DateTime $createdat): static
     {
         $this->createdat = $createdat;
-        return $this;
-    }
-
-    /**
-     * @return Collection<int, UserBehavior>
-     */
-    public function getUserBehaviors(): Collection
-    {
-        return $this->userBehaviors;
-    }
-
-    public function addUserBehavior(UserBehavior $userBehavior): static
-    {
-        if (!$this->userBehaviors->contains($userBehavior)) {
-            $this->userBehaviors->add($userBehavior);
-            $userBehavior->setDestination($this);
-        }
-
-        return $this;
-    }
-
-    public function removeUserBehavior(UserBehavior $userBehavior): static
-    {
-        if ($this->userBehaviors->removeElement($userBehavior)) {
-            // set the owning side to null (unless already changed)
-            if ($userBehavior->getDestination() === $this) {
-                $userBehavior->setDestination(null);
-            }
-        }
-
-        return $this;
-    }
-
-    /**
-     * @return Collection<int, Recommendation>
-     */
-    public function getRecommendations(): Collection
-    {
-        return $this->recommendations;
-    }
-
-    public function addRecommendation(Recommendation $recommendation): static
-    {
-        if (!$this->recommendations->contains($recommendation)) {
-            $this->recommendations->add($recommendation);
-            $recommendation->setDestination($this);
-        }
-
-        return $this;
-    }
-
-    public function removeRecommendation(Recommendation $recommendation): static
-    {
-        if ($this->recommendations->removeElement($recommendation)) {
-            // set the owning side to null (unless already changed)
-            if ($recommendation->getDestination() === $this) {
-                $recommendation->setDestination(null);
-            }
-        }
-
         return $this;
     }
 }

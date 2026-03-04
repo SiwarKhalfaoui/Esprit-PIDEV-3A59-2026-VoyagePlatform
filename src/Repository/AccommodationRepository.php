@@ -16,28 +16,76 @@ class AccommodationRepository extends ServiceEntityRepository
         parent::__construct($registry, Accommodation::class);
     }
 
-    //    /**
-    //     * @return Accommodation[] Returns an array of Accommodation objects
-    //     */
-    //    public function findByExampleField($value): array
-    //    {
-    //        return $this->createQueryBuilder('a')
-    //            ->andWhere('a.exampleField = :val')
-    //            ->setParameter('val', $value)
-    //            ->orderBy('a.id', 'ASC')
-    //            ->setMaxResults(10)
-    //            ->getQuery()
-    //            ->getResult()
-    //        ;
-    //    }
+    /**
+     * Search accommodations by name, type, address, or destination
+     * @return Accommodation[]
+     */
+    public function findBySearchQuery(string $query): array
+    {
+        return $this->createQueryBuilder('a')
+            ->leftJoin('a.destination', 'd')
+            ->where('a.name LIKE :query')
+            ->orWhere('a.type LIKE :query')
+            ->orWhere('a.address LIKE :query')
+            ->orWhere('d.name LIKE :query')
+            ->orWhere('d.country LIKE :query')
+            ->setParameter('query', '%' . $query . '%')
+            ->orderBy('a.name', 'ASC')
+            ->getQuery()
+            ->getResult();
+    }
 
-    //    public function findOneBySomeField($value): ?Accommodation
-    //    {
-    //        return $this->createQueryBuilder('a')
-    //            ->andWhere('a.exampleField = :val')
-    //            ->setParameter('val', $value)
-    //            ->getQuery()
-    //            ->getOneOrNullResult()
-    //        ;
-    //    }
+    /**
+     * Find accommodations near a location using Haversine formula
+     * @return Accommodation[]
+     */
+    public function findNearLocation(float $lat, float $lng, float $radiusKm): array
+    {
+        $conn = $this->getEntityManager()->getConnection();
+        
+        $sql = '
+            SELECT a.*, 
+                (6371 * acos(
+                    cos(radians(:lat)) * cos(radians(a.latitude)) * 
+                    cos(radians(a.longitude) - radians(:lng)) + 
+                    sin(radians(:lat)) * sin(radians(a.latitude))
+                )) AS distance
+            FROM accommodation a
+            WHERE a.latitude IS NOT NULL AND a.longitude IS NOT NULL
+            HAVING distance < :radius
+            ORDER BY distance
+        ';
+        
+        $stmt = $conn->prepare($sql);
+        $result = $stmt->executeQuery([
+            'lat' => $lat,
+            'lng' => $lng,
+            'radius' => $radiusKm
+        ]);
+        
+        $ids = array_column($result->fetchAllAssociative(), 'id');
+        
+        if (empty($ids)) {
+            return [];
+        }
+        
+        return $this->createQueryBuilder('a')
+            ->where('a.id IN (:ids)')
+            ->setParameter('ids', $ids)
+            ->getQuery()
+            ->getResult();
+    }
+
+    /**
+     * Find accommodations with coordinates (for map display)
+     * @return Accommodation[]
+     */
+    public function findWithCoordinates(): array
+    {
+        return $this->createQueryBuilder('a')
+            ->where('a.latitude IS NOT NULL')
+            ->andWhere('a.longitude IS NOT NULL')
+            ->getQuery()
+            ->getResult();
+    }
 }

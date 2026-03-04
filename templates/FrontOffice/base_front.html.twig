@@ -6,6 +6,8 @@
 
     <title>{% block title %}TRAVA{% endblock %}</title>
 
+    {{- importmap('app') }}
+
     <link href="https://fonts.googleapis.com/css?family=Poppins:300,400,500,600,700" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css?family=Alex+Brush" rel="stylesheet">
 
@@ -51,11 +53,29 @@
     <script src="{{ asset('FrontOffice/js/bootstrap-datepicker.js') }}"></script>
     <script src="{{ asset('FrontOffice/js/jquery.timepicker.min.js') }}"></script>
     <script src="{{ asset('FrontOffice/js/scrollax.min.js') }}"></script>
-
-    <script src="https://maps.googleapis.com/maps/api/js?key=AIzaSyBVWaKrjvy3MaE7SQ74_uJiULgl1JY0H2s&sensor=false"></script>
-
     <script src="{{ asset('FrontOffice/js/google-map.js') }}"></script>
     <script src="{{ asset('FrontOffice/js/main.js') }}"></script>
+
+    <style>
+    .user-avatar {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #f85959, #fd7e14);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-size: 16px;
+      transition: 0.3s;
+    }
+    .user-avatar:hover {
+      transform: scale(1.05);
+    }
+    .navbar .dropdown-menu {
+      min-width: 220px;
+    }
+    </style>
 
 </body>
 </html>

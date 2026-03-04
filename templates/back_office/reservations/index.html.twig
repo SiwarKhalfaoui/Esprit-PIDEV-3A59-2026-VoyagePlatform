@@ -1,0 +1,462 @@
+{% extends 'base_admin.html.twig' %}
+
+{% block title %}Reservations{% endblock %}
+
+{% block body %}
+<div class="content-header">
+    <div class="container-fluid">
+        <div class="row mb-2">
+            <div class="col-sm-6">
+                <h1 class="m-0">Reservations</h1>
+                <p class="text-muted" id="results-info">
+                    {{ pagination.getTotalItemCount }} reservation(s) found
+                    {% if pagination.getTotalItemCount > 0 %}
+                        — Page {{ pagination.getCurrentPageNumber }} / {{ pagination.getPageCount }}
+                    {% endif %}
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<section class="content">
+    <div class="container-fluid">
+
+        {% for label, msgs in app.flashes %}
+            {% for msg in msgs %}
+                <div class="alert alert-{{ label }} alert-dismissible">
+                    {{ msg }}
+                    <button type="button" class="close" data-dismiss="alert">&times;</button>
+                </div>
+            {% endfor %}
+        {% endfor %}
+
+        <!-- Filters + AJAX Search -->
+        <div class="card mb-3">
+            <div class="card-body">
+                <form method="get" action="{{ path('admin_reservations_index') }}" id="filter-form">
+                    <div class="row g-2 align-items-end">
+
+                        <div class="col-md-3 position-relative">
+                            <label class="form-label">Search</label>
+                            <div class="input-group">
+                                <input type="text"
+                                       name="q"
+                                       id="ajax-search-input"
+                                       value="{{ q }}"
+                                       class="form-control"
+                                       placeholder="Code, name, email, hotel..."
+                                       autocomplete="off">
+                                <button type="submit" class="btn btn-primary">
+                                    <i class="bx bx-search"></i>
+                                </button>
+                            </div>
+                            
+                            <!-- AJAX Dropdown Results -->
+                            <div id="ajax-results" class="dropdown-menu w-100 shadow" style="display: none; max-height: 300px; overflow-y: auto; z-index: 1050;">
+                                <!-- Results injected via JS -->
+                            </div>
+                        </div>
+
+                        <div class="col-md-2">
+                            <label class="form-label">Status</label>
+                            <select name="status" class="form-control" onchange="document.getElementById('filter-form').submit()">
+                                <option value="">All statuses</option>
+                                {% for s in statuses %}
+                                    <option value="{{ s }}" {{ status == s ? 'selected' : '' }}>
+                                        {{ s|capitalize }}
+                                    </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+
+                        <div class="col-md-3">
+                            <label class="form-label">Accommodation</label>
+                            <select name="accommodation_id" class="form-control" onchange="document.getElementById('filter-form').submit()">
+                                <option value="">All accommodations</option>
+                                {% for acc in accommodations %}
+                                    <option value="{{ acc.id }}"
+                                        {{ accommodationId == acc.id ? 'selected' : '' }}>
+                                        {{ acc.name }}
+                                    </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+
+                        <div class="col-md-2">
+                            <label class="form-label">Sort by</label>
+                            <select name="order" class="form-control" onchange="document.getElementById('filter-form').submit()">
+                                <option value="newest"     {{ order == 'newest'     ? 'selected' : '' }}>Newest</option>
+                                <option value="oldest"     {{ order == 'oldest'     ? 'selected' : '' }}>Oldest</option>
+                                <option value="checkin"    {{ order == 'checkin'    ? 'selected' : '' }}>Check-in date</option>
+                                <option value="price_asc"  {{ order == 'price_asc'  ? 'selected' : '' }}>Price (low)</option>
+                                <option value="price_desc" {{ order == 'price_desc' ? 'selected' : '' }}>Price (high)</option>
+                            </select>
+                        </div>
+
+                        <div class="col-md-2 d-flex gap-1">
+                            <a href="{{ path('admin_reservations_index') }}"
+                               class="btn btn-outline-secondary w-100">
+                                Reset
+                            </a>
+                        </div>
+
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- AJAX Live Results Table (Hidden by default) -->
+        <div id="ajax-results-table" class="card shadow-sm" style="display: none;">
+            <div class="card-body p-0">
+                <table class="table table-hover mb-0">
+                    <thead class="thead-dark">
+                        <tr>
+                            <th>#</th>
+                            <th>Code</th>
+                            <th>User</th>
+                            <th>Accommodation</th>
+                            <th>Room</th>
+                            <th>Check-in</th>
+                            <th>Check-out</th>
+                            <th>Nights</th>
+                            <th>Total</th>
+                            <th>Status</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody id="ajax-tbody">
+                        <!-- AJAX rows injected here -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Standard Table -->
+        <div id="standard-table" class="card shadow-sm">
+            <div class="card-body p-0">
+                <table class="table table-hover mb-0">
+                    <thead class="thead-dark">
+                        <tr>
+                            <th>#</th>
+                            <th>Code</th>
+                            <th>User</th>
+                            <th>Accommodation</th>
+                            <th>Room</th>
+                            <th>Check-in</th>
+                            <th>Check-out</th>
+                            <th>Nights</th>
+                            <th>Total</th>
+                            <th>Payment</th>
+                            <th>Status</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for r in pagination %}
+                            <tr>
+                                <td>{{ r.id }}</td>
+                                <td>
+                                    <code>{{ r.reservationCode }}</code>
+                                </td>
+                                <td>
+                                    {% if r.user %}
+                                        {{ r.user.prenom ?? '' }} {{ r.user.nom ?? '' }}<br>
+                                        <small class="text-muted">{{ r.user.email }}</small>
+                                    {% else %}
+                                        <span class="text-muted">—</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if r.room and r.room.accommodation %}
+                                        {{ r.room.accommodation.name }}
+                                        {% if r.room.accommodation.destination %}
+                                            <br><small class="text-muted">{{ r.room.accommodation.destination.name }}</small>
+                                        {% endif %}
+                                    {% else %}
+                                        <span class="text-muted">—</span>
+                                    {% endif %}
+                                </td>
+                                <td>Room {{ r.room.roomNumber ?? '—' }}</td>
+                                <td>{{ r.checkInDate|date('d M Y') }}</td>
+                                <td>{{ r.checkOutDate|date('d M Y') }}</td>
+                                <td>{{ r.numberOfNights }}</td>
+                                <td>
+                                    {% if r.finalPrice != r.totalPrice %}
+                                        <span class="text-muted text-decoration-line-through small">{{ r.totalPrice|number_format(2) }}€</span><br>
+                                        <strong class="text-success">{{ r.finalPrice|number_format(2) }}€</strong>
+                                    {% else %}
+                                        <strong>{{ r.finalPrice|number_format(2) }}€</strong>
+                                    {% endif %}
+                                </td>
+                                <td>{{ r.paymentMethod|upper }}</td>
+                                <td>
+                                    <span class="badge badge-{{
+                                        r.status == 'confirmed'  ? 'success' :
+                                        (r.status == 'paid'      ? 'info' :
+                                        (r.status == 'pending'   ? 'warning' :
+                                        (r.status == 'cancelled' ? 'danger' : 'secondary')))
+                                    }}">
+                                        {{ r.status|capitalize }}
+                                    </span>
+                                </td>
+                                <td>
+                                    <a href="{{ path('admin_reservations_show', {id: r.id}) }}"
+                                       class="btn btn-sm btn-outline-primary">
+                                        <i class="bx bx-show"></i> View
+                                    </a>
+                                </td>
+                            </tr>
+                        {% else %}
+                            <tr>
+                                <td colspan="12" class="text-center py-4 text-muted">
+                                    No reservations found.
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Pagination (hidden during AJAX search) -->
+        <div id="pagination-container" {% if q %}style="display: none;"{% endif %}>
+            {% if pagination.getPageCount > 1 %}
+                <div class="d-flex justify-content-center mt-3">
+                    {{ knp_pagination_render(pagination) }}
+                </div>
+            {% endif %}
+        </div>
+
+    </div>
+</section>
+
+<style>
+#ajax-results .dropdown-item {
+    padding: 10px 15px;
+    border-bottom: 1px solid #f0f0f0;
+    cursor: pointer;
+    transition: background-color 0.2s;
+    white-space: normal;
+}
+
+#ajax-results .dropdown-item:hover {
+    background-color: #f8f9fa;
+}
+
+#ajax-results .dropdown-item:last-child {
+    border-bottom: none;
+}
+
+.ajax-res-code {
+    font-family: monospace;
+    font-weight: bold;
+    color: #0d6efd;
+    font-size: 0.9rem;
+}
+
+.ajax-res-user {
+    font-weight: 600;
+    color: #212529;
+}
+
+.ajax-res-acc {
+    color: #6c757d;
+    font-size: 0.85rem;
+}
+
+.ajax-res-price {
+    font-weight: bold;
+    color: #198754;
+    margin-left: auto;
+}
+
+.ajax-res-status {
+    font-size: 0.75rem;
+    padding: 2px 8px;
+    border-radius: 12px;
+    margin-left: 10px;
+}
+
+.status-pending { background: #fff3cd; color: #856404; }
+.status-paid { background: #d1ecf1; color: #0c5460; }
+.status-confirmed { background: #d4edda; color: #155724; }
+.status-cancelled { background: #f8d7da; color: #721c24; }
+.status-completed { background: #e2e3e5; color: #383d41; }
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const searchInput = document.getElementById('ajax-search-input');
+    const resultsDropdown = document.getElementById('ajax-results');
+    const ajaxTable = document.getElementById('ajax-results-table');
+    const ajaxTbody = document.getElementById('ajax-tbody');
+    const standardTable = document.getElementById('standard-table');
+    const paginationContainer = document.getElementById('pagination-container');
+    const resultsInfo = document.getElementById('results-info');
+    let searchTimeout;
+
+    // Debounced AJAX search
+    searchInput.addEventListener('input', function() {
+        clearTimeout(searchTimeout);
+        const query = this.value.trim();
+
+        if (query.length === 0) {
+            hideAjaxResults();
+            return;
+        }
+
+        searchTimeout = setTimeout(() => {
+            performAjaxSearch(query);
+        }, 300);
+    });
+
+    // Hide dropdown when clicking outside
+    document.addEventListener('click', function(e) {
+        if (!searchInput.contains(e.target) && !resultsDropdown.contains(e.target)) {
+            resultsDropdown.style.display = 'none';
+        }
+    });
+
+    // Show dropdown when focusing on input with value
+    searchInput.addEventListener('focus', function() {
+        if (this.value.trim().length > 0) {
+            resultsDropdown.style.display = 'block';
+        }
+    });
+
+    function performAjaxSearch(query) {
+        fetch(`{{ path('admin_reservations_search_ajax') }}?q=${encodeURIComponent(query)}`)
+            .then(response => response.json())
+            .then(data => {
+                renderDropdownResults(data, query);
+                renderTableResults(data);
+                updateResultsInfo(data.length, query);
+            })
+            .catch(error => console.error('AJAX search error:', error));
+    }
+
+    function renderDropdownResults(reservations, query) {
+        if (reservations.length === 0) {
+            resultsDropdown.innerHTML = '<div class="dropdown-item text-muted">No reservations found</div>';
+        } else {
+            resultsDropdown.innerHTML = reservations.map(res => `
+                <div class="dropdown-item d-flex align-items-center justify-content-between" 
+                     onclick="window.location.href='${res.url}'">
+                    <div>
+                        <div class="d-flex align-items-center gap-2">
+                            <span class="ajax-res-code">${highlightMatch(res.reservationCode, query)}</span>
+                            <span class="ajax-res-status status-${res.status}">${res.status}</span>
+                        </div>
+                        <div class="ajax-res-user">
+                            ${res.user ? highlightMatch(res.user.fullName || res.user.email, query) : 'No user'}
+                        </div>
+                        <div class="ajax-res-acc">
+                            ${res.accommodation ? highlightMatch(res.accommodation.name, query) : 'No accommodation'}
+                            ${res.destination ? ' • ' + res.destination.name : ''}
+                        </div>
+                    </div>
+                    <div class="ajax-res-price">${parseFloat(res.finalPrice).toFixed(2)}€</div>
+                </div>
+            `).join('');
+        }
+        resultsDropdown.style.display = 'block';
+    }
+
+    function renderTableResults(reservations) {
+        if (reservations.length === 0) {
+            ajaxTbody.innerHTML = `
+                <tr>
+                    <td colspan="11" class="text-center py-4 text-muted">
+                        No reservations found for this search.
+                    </td>
+                </tr>
+            `;
+        } else {
+            ajaxTbody.innerHTML = reservations.map(res => {
+                const statusClass = {
+                    'confirmed': 'success',
+                    'paid': 'info',
+                    'pending': 'warning',
+                    'cancelled': 'danger'
+                }[res.status] || 'secondary';
+
+                return `
+                    <tr>
+                        <td>${res.id}</td>
+                        <td><code>${res.reservationCode}</code></td>
+                        <td>
+                            ${res.user ? `
+                                ${res.user.prenom || ''} ${res.user.nom || ''}<br>
+                                <small class="text-muted">${res.user.email}</small>
+                            ` : '<span class="text-muted">—</span>'}
+                        </td>
+                        <td>
+                            ${res.accommodation ? `
+                                ${res.accommodation.name}
+                                ${res.destination ? `<br><small class="text-muted">${res.destination.name}</small>` : ''}
+                            ` : '<span class="text-muted">—</span>'}
+                        </td>
+                        <td>Room —</td>
+                        <td>${res.checkInDate || '—'}</td>
+                        <td>${res.checkOutDate || '—'}</td>
+                        <td>—</td>
+                        <td><strong>${parseFloat(res.finalPrice).toFixed(2)}€</strong></td>
+                        <td>
+                            <span class="badge badge-${statusClass}">
+                                ${res.status.charAt(0).toUpperCase() + res.status.slice(1)}
+                            </span>
+                        </td>
+                        <td>
+                            <a href="${res.url}" class="btn btn-sm btn-outline-primary">
+                                <i class="bx bx-show"></i> View
+                            </a>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        // Show AJAX table, hide standard table and pagination
+        ajaxTable.style.display = 'block';
+        standardTable.style.display = 'none';
+        paginationContainer.style.display = 'none';
+    }
+
+    function hideAjaxResults() {
+        resultsDropdown.style.display = 'none';
+        ajaxTable.style.display = 'none';
+        standardTable.style.display = 'block';
+        paginationContainer.style.display = 'block';
+        
+        // Restore original results info
+        resultsInfo.innerHTML = `
+            {{ pagination.getTotalItemCount }} reservation(s) found
+            {% if pagination.getTotalItemCount > 0 %}
+                — Page {{ pagination.getCurrentPageNumber }} / {{ pagination.getPageCount }}
+            {% endif %}
+        `;
+    }
+
+    function updateResultsInfo(count, query) {
+        resultsInfo.innerHTML = `<strong>${count}</strong> result(s) for "<em>${escapeHtml(query)}</em>" (live search)`;
+    }
+
+    function highlightMatch(text, query) {
+        if (!text) return '';
+        const regex = new RegExp(`(${escapeRegex(query)})`, 'gi');
+        return text.replace(regex, '<mark>$1</mark>');
+    }
+
+    function escapeHtml(text) {
+        const div = document.createElement('div');
+        div.textContent = text;
+        return div.innerHTML;
+    }
+
+    function escapeRegex(string) {
+        return string.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    }
+});
+</script>
+{% endblock %}

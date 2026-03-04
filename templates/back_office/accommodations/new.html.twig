@@ -2,6 +2,35 @@
 
 {% block title %}Nouvel hébergement{% endblock %}
 
+{% block stylesheets %}
+    {{ parent() }}
+    <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <style>
+        #map { height: 350px; width: 100%; margin-top: 10px; border-radius: 4px; border: 1px solid #ddd; z-index: 1; }
+        .map-instructions { font-size: 0.9rem; color: #666; margin-bottom: 5px; }
+        #search-address {
+            margin-top: 10px;
+            padding: 8px 12px;
+            width: 100%;
+            max-width: 400px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            font-size: 14px;
+        }
+        .search-btn {
+            margin-top: 10px;
+            padding: 8px 15px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+        .search-btn:hover { background: #5568d3; }
+    </style>
+{% endblock %}
+
 {% block body %}
 
 <div class="content-header">
@@ -37,12 +66,7 @@
                             <div class="col-md-6">
                                 <div class="form-group">
                                     {{ form_label(form.name) }}
-                                    {{ form_widget(form.name, {
-                                        'attr': {
-                                            'class': 'form-control',
-                                            'placeholder': 'Nom de l\'hébergement'
-                                        }
-                                    }) }}
+                                    {{ form_widget(form.name) }}
                                     {{ form_errors(form.name) }}
                                 </div>
                             </div>
@@ -52,8 +76,7 @@
                                     {{ form_label(form.type) }}
                                     {{ form_widget(form.type, {
                                         'attr': {
-                                            'class': 'form-control',
-                                            'placeholder': 'Type (Hôtel, Villa, Appartement...)'
+                                            'class': (form.type.vars.attr.class|default('') ~ ' form-control select2-type')|trim
                                         }
                                     }) }}
                                     {{ form_errors(form.type) }}
@@ -63,27 +86,43 @@
                             <div class="col-md-12">
                                 <div class="form-group">
                                     {{ form_label(form.address) }}
-                                    {{ form_widget(form.address, {
-                                        'attr': {
-                                            'class': 'form-control',
-                                            'placeholder': 'Adresse complète'
-                                        }
-                                    }) }}
+                                    {{ form_widget(form.address, {'attr': {'id': 'address-input'}}) }}
                                     {{ form_errors(form.address) }}
+                                    <small class="text-muted">Entrez l'adresse et utilisez la recherche sur la carte (OpenStreetMap - Gratuit)</small>
+                                </div>
+                            </div>
+
+                            <!-- FREE OPENSTREETMAP -->
+                            <div class="col-md-12">
+                                <div class="form-group">
+                                    <label>Position sur la carte (OpenStreetMap - 100% Gratuit)</label>
+                                    <div class="map-instructions">
+                                        <i class="fas fa-search"></i>
+                                        Entrez une adresse et cliquez "Rechercher", ou cliquez directement sur la carte
+                                    </div>
+                                    <div>
+                                        <input id="search-address" type="text" placeholder="Rechercher une adresse...">
+                                        <button type="button" class="search-btn" onclick="searchAddress()">
+                                            <i class="fas fa-search"></i> Rechercher
+                                        </button>
+                                    </div>
+                                    <div id="map"></div>
                                 </div>
                             </div>
 
                             <div class="col-md-6">
                                 <div class="form-group">
-                                    {{ form_label(form.price) }}
-                                    {{ form_widget(form.price, {
-                                        'attr': {
-                                            'class': 'form-control',
-                                            'placeholder': 'Prix par nuit',
-                                            'step': '0.01'
-                                        }
-                                    }) }}
-                                    {{ form_errors(form.price) }}
+                                    {{ form_label(form.latitude) }}
+                                    {{ form_widget(form.latitude, {'attr': {'id': 'latitude-input', 'readonly': 'readonly'}}) }}
+                                    {{ form_errors(form.latitude) }}
+                                </div>
+                            </div>
+
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    {{ form_label(form.longitude) }}
+                                    {{ form_widget(form.longitude, {'attr': {'id': 'longitude-input', 'readonly': 'readonly'}}) }}
+                                    {{ form_errors(form.longitude) }}
                                 </div>
                             </div>
 
@@ -92,21 +131,17 @@
                                     {{ form_label(form.destination) }}
                                     {{ form_widget(form.destination, {
                                         'attr': {
-                                            'class': 'form-control'
+                                            'class': (form.destination.vars.attr.class|default('') ~ ' form-control select2-destination')|trim
                                         }
                                     }) }}
                                     {{ form_errors(form.destination) }}
                                 </div>
                             </div>
 
-                            <div class="col-md-12">
+                            <div class="col-md-6">
                                 <div class="form-group">
                                     {{ form_label(form.imageFile) }}
-                                    {{ form_widget(form.imageFile, {
-                                        'attr': {
-                                            'class': 'form-control'
-                                        }
-                                    }) }}
+                                    {{ form_widget(form.imageFile) }}
                                     {{ form_errors(form.imageFile) }}
                                 </div>
                             </div>
@@ -135,4 +170,157 @@
     </div>
 </section>
 
+{% endblock %}
+
+{% block javascripts %}
+    {{ parent() }}
+
+    <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+    <script>
+        // Select2 initialization
+        $(document).ready(function() {
+            $('.select2-type').select2({
+                width: '100%',
+                placeholder: 'Select a type'
+            });
+
+            $('.select2-destination').select2({
+                width: '100%',
+                placeholder: 'Select a destination'
+            });
+        });
+
+        // FREE OpenStreetMap + Leaflet (No API Key!)
+        let map;
+        let marker;
+
+        document.addEventListener('DOMContentLoaded', function() {
+            // Default to Tunisia center
+            const defaultLat = 36.8065;
+            const defaultLng = 10.1815;
+
+            // Initialize map
+            map = L.map('map').setView([defaultLat, defaultLng], 6);
+
+            // FREE OpenStreetMap tiles (no API key!)
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+                maxZoom: 19
+            }).addTo(map);
+
+            // Draggable marker
+            marker = L.marker([defaultLat, defaultLng], {
+                draggable: true
+            }).addTo(map);
+
+            // ✅ set initial values too (so fields aren't empty)
+            updateCoordinates(defaultLat, defaultLng);
+
+            // Update coordinates on drag
+            marker.on('dragend', function(e) {
+                const lat = e.target.getLatLng().lat;
+                const lng = e.target.getLatLng().lng;
+                updateCoordinates(lat, lng);
+            });
+
+            // Click on map to move marker
+            map.on('click', function(e) {
+                marker.setLatLng(e.latlng);
+                updateCoordinates(e.latlng.lat, e.latlng.lng);
+                reverseGeocode(e.latlng.lat, e.latlng.lng);
+            });
+
+            // OPTIONAL: if user submits without clicking map, try geocode address automatically
+            const formEl = document.querySelector('form');
+            if (formEl) {
+                formEl.addEventListener('submit', async function(e) {
+                    const latVal = document.getElementById('accommodation_latitude')?.value;
+                    const lngVal = document.getElementById('accommodation_longitude')?.value;
+                    const addrVal = document.getElementById('address-input')?.value;
+
+                    if ((!latVal || !lngVal) && addrVal) {
+                        e.preventDefault();
+                        try {
+                            const ok = await searchAddress(true); // silent
+                            formEl.submit();
+                        } catch (err) {
+                            formEl.submit();
+                        }
+                    }
+                });
+            }
+        });
+
+        function updateCoordinates(lat, lng) {
+            const latEl = document.getElementById('accommodation_latitude');
+            const lngEl = document.getElementById('accommodation_longitude');
+
+            if (latEl) latEl.value = Number(lat).toFixed(6);
+            if (lngEl) lngEl.value = Number(lng).toFixed(6);
+        }
+
+        // FREE address search using Nominatim (OpenStreetMap)
+        async function searchAddress(silent = false) {
+            const query =
+                document.getElementById('search-address')?.value ||
+                document.getElementById('address-input')?.value;
+
+            if (!query) return false;
+
+            try {
+                const response = await fetch(
+                    'https://nominatim.openstreetmap.org/search?format=json&q=' +
+                    encodeURIComponent(query) + '&limit=1'
+                );
+                const data = await response.json();
+
+                if (data && data.length > 0) {
+                    const lat = parseFloat(String(data[0].lat).replace(',', '.'));
+                    const lng = parseFloat(String(data[0].lon).replace(',', '.'));
+
+                    map.setView([lat, lng], 17);
+                    marker.setLatLng([lat, lng]);
+                    updateCoordinates(lat, lng);
+
+                    const addrEl = document.getElementById('address-input');
+                    if (addrEl) addrEl.value = data[0].display_name;
+
+                    return true;
+                } else {
+                    if (!silent) alert('Adresse non trouvée. Essayez une autre recherche.');
+                    return false;
+                }
+            } catch (error) {
+                console.error('Erreur:', error);
+                if (!silent) alert('Erreur de recherche. Veuillez réessayer.');
+                return false;
+            }
+        }
+
+        // make it visible for onclick="searchAddress()"
+        window.searchAddress = () => searchAddress(false);
+
+        // FREE reverse geocoding
+        function reverseGeocode(lat, lng) {
+            fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lng}`)
+                .then(response => response.json())
+                .then(data => {
+                    if (data && data.display_name) {
+                        const addrEl = document.getElementById('address-input');
+                        if (addrEl) addrEl.value = data.display_name;
+                    }
+                })
+                .catch(error => console.error('Reverse geocode error:', error));
+        }
+
+        // Allow Enter key to search
+        document.getElementById('search-address')?.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                searchAddress(false);
+            }
+        });
+    </script>
 {% endblock %}

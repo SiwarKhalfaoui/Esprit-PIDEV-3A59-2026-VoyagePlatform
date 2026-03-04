@@ -2,24 +2,115 @@
 
 {% block body %}
 
-{% set accImage = accommodation.imageName ? vich_uploader_asset(accommodation, 'imageFile') : asset('FrontOffice/images/hotel-1.jpg') %}
+{# Controller sends: rooms, amenities, check_in, check_out, guests #}
+{% set availableRooms = rooms is defined ? rooms : [] %}
+{% set checkIn        = check_in is defined ? check_in : null %}
+{% set checkOut       = check_out is defined ? check_out : null %}
+{% set guests         = guests is defined ? guests : 1 %}
+
+{# If user searched dates => both exist #}
+{% set searched = (checkIn and checkOut) ? true : false %}
+
+{% set accImage = accommodation.imageName
+  ? vich_uploader_asset(accommodation, 'imageFile')
+  : asset('FrontOffice/images/hotel-1.jpg')
+%}
+
+{# ✅ Show page url (slug) #}
+{% set showUrl = (accommodation.slug is defined and accommodation.slug)
+  ? path('front_accommodation_show', { slug: accommodation.slug })
+  : null
+%}
+
+{# =========================
+   MAP (OpenStreetMap embed - no API key)
+========================= #}
+{% set hasCoords = accommodation.hasCoordinates is defined and accommodation.hasCoordinates() %}
+{% if hasCoords %}
+  {% set lat = accommodation.latitude %}
+  {% set lng = accommodation.longitude %}
+  {% set delta = 0.01 %}
+  {% set left   = (lng - delta) %}
+  {% set bottom = (lat - delta) %}
+  {% set right  = (lng + delta) %}
+  {% set top    = (lat + delta) %}
+
+  {# OpenStreetMap embed #}
+  {% set osmEmbed = 'https://www.openstreetmap.org/export/embed.html?bbox='
+    ~ left ~ ',' ~ bottom ~ ',' ~ right ~ ',' ~ top
+    ~ '&layer=mapnik&marker=' ~ lat ~ ',' ~ lng
+  %}
+  {# OpenStreetMap full page #}
+  {% set osmFull = 'https://www.openstreetmap.org/?mlat=' ~ lat ~ '&mlon=' ~ lng ~ '#map=17/' ~ lat ~ '/' ~ lng %}
+{% endif %}
+
+<style>
+.hero-fav-wrap{
+  display:flex;
+  justify-content:center;
+  gap:12px;
+  align-items:center;
+  flex-wrap:wrap;
+}
+.hero-fav-wrap .fav-btn{
+  border:none;
+  padding:10px 14px;
+  border-radius:999px;
+  font-weight:600;
+  cursor:pointer;
+  transition:0.2s;
+}
+.hero-fav-wrap .fav-btn-outline{
+  background:rgba(255,255,255,0.15);
+  color:#fff;
+  border:1px solid rgba(255,255,255,0.35);
+}
+.hero-fav-wrap .fav-btn-filled{
+  background:#f85959;
+  color:#fff;
+}
+.hero-fav-wrap .fav-btn:hover{
+  transform:scale(1.03);
+}
+
+.map-card iframe{
+  width:100%;
+  height:200px;
+  border:0;
+  border-radius:12px;
+}
+.map-actions{
+  display:flex;
+  gap:10px;
+  flex-wrap:wrap;
+  margin-top:10px;
+}
+.map-actions .btn{
+  flex:1;
+  min-width: 140px;
+}
+</style>
 
 <div class="hero-wrap js-fullheight" style="background-image: url('{{ accImage }}');">
   <div class="overlay"></div>
   <div class="container">
     <div class="row no-gutters slider-text js-fullheight align-items-center justify-content-center">
       <div class="col-md-9 ftco-animate text-center">
-        <h1 class="mb-3 bread">{{ accommodation.name }}</h1>
+
+        <div class="hero-fav-wrap">
+          <h1 class="mb-3 bread">{{ accommodation.name }}</h1>
+
+          {# ✅ Turbo favorite button #}
+          {% include 'FrontOffice/partials/_favorite_button.html.twig' with { acc: accommodation } %}
+        </div>
+
         <p class="breadcrumbs">
           {% if accommodation.destination %}
-            <span class="mr-2">
-              <a href="{{ path('front_destination_show', {id: accommodation.destination.id}) }}">
-                {{ accommodation.destination.name }}
-              </a>
-            </span>
+            <span class="mr-2">{{ accommodation.destination.name }}</span>
           {% endif %}
           <span>{{ accommodation.type }}</span>
         </p>
+
       </div>
     </div>
   </div>
@@ -27,77 +118,239 @@
 
 <section class="ftco-section ftco-degree-bg">
   <div class="container">
+
+    {% for label, msgs in app.flashes %}
+      {% for msg in msgs %}
+        <div class="alert alert-{{ label }} alert-dismissible mt-3">
+          {{ msg }}
+          <button type="button" class="close" data-dismiss="alert">&times;</button>
+        </div>
+      {% endfor %}
+    {% endfor %}
+
     <div class="row">
 
-      <!-- LEFT INFO -->
+      <!-- LEFT: Details + Availability -->
       <div class="col-lg-4 sidebar ftco-animate">
-        <div class="sidebar-wrap bg-light">
-          <h3 class="heading mb-4">Details</h3>
 
+        <div class="sidebar-wrap bg-light p-4 mb-4">
+          <h3 class="heading mb-3">Details</h3>
           <p><strong>Type:</strong> {{ accommodation.type }}</p>
           <p><strong>Address:</strong> {{ accommodation.address }}</p>
-          <p><strong>Price:</strong> {{ accommodation.price }}€ / night</p>
-
+          <p><strong>Starting from:</strong> {{ accommodation.price }}€ / night</p>
           {% if accommodation.destination %}
             <p><strong>Destination:</strong> {{ accommodation.destination.name }}</p>
           {% endif %}
 
+          {# ✅ MAP PREVIEW #}
           <hr>
+          <h4 class="mb-2">Location</h4>
 
-          <h4 class="mb-2">Amenities</h4>
-          {% if amenities and amenities|length > 0 %}
+          {% if hasCoords %}
+            <div class="map-card">
+              <iframe
+                src="{{ osmEmbed }}"
+                loading="lazy"
+                referrerpolicy="no-referrer-when-downgrade">
+              </iframe>
+
+              <div class="map-actions">
+                <button type="button" class="btn btn-primary" data-toggle="modal" data-target="#mapModal">
+                  View full map
+                </button>
+                <a class="btn btn-outline-primary" href="{{ osmFull }}" target="_blank" rel="noopener">
+                  Open in Maps
+                </a>
+              </div>
+
+              <small class="text-muted d-block mt-2">
+                Coordinates: {{ lat }}, {{ lng }}
+              </small>
+            </div>
+          {% else %}
+            <p class="text-muted mb-0">Location coordinates not available yet.</p>
+          {% endif %}
+
+          {# Amenities #}
+          {% set amenityList = amenities is defined ? amenities : [] %}
+          {% if amenityList|length > 0 %}
+            <hr>
+            <h4 class="mb-2">Amenities</h4>
             <ul class="list-unstyled">
-              {# AccommodationAmenity objects: try to display amenity name if exists #}
-              {% for aa in amenities %}
+              {% for aa in amenityList %}
                 <li>
                   <i class="icon-check"></i>
-                  {% if aa.amenity is defined and aa.amenity %}
-                    {{ aa.amenity.name ?? 'Amenity' }}
-                  {% else %}
-                    Amenity
-                  {% endif %}
+                  {{ aa.amenity ? aa.amenity.name : 'Amenity' }}
                 </li>
               {% endfor %}
             </ul>
           {% else %}
+            <hr>
             <p class="text-muted">No amenities listed.</p>
           {% endif %}
         </div>
+
+        <div class="sidebar-wrap bg-light p-4">
+          <h3 class="heading mb-3">Check Availability</h3>
+
+          {% if showUrl %}
+            {# ✅ MUST BE GET (your controller reads query params) #}
+            <form method="get" action="{{ showUrl }}">
+              <div class="form-group">
+                <label>Check-in Date</label>
+                <input type="date"
+                       name="check_in"
+                       class="form-control"
+                       value="{{ checkIn ? checkIn : '' }}"
+                       min="{{ 'now'|date('Y-m-d') }}"
+                       required>
+              </div>
+
+              <div class="form-group">
+                <label>Check-out Date</label>
+                <input type="date"
+                       name="check_out"
+                       class="form-control"
+                       value="{{ checkOut ? checkOut : '' }}"
+                       min="{{ 'now'|date('Y-m-d') }}"
+                       required>
+              </div>
+
+              <div class="form-group">
+                <label>Guests</label>
+                <input type="number"
+                       name="guests"
+                       class="form-control"
+                       value="{{ guests ? guests : 1 }}"
+                       min="1"
+                       max="20">
+              </div>
+
+              <button type="submit" class="btn btn-primary btn-block py-3">
+                Search Available Rooms
+              </button>
+            </form>
+          {% else %}
+            <div class="alert alert-danger mb-0">
+              This accommodation is missing a <strong>slug</strong>. Cannot generate the page URL.
+            </div>
+          {% endif %}
+        </div>
+
       </div>
 
-      <!-- RIGHT ROOMS -->
+      <!-- RIGHT: Room Results -->
       <div class="col-lg-8 ftco-animate">
-        <h3 class="mb-4">Available rooms</h3>
 
-        {% if rooms and rooms|length > 0 %}
+        {% if not searched %}
+          <div class="text-center py-5">
+            <i class="icon-calendar" style="font-size:3rem; color:#ccc;"></i>
+            <h4 class="mt-3 text-muted">Pick your dates to see available rooms</h4>
+            <p class="text-muted">Use the form on the left to check availability.</p>
+          </div>
+
+        {% elseif availableRooms|length == 0 %}
+          <div class="alert alert-warning mt-3">
+            <h5>No rooms available</h5>
+            <p class="mb-0">Try different dates or reduce the number of guests.</p>
+          </div>
+
+        {% else %}
+          <h4 class="mb-4">
+            {{ availableRooms|length }} room{{ availableRooms|length != 1 ? 's' : '' }} available
+            — <strong>{{ checkIn }}</strong> to <strong>{{ checkOut }}</strong>
+            — <strong>{{ guests }}</strong> guest{{ guests != 1 ? 's' : '' }}
+          </h4>
+
           <div class="row">
-            {% for room in rooms %}
+            {% for room in availableRooms %}
               <div class="col-md-6 mb-4">
-                <div class="hotel-room rounded bg-light p-3">
-                  <h5 class="mb-2">{{ room.name ?? 'Room' }}</h5>
+                <div class="card h-100 shadow-sm">
+                  <div class="card-body d-flex flex-column">
 
-                  {% if room.price is defined %}
-                    <p class="mb-1"><strong>{{ room.price }}€</strong> / night</p>
-                  {% endif %}
+                    <h5 class="card-title">Room {{ room.roomnumber }}</h5>
 
-                  {% if room.capacity is defined %}
-                    <p class="mb-1">Capacity: {{ room.capacity }}</p>
-                  {% endif %}
+                    <ul class="list-unstyled mb-3">
+                      <li><strong>Capacity:</strong> {{ room.capacity }} person{{ room.capacity != 1 ? 's' : '' }}</li>
+                      <li><strong>Price:</strong> {{ room.price }}€ / night</li>
 
-                  {% if room.description is defined and room.description %}
-                    <p class="text-muted small mb-0">{{ room.description }}</p>
-                  {% endif %}
+                      {% set d1 = checkIn|date('U') %}
+                      {% set d2 = checkOut|date('U') %}
+                      {% set nights = ((d2 - d1) / 86400)|round(0, 'floor') %}
+                      <li>
+                        <strong>{{ nights }} night{{ nights != 1 ? 's' : '' }}:</strong>
+                        {{ (room.price * nights)|number_format(2) }}€ total
+                      </li>
+                    </ul>
+
+                    <div class="mt-auto">
+                      <span class="badge badge-success mb-2">Available</span>
+
+                      {% if app.user %}
+                        <a href="{{ path('reservation_confirm', { roomId: room.id }) ~
+  '?check_in=' ~ (checkIn|url_encode) ~
+  '&check_out=' ~ (checkOut|url_encode) ~
+  '&guests=' ~ guests
+}}"
+   class="btn btn-primary btn-block">
+  Reserve This Room
+</a>
+                      {% else %}
+                        <a href="{{ path('app_login') }}" class="btn btn-outline-primary btn-block">
+                          Login to Reserve
+                        </a>
+                        <small class="text-muted d-block text-center mt-1">
+                          You must be logged in to reserve
+                        </small>
+                      {% endif %}
+                    </div>
+
+                  </div>
                 </div>
               </div>
             {% endfor %}
           </div>
-        {% else %}
-          <p>No available rooms right now.</p>
-        {% endif %}
-      </div>
 
+        {% endif %}
+
+      </div>
     </div>
   </div>
 </section>
+
+{# ✅ FULL MAP MODAL (Bootstrap) #}
+{% if hasCoords %}
+  <div class="modal fade" id="mapModal" tabindex="-1" role="dialog" aria-labelledby="mapModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg" role="document">
+      <div class="modal-content">
+
+        <div class="modal-header">
+          <h5 class="modal-title" id="mapModalLabel">{{ accommodation.name }} — Location</h5>
+          <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+            <span aria-hidden="true">&times;</span>
+          </button>
+        </div>
+
+        <div class="modal-body">
+          <iframe
+            src="{{ osmEmbed }}"
+            style="width:100%; height:520px; border:0; border-radius:12px;"
+            loading="lazy">
+          </iframe>
+
+          <div class="mt-3 d-flex justify-content-between flex-wrap" style="gap:10px;">
+            <a class="btn btn-primary" href="{{ osmFull }}" target="_blank" rel="noopener">
+              Open in Maps
+            </a>
+            <button type="button" class="btn btn-outline-secondary" data-dismiss="modal">
+              Close
+            </button>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+{% endif %}
 
 {% endblock %}

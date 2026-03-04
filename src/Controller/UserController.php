@@ -5,10 +5,12 @@ namespace App\Controller;
 use App\Entity\User;
 use App\Form\UserType;
 use App\Repository\UserRepository;
+use App\Service\UserSummaryAiService;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 use Symfony\Component\Routing\Attribute\Route;
 
 #[Route('/user')]
@@ -38,14 +40,50 @@ public function index(UserRepository $userRepository, Request $request): Respons
     ]);
 }
 
+    #[Route('/dashboard', name: 'app_user_dashboard', methods: ['GET'])]
+    public function dashboard(UserRepository $userRepository): Response
+    {
+        $totalUsers = $userRepository->count([]);
+        $rawRoles = $userRepository->countByRole();
+        $statsByRole = [];
+        foreach ($rawRoles as $item) {
+            $roleName = ($item['role'] === 'ROLE_ADMIN') ? 'Administrateur' : 'Utilisateur';
+            $statsByRole[] = [
+                'name' => $roleName,
+                'count' => $item['count'],
+                'rawRole' => $item['role']
+            ];
+        }
+        $latestUsers = $userRepository->findLatestUsers(5);
+        $usersWithPhone = $userRepository->createQueryBuilder('u')
+            ->select('count(u.id)')
+            ->where('u.tel IS NOT NULL AND u.tel != :empty')
+            ->setParameter('empty', '')
+            ->getQuery()
+            ->getSingleScalarResult();
+
+        return $this->render('user/dashboard.html.twig', [
+            'stats' => [
+                'total' => $totalUsers,
+                'byRole' => $statsByRole,
+                'latest' => $latestUsers,
+                'withPhone' => $usersWithPhone
+            ]
+        ]);
+    }
+
     #[Route('/new', name: 'app_user_new', methods: ['GET', 'POST'])]
-    public function new(Request $request, EntityManagerInterface $entityManager): Response
+    public function new(Request $request, EntityManagerInterface $entityManager, UserPasswordHasherInterface $passwordHasher): Response
     {
         $user = new User();
-        $form = $this->createForm(UserType::class, $user);
+        $form = $this->createForm(UserType::class, $user, ['is_new' => true]);
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {
+            $plainPassword = $form->get('plainPassword')->getData();
+            if ($plainPassword !== null && $plainPassword !== '') {
+                $user->setPassword($passwordHasher->hashPassword($user, $plainPassword));
+            }
             $entityManager->persist($user);
             $entityManager->flush();
 
@@ -59,20 +97,27 @@ public function index(UserRepository $userRepository, Request $request): Respons
     }
 
     #[Route('/{id}', name: 'app_user_show', methods: ['GET'])]
-    public function show(User $user): Response
+    public function show(User $user, UserSummaryAiService $userSummaryAi): Response
     {
+        $aiSummary = $userSummaryAi->getSummary($user);
+
         return $this->render('user/show.html.twig', [
             'user' => $user,
+            'ai_summary' => $aiSummary,
         ]);
     }
 
     #[Route('/{id}/edit', name: 'app_user_edit', methods: ['GET', 'POST'])]
-    public function edit(Request $request, User $user, EntityManagerInterface $entityManager): Response
+    public function edit(Request $request, User $user, EntityManagerInterface $entityManager, UserPasswordHasherInterface $passwordHasher): Response
     {
-        $form = $this->createForm(UserType::class, $user);
+        $form = $this->createForm(UserType::class, $user, ['is_new' => false]);
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {
+            $plainPassword = $form->get('plainPassword')->getData();
+            if ($plainPassword !== null && $plainPassword !== '') {
+                $user->setPassword($passwordHasher->hashPassword($user, $plainPassword));
+            }
             $entityManager->flush();
 
             return $this->redirectToRoute('app_user_index', [], Response::HTTP_SEE_OTHER);
@@ -95,44 +140,4 @@ public function index(UserRepository $userRepository, Request $request): Respons
         return $this->redirectToRoute('app_user_index', [], Response::HTTP_SEE_OTHER);
     }
 
-    #[Route('/dashboard', name: 'app_user_dashboard', methods: ['GET'])]
-public function dashboard(UserRepository $userRepository): Response
-{
-    // 1. Total des utilisateurs
-    $totalUsers = $userRepository->count([]);
-
-    // 2. Répartition par Rôle (Admin vs User)
-    $rawRoles = $userRepository->countByRole();
-    $statsByRole = [];
-    foreach ($rawRoles as $item) {
-        
-    // Nettoyage du nom du rôle pour l'affichage
-        $roleName = ($item['role'] === 'ROLE_ADMIN') ? 'Administrateur' : 'Utilisateur';
-        $statsByRole[] = [
-            'name' => $roleName,
-            'count' => $item['count'],
-            'rawRole' => $item['role']
-        ];
-    }
-
-    // 3. Les 5 derniers inscrits
-    $latestUsers = $userRepository->findLatestUsers(5);
-
-    // 4. Compter combien ont un numéro de téléphone (Qualité des données)
-    $usersWithPhone = $userRepository->createQueryBuilder('u')
-        ->select('count(u.id)')
-        ->where('u.tel IS NOT NULL AND u.tel != :empty')
-        ->setParameter('empty', '')
-        ->getQuery()
-        ->getSingleScalarResult();
-
-    return $this->render('user/dashboard.html.twig', [
-        'stats' => [
-            'total' => $totalUsers,
-            'byRole' => $statsByRole,
-            'latest' => $latestUsers,
-            'withPhone' => $usersWithPhone
-        ]
-    ]);
-}
 }

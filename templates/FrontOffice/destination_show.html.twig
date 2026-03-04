@@ -3,7 +3,7 @@
 {% block body %}
 
 <div class="hero-wrap js-fullheight"
-     style="background-image: url('{{ destination.imageName ? vich_uploader_asset(destination, 'imageFile') : asset('FrontOffice/images/bg_5.jpg') }}');">
+     style="background-image: url('{{ destination.imageName ? vich_uploader_asset(destination, 'imageFile') : asset('FrontOffice/images/bg_11.jpg') }}');">
   <div class="overlay"></div>
   <div class="container">
     <div class="row no-gutters slider-text js-fullheight align-items-center justify-content-center">
@@ -22,7 +22,7 @@
   <div class="container">
     <div class="row">
 
-      <!-- LEFT: Destination info -->
+      <!-- LEFT: Destination info + AJAX Search -->
       <div class="col-lg-3 sidebar">
         <div class="sidebar-wrap bg-light ftco-animate">
           <h3 class="heading mb-4">About this destination</h3>
@@ -35,33 +35,78 @@
             <p class="mt-3 text-muted">No description available.</p>
           {% endif %}
         </div>
+
+        <!-- ✅ AJAX Search Accommodations -->
+        <div class="sidebar-wrap bg-light ftco-animate mt-4">
+          <h3 class="heading mb-4">Search Stays</h3>
+
+          <div class="form-group position-relative">
+            <input
+              type="text"
+              id="ajax-accommodation-search"
+              class="form-control"
+              placeholder="Hotel name, type..."
+              autocomplete="off"
+              data-destination-slug="{{ destination.slug }}"
+            >
+
+            <div id="search-results" class="list-group position-absolute w-100 shadow"
+                 style="display: none; z-index: 1000; max-height: 300px; overflow-y: auto;">
+            </div>
+          </div>
+
+          <div class="form-group mt-3">
+            <button type="button" id="clear-search" class="btn btn-outline-secondary py-2 px-4 w-100" style="display: none;">
+              Clear Search
+            </button>
+          </div>
+
+          <div id="search-info" class="mt-3 text-muted small" style="display: none;">
+            <span id="results-count">0</span> accommodations found
+          </div>
+        </div>
       </div>
 
       <!-- RIGHT: Accommodations list -->
       <div class="col-lg-9">
-        <div class="row">
+
+        <!-- ✅ Standard Grid -->
+        <div id="standard-grid" class="row">
           <div class="col-md-12 ftco-animate mb-4">
             <h3 class="mb-3">Accommodations in {{ destination.name }}</h3>
           </div>
 
           {% for accommodation in accommodations %}
             {% set accImage = accommodation.imageName ? vich_uploader_asset(accommodation, 'imageFile') : asset('FrontOffice/images/hotel-1.jpg') %}
+            {% set accUrl = (accommodation.slug is defined and accommodation.slug) ? path('front_accommodation_show', { slug: accommodation.slug }) : null %}
 
-            <div class="col-md-4 ftco-animate">
+            <div class="col-md-4 ftco-animate accommodation-card" data-id="{{ accommodation.id }}">
               <div class="destination">
-                <a href="{{ path('front_accommodation_show', {id: accommodation.id}) }}"
-                   class="img img-2 d-flex justify-content-center align-items-center"
-                   style="background-image: url('{{ accImage }}');">
-                  <div class="icon d-flex justify-content-center align-items-center">
-                    <span class="icon-search2"></span>
+
+                {% if accUrl %}
+                  <a href="{{ accUrl }}"
+                     class="img img-2 d-flex justify-content-center align-items-center"
+                     style="background-image: url('{{ accImage }}');">
+                    <div class="icon d-flex justify-content-center align-items-center">
+                      <span class="icon-search2"></span>
+                    </div>
+                  </a>
+                {% else %}
+                  <div class="img img-2 d-flex justify-content-center align-items-center"
+                       style="background-image: url('{{ accImage }}'); opacity: .7; cursor: not-allowed;">
+                    <div class="icon d-flex justify-content-center align-items-center">
+                      <span class="icon-search2"></span>
+                    </div>
                   </div>
-                </a>
+                {% endif %}
 
                 <div class="text p-3">
                   <h3>
-                    <a href="{{ path('front_accommodation_show', {id: accommodation.id}) }}">
-                      {{ accommodation.name }}
-                    </a>
+                    {% if accUrl %}
+                      <a href="{{ accUrl }}">{{ accommodation.name }}</a>
+                    {% else %}
+                      <span class="text-danger">{{ accommodation.name }} (missing slug)</span>
+                    {% endif %}
                   </h3>
 
                   <p class="mb-1">
@@ -87,15 +132,282 @@
               </div>
             </div>
           {% else %}
-            <div class="col-12 ftco-animate">
+            <div class="col-12 ftco-animate" id="no-accommodations">
               <p>No accommodations available for this destination.</p>
             </div>
           {% endfor %}
         </div>
+
+        <!-- ✅ AJAX Results Grid -->
+        <div id="ajax-grid" class="row" style="display: none;">
+          <div class="col-md-12 ftco-animate mb-4">
+            <h3 class="mb-3">Search Results</h3>
+          </div>
+        </div>
+
       </div>
 
     </div>
   </div>
 </section>
+
+<style>
+#search-results .list-group-item {
+  cursor: pointer;
+  transition: all 0.2s;
+  border-left: 3px solid transparent;
+}
+#search-results .list-group-item:hover {
+  background-color: #f8f9fa;
+  border-left-color: #f85959;
+}
+.search-result-img {
+  width: 50px;
+  height: 50px;
+  object-fit: cover;
+  border-radius: 4px;
+  margin-right: 12px;
+}
+.search-result-placeholder {
+  width: 50px;
+  height: 50px;
+  background: linear-gradient(135deg, #f85959, #fd7e14);
+  border-radius: 4px;
+  margin-right: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: white;
+  font-size: 20px;
+}
+.search-loading {
+  text-align: center;
+  padding: 20px;
+  color: #6c757d;
+}
+mark {
+  background: #fff3cd;
+  padding: 0 2px;
+  border-radius: 2px;
+}
+.no-results {
+  text-align: center;
+  padding: 40px;
+  color: #6c757d;
+}
+.no-results i {
+  font-size: 3rem;
+  margin-bottom: 15px;
+  display: block;
+}
+.ajax-price {
+  color: #f85959;
+  font-weight: bold;
+  font-size: 1.1rem;
+}
+.ajax-price .from, .ajax-price .per {
+  color: #6c757d;
+  font-size: 0.9rem;
+  font-weight: normal;
+}
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  const searchInput = document.getElementById('ajax-accommodation-search');
+  const resultsDropdown = document.getElementById('search-results');
+  const standardGrid = document.getElementById('standard-grid');
+  const ajaxGrid = document.getElementById('ajax-grid');
+  const clearBtn = document.getElementById('clear-search');
+  const searchInfo = document.getElementById('search-info');
+  const resultsCount = document.getElementById('results-count');
+
+  const destinationName = "{{ destination.name|e('js') }}";
+  const searchEndpoint = "{{ path('front_ajax_accommodations_search') }}";
+  const fallbackImage = "{{ asset('FrontOffice/images/hotel-1.jpg') }}";
+
+  let searchTimeout;
+
+  searchInput.addEventListener('input', function() {
+    clearTimeout(searchTimeout);
+    const query = this.value.trim();
+
+    if (query.length === 0) {
+      hideSearchResults();
+      return;
+    }
+
+    resultsDropdown.innerHTML = '<div class="search-loading"><i class="icon-spinner icon-spin"></i> Searching...</div>';
+    resultsDropdown.style.display = 'block';
+
+    searchTimeout = setTimeout(() => {
+      performSearch(query);
+    }, 300);
+  });
+
+  document.addEventListener('click', function(e) {
+    if (!searchInput.contains(e.target) && !resultsDropdown.contains(e.target)) {
+      resultsDropdown.style.display = 'none';
+    }
+  });
+
+  searchInput.addEventListener('focus', function() {
+    if (this.value.trim().length > 0) {
+      resultsDropdown.style.display = 'block';
+    }
+  });
+
+  clearBtn.addEventListener('click', function() {
+    searchInput.value = '';
+    hideSearchResults();
+  });
+
+  function performSearch(query) {
+    const searchUrl = `${searchEndpoint}?q=${encodeURIComponent(query)}`;
+
+    fetch(searchUrl)
+      .then(response => response.json())
+      .then(data => {
+        const filteredData = (data || []).filter(acc => acc.destination && acc.destination === destinationName);
+
+        renderDropdownResults(filteredData, query);
+        renderGridResults(filteredData, query);
+        updateSearchInfo(filteredData.length);
+      })
+      .catch(error => {
+        console.error('Search error:', error);
+        resultsDropdown.innerHTML = '<div class="list-group-item text-danger">Error loading results</div>';
+      });
+  }
+
+  function renderDropdownResults(accommodations, query) {
+    if (accommodations.length === 0) {
+      resultsDropdown.innerHTML = '<div class="list-group-item text-muted">No accommodations found</div>';
+    } else {
+      resultsDropdown.innerHTML = accommodations.map(acc => {
+        const safeUrl = acc.url ? acc.url : '#';
+        const clickable = acc.url ? 'cursor:pointer;' : 'cursor:not-allowed;opacity:.6;';
+        return `
+          <div class="list-group-item list-group-item-action d-flex align-items-center justify-content-between"
+               style="${clickable}"
+               ${acc.url ? `onclick="window.location.href='${safeUrl}'"` : ''}>
+            <div class="d-flex align-items-center">
+              ${acc.image
+                ? `<img src="${acc.image}" class="search-result-img" alt="${escapeHtml(acc.name)}" onerror="this.style.display='none'">`
+                : `<div class="search-result-placeholder"><i class="icon-home"></i></div>`
+              }
+              <div>
+                <div class="font-weight-bold">${highlightMatch(escapeHtml(acc.name || ''), query)}</div>
+                <div class="small text-muted">
+                  <i class="icon-home"></i> ${escapeHtml(acc.type || '')} • ${escapeHtml(acc.destination || '')}
+                </div>
+              </div>
+            </div>
+            <div class="ajax-price">${escapeHtml(String(acc.price ?? ''))}€</div>
+          </div>
+        `;
+      }).join('');
+    }
+    resultsDropdown.style.display = 'block';
+  }
+
+  function renderGridResults(accommodations, query) {
+    if (accommodations.length === 0) {
+      ajaxGrid.innerHTML = `
+        <div class="col-md-12 ftco-animate mb-4">
+          <h3 class="mb-3">Search Results</h3>
+        </div>
+        <div class="col-12 no-results">
+          <i class="icon-home"></i>
+          <h4>No accommodations found</h4>
+          <p>Try a different search term</p>
+        </div>
+      `;
+    } else {
+      const html = accommodations.map(acc => {
+        const imageUrl = acc.image ? acc.image : fallbackImage;
+        const safeUrl = acc.url ? acc.url : '#';
+        const linkAttrs = acc.url ? `href="${safeUrl}"` : `href="#" onclick="return false;" style="cursor:not-allowed;opacity:.6;"`;
+
+        return `
+        <div class="col-md-4 ftco-animate">
+          <div class="destination">
+            <a ${linkAttrs}
+               class="img img-2 d-flex justify-content-center align-items-center"
+               style="background-image: url('${imageUrl}');">
+              <div class="icon d-flex justify-content-center align-items-center">
+                <span class="icon-search2"></span>
+              </div>
+            </a>
+
+            <div class="text p-3">
+              <h3><a ${linkAttrs}>${highlightMatch(escapeHtml(acc.name || ''), query)}</a></h3>
+
+              <p class="mb-1">
+                <i class="icon-home"></i> ${escapeHtml(acc.type || '')}
+              </p>
+
+              <p class="mb-1">
+                <i class="icon-map-o"></i> ${escapeHtml(acc.address || 'Address not available')}
+              </p>
+
+              <p class="price">
+                <span class="from">From</span>
+                <span class="price-per-price">${escapeHtml(String(acc.price ?? ''))}€</span>
+                <span class="per">/night</span>
+              </p>
+            </div>
+          </div>
+        </div>
+      `;
+      }).join('');
+
+      ajaxGrid.innerHTML = `
+        <div class="col-md-12 ftco-animate mb-4">
+          <h3 class="mb-3">Search Results</h3>
+        </div>
+        ${html}
+      `;
+    }
+
+    ajaxGrid.style.display = 'flex';
+    standardGrid.style.display = 'none';
+    clearBtn.style.display = 'block';
+  }
+
+  function hideSearchResults() {
+    resultsDropdown.style.display = 'none';
+    ajaxGrid.style.display = 'none';
+    standardGrid.style.display = 'flex';
+    clearBtn.style.display = 'none';
+    searchInfo.style.display = 'none';
+    searchInput.value = '';
+  }
+
+  function updateSearchInfo(count) {
+    resultsCount.textContent = count;
+    searchInfo.style.display = 'block';
+  }
+
+  function highlightMatch(text, query) {
+    if (!text) return '';
+    const regex = new RegExp(`(${escapeRegex(query)})`, 'gi');
+    return text.replace(regex, '<mark>$1</mark>');
+  }
+
+  function escapeRegex(string) {
+    return String(string).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  }
+
+  function escapeHtml(str) {
+    return String(str)
+      .replaceAll('&', '&amp;')
+      .replaceAll('<', '&lt;')
+      .replaceAll('>', '&gt;')
+      .replaceAll('"', '&quot;')
+      .replaceAll("'", '&#039;');
+  }
+});
+</script>
 
 {% endblock %}

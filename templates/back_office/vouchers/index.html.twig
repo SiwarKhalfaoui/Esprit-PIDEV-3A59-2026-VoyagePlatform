@@ -1,0 +1,187 @@
+{% extends 'base_admin.html.twig' %}
+
+{% block title %}Voucher Codes{% endblock %}
+
+{% block body %}
+<div class="content-header">
+    <div class="container-fluid">
+        <div class="row mb-2">
+            <div class="col-sm-6">
+                <h1 class="m-0">Voucher Codes</h1>
+                <p class="text-muted">
+                    {{ pagination.getTotalItemCount }} voucher(s)
+                    — Page {{ pagination.getCurrentPageNumber }} / {{ (pagination.getPageCount > 0 ? pagination.getPageCount : 1) }}
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<section class="content">
+    <div class="container-fluid">
+
+        {% for label, msgs in app.flashes %}
+            {% for msg in msgs %}
+                <div class="alert alert-{{ label }} alert-dismissible">
+                    {{ msg }}
+                    <button type="button" class="close" data-dismiss="alert">&times;</button>
+                </div>
+            {% endfor %}
+        {% endfor %}
+
+        <div class="row">
+
+            <!-- LEFT: Create form -->
+            <div class="col-lg-4">
+                <div class="card shadow-sm mb-4">
+                    <div class="card-header bg-primary text-white">
+                        <h5 class="mb-0"><i class="bx bx-plus-circle"></i> Create New Voucher</h5>
+                    </div>
+                    <div class="card-body">
+                        {{ form_start(form, {attr: {novalidate: 'novalidate'}}) }}
+
+                            <div class="form-group">
+                                {{ form_label(form.code) }}
+                                {{ form_widget(form.code) }}
+                                {{ form_errors(form.code) }}
+                                <small class="text-muted">Type <strong>AUTO</strong> to generate a random code.</small>
+                            </div>
+
+                            <div class="form-group">
+                                {{ form_label(form.value) }}
+                                {{ form_widget(form.value) }}
+                                {{ form_errors(form.value) }}
+                            </div>
+
+                            <div class="form-group">
+                                {{ form_label(form.expiresAt) }}
+                                {{ form_widget(form.expiresAt) }}
+                                {{ form_errors(form.expiresAt) }}
+                            </div>
+
+                            <button type="submit" class="btn btn-primary btn-block">
+                                <i class="bx bx-save"></i> Create Voucher
+                            </button>
+
+                        {{ form_end(form) }}
+                    </div>
+                </div>
+            </div>
+
+            <!-- RIGHT: List -->
+            <div class="col-lg-8">
+
+                <!-- Filters -->
+                <div class="card mb-3">
+                    <div class="card-body">
+                        <form method="get" action="{{ path('admin_vouchers_index') }}">
+                            <div class="row g-2">
+                                <div class="col-md-4">
+                                    <input type="text"
+                                           name="q"
+                                           value="{{ q }}"
+                                           class="form-control"
+                                           placeholder="Search code...">
+                                </div>
+                                <div class="col-md-3">
+                                    <select name="status" class="form-control">
+                                        <option value="">All statuses</option>
+                                        <option value="active"  {{ status == 'active'  ? 'selected' : '' }}>Active</option>
+                                        <option value="used"    {{ status == 'used'    ? 'selected' : '' }}>Used</option>
+                                        <option value="expired" {{ status == 'expired' ? 'selected' : '' }}>Expired</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-3">
+                                    <select name="order" class="form-control">
+                                        <option value="newest"     {{ order == 'newest'     ? 'selected' : '' }}>Newest</option>
+                                        <option value="oldest"     {{ order == 'oldest'     ? 'selected' : '' }}>Oldest</option>
+                                        <option value="value_asc"  {{ order == 'value_asc'  ? 'selected' : '' }}>Value (low)</option>
+                                        <option value="value_desc" {{ order == 'value_desc' ? 'selected' : '' }}>Value (high)</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-2 d-flex gap-1">
+                                    <button type="submit" class="btn btn-primary w-100">
+                                        <i class="bx bx-search"></i>
+                                    </button>
+                                    <a href="{{ path('admin_vouchers_index') }}"
+                                       class="btn btn-outline-secondary w-100">✕</a>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- Table -->
+                <div class="card shadow-sm">
+                    <div class="card-body p-0">
+                        <table class="table table-hover mb-0">
+                            <thead class="thead-dark">
+                                <tr>
+                                    <th>Code</th>
+                                    <th>Value</th>
+                                    <th>Status</th>
+                                    <th>Expires</th>
+                                    <th>Used by</th>
+                                    <th>Used at</th>
+                                    <th>Created</th>
+                                    <th></th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for voucher in pagination %}
+                                    <tr>
+                                        <td><code>{{ voucher.code }}</code></td>
+                                        <td><strong>{{ voucher.value }}€</strong></td>
+                                        <td>
+                                            <span class="badge badge-{{
+                                                voucher.status == 'active'  ? 'success' :
+                                                (voucher.status == 'used'   ? 'secondary' : 'danger')
+                                            }}">
+                                                {{ voucher.status|capitalize }}
+                                            </span>
+                                        </td>
+                                        <td>{{ voucher.expiresAt ? voucher.expiresAt|date('d M Y') : '—' }}</td>
+                                        <td>
+                                            {% if voucher.usedBy %}
+                                                {{ voucher.usedBy.email }}
+                                            {% else %}
+                                                <span class="text-muted">—</span>
+                                            {% endif %}
+                                        </td>
+                                        <td>{{ voucher.usedAt ? voucher.usedAt|date('d M Y') : '—' }}</td>
+                                        <td>{{ voucher.createdAt|date('d M Y') }}</td>
+                                        <td>
+                                            <form method="post"
+                                                  action="{{ path('admin_vouchers_delete', {id: voucher.id}) }}"
+                                                  onsubmit="return confirm('Delete {{ voucher.code }}?')">
+                                                <input type="hidden" name="_token"
+                                                       value="{{ csrf_token('delete_voucher_' ~ voucher.id) }}">
+                                                <button type="submit" class="btn btn-sm btn-outline-danger">
+                                                    <i class="bx bx-trash"></i>
+                                                </button>
+                                            </form>
+                                        </td>
+                                    </tr>
+                                {% else %}
+                                    <tr>
+                                        <td colspan="8" class="text-center py-4 text-muted">
+                                            No vouchers found.
+                                        </td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                {% if pagination.getPageCount > 1 %}
+                    <div class="d-flex justify-content-center mt-3">
+                        {{ knp_pagination_render(pagination) }}
+                    </div>
+                {% endif %}
+
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

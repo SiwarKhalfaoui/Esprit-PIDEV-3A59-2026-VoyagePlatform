@@ -20,6 +20,10 @@ services:
     App\Service\FeedbackAIService:
         arguments:
             $apiKey: '%env(OPENAI_API_KEY)%'
+
+    App\Service\UserSummaryAiService:
+        arguments:
+            $apiKey: '%env(OPENAI_API_KEY)%'
     App\:
         resource: '../src/'
         exclude:
@@ -42,3 +46,8 @@ services:
         arguments:
             $mailtrapApiKey: '%env(MAILTRAP_API_TOKEN)%'
             $mailtrapInboxId: '%env(MAILTRAP_INBOX_ID)%'
+
+    App\Command\TestMailCommand:
+        bind:
+            $mailerDsn: '%env(MAILER_DSN)%'
+            $mailerFrom: '%env(MAILER_FROM)%'

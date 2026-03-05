@@ -2,8 +2,8 @@
 
 namespace App\Form;
 
-use Karser\Recaptcha3Bundle\Form\Recaptcha3Type;
-use Karser\Recaptcha3Bundle\Validator\Constraints\Recaptcha3;
+use EWZ\Bundle\RecaptchaBundle\Form\Type\EWZRecaptchaV3Type;
+use EWZ\Bundle\RecaptchaBundle\Validator\Constraints\IsTrueV3;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\Extension\Core\Type\EmailType;
 use Symfony\Component\Form\FormBuilderInterface;
@@ -25,10 +25,9 @@ class ForgotPasswordFormType extends AbstractType
                     new NotBlank(['message' => 'Veuillez saisir votre adresse email.']),
                 ],
             ])
-            ->add('captcha', Recaptcha3Type::class, [
-                'constraints' => new Recaptcha3(),
+            ->add('captcha', EWZRecaptchaV3Type::class, [
+                'constraints' => new IsTrueV3(),
                 'action_name' => 'forgot_password',
-                'locale' => 'fr',
             ]);
     }
 

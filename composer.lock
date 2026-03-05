@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "cd69fd1cf4e649d33a0e2c74ee2b28ba",
+    "content-hash": "07180e541af2c6b528095442bc90fb35",
     "packages": [
         {
             "name": "ahmed-bhs/doctrine-doctor",

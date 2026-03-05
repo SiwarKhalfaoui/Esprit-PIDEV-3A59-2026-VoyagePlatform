@@ -41,17 +41,23 @@ class ForgotPasswordController extends AbstractController
                 $user->setResetTokenExpiresAt(new \DateTimeImmutable(self::TOKEN_VALIDITY));
                 $entityManager->flush();
 
-                $resetUrl = $urlGenerator->generate('app_reset_password', ['token' => $token], UrlGeneratorInterface::ABSOLUTE_URL);
+                $fromEmail = $this->getParameter('mailer_from');
+                $fromAddress = new Address($fromEmail, 'VoyagePlatform');
+
+                $displayName = trim(($user->getPrenom() ?? '') . ' ' . ($user->getNom() ?? '')) ?: $user->getEmail();
+                $emailMessage = (new TemplatedEmail())
+                    ->from($fromAddress)
+                    ->to(new Address($user->getEmail(), $displayName))
+                    ->subject('Réinitialisation de votre mot de passe')
+                    ->htmlTemplate('security/reset_password_email.html.twig')
+                    ->context([
+                        'user' => $user,
+                        'resetUrl' => $this->generateUrl('app_reset_password', ['token' => $token], \Symfony\Component\Routing\Generator\UrlGeneratorInterface::ABSOLUTE_URL),
+                        'expiresAt' => $user->getResetTokenExpiresAt(),
+                    ]);
 
                 try {
-                    $emailMessage = (new Email())
-                        ->from($this->getParameter('mailer_from') ?? 'noreply@example.com')
-                        ->to($user->getEmail())
-                        ->subject('Réinitialisation de votre mot de passe')
-                        ->html($this->renderView('security/reset_password_email.html.twig', [
-                            'resetUrl' => $resetUrl,
-                            'expiresAt' => $user->getResetTokenExpiresAt(),
-                        ]));
+                    set_time_limit(60); // laisse plus de temps pour la connexion SMTP (évite timeout 30s)
                     $mailer->send($emailMessage);
                 } catch (\Throwable $e) {
                     $msg = 'Impossible d\'envoyer l\'email. Vérifiez MAILER_DSN dans .env.local.';

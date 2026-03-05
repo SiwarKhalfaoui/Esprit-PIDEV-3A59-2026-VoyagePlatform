@@ -9,6 +9,7 @@ use Doctrine\ORM\Mapping as ORM;
 use Symfony\Bridge\Doctrine\Validator\Constraints\UniqueEntity;
 use Symfony\Component\Security\Core\User\PasswordAuthenticatedUserInterface;
 use Symfony\Component\Security\Core\User\UserInterface;
+use Symfony\Component\Serializer\Annotation\Ignore;
 use Symfony\Component\Validator\Constraints as Assert;
 
 use App\Entity\Accommodation;
@@ -32,6 +33,7 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
 
     #[ORM\Column]
     #[Assert\Length(min: 6, minMessage: "Le mot de passe doit faire au moins 6 caractères")]
+    #[Ignore]
     private ?string $password = null;
 
     #[ORM\Column(length: 50)]
@@ -55,9 +57,11 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     private bool $isVerified = false;
 
     #[ORM\Column(length: 100, nullable: true)]
+    #[Ignore]
     private ?string $resetToken = null;
 
-    #[ORM\Column(type: 'datetime_immutable', nullable: true)]
+    #[ORM\Column(nullable: true)]
+    #[Ignore]
     private ?\DateTimeImmutable $resetTokenExpiresAt = null;
 
     /**
@@ -115,8 +119,8 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
         return array_unique($roles);
     }
     public function setRoles(array $roles): static { $this->roles = $roles; return $this; }
-    public function getPassword(): string { return $this->password; }
-    public function setPassword(string $password): static { $this->password = $password; return $this; }
+    public function getPassword(): ?string { return $this->password; }
+    public function setPassword(#[\SensitiveParameter] string $password): static { $this->password = $password; return $this; }
     public function eraseCredentials(): void {}
     public function getNom(): ?string { return $this->nom; }
     public function setNom(string $nom): static { $this->nom = $nom; return $this; }
@@ -158,7 +162,7 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
         return $this->resetToken;
     }
 
-    public function setResetToken(?string $resetToken): static
+    public function setResetToken(#[\SensitiveParameter] ?string $resetToken): static
     {
         $this->resetToken = $resetToken;
         return $this;
@@ -169,7 +173,7 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
         return $this->resetTokenExpiresAt;
     }
 
-    public function setResetTokenExpiresAt(?\DateTimeImmutable $resetTokenExpiresAt): static
+    public function setResetTokenExpiresAt(#[\SensitiveParameter] ?\DateTimeImmutable $resetTokenExpiresAt): static
     {
         $this->resetTokenExpiresAt = $resetTokenExpiresAt;
         return $this;
@@ -177,7 +181,13 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
 
     public function isResetTokenValid(): bool
     {
-        return $this->resetToken !== null && $this->resetTokenExpiresAt !== null && $this->resetTokenExpiresAt > new \DateTimeImmutable();
+        if ($this->resetToken === null || $this->resetTokenExpiresAt === null) {
+            return false;
+        }
+
+        $now = new \DateTimeImmutable();
+
+        return $this->resetTokenExpiresAt > $now;
     }
 
     /**

@@ -32,12 +32,12 @@ class Trip
     )]
     private ?string $destination = null;
 
-    // Prix : numérique >= 0
-    #[ORM\Column]
+    // Prix : stocké en décimal (string) pour éviter les imprécisions flottantes
+    #[ORM\Column(type: 'decimal', precision: 10, scale: 2)]
     #[Assert\NotBlank(message: "Le prix est obligatoire.")]
     #[Assert\Type(type: 'numeric', message: "Le prix doit être un nombre.")]
     #[Assert\GreaterThanOrEqual(value: 0, message: "Le prix doit être supérieur ou égal à 0.")]
-    private ?float $price = null;
+    private ?string $price = null;
 
     // Dates : obligatoires + types
     #[ORM\Column]
@@ -74,14 +74,17 @@ class Trip
         return $this;
     }
 
-    public function getPrice(): ?float
+    public function getPrice(): ?string
     {
         return $this->price;
     }
 
-    public function setPrice(float $price): static
+    /**
+     * Accept both numeric string and float for backwards compatibility with forms and callers.
+     */
+    public function setPrice(float|string $price): static
     {
-        $this->price = $price;
+        $this->price = (string) $price;
         return $this;
     }
 

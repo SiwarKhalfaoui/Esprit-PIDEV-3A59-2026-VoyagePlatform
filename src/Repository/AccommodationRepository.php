@@ -57,12 +57,14 @@ class AccommodationRepository extends ServiceEntityRepository
         ';
         
         $stmt = $conn->prepare($sql);
-        $result = $stmt->executeQuery([
-            'lat' => $lat,
-            'lng' => $lng,
-            'radius' => $radiusKm
-        ]);
-        
+        $stmt = $conn->prepare($sql);
+
+        $stmt->bindValue('lat', $lat);
+        $stmt->bindValue('lng', $lng);
+        $stmt->bindValue('radius', $radiusKm);
+
+        $result = $stmt->executeQuery();
+        $rows = $result->fetchAllAssociative();        
         $ids = array_column($result->fetchAllAssociative(), 'id');
         
         if (empty($ids)) {

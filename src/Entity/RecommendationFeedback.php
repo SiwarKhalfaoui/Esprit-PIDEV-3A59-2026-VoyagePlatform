@@ -13,7 +13,8 @@ class RecommendationFeedback
     #[ORM\Column]
     private ?int $id = null;
 
-    #[ORM\ManyToOne(inversedBy: 'recommendationFeedback')]
+    #[ORM\ManyToOne(inversedBy: 'recommendationFeedbacks')]
+    #[ORM\JoinColumn(nullable: false)]
     private ?Recommendation $recommendation = null;
 
     #[ORM\Column]

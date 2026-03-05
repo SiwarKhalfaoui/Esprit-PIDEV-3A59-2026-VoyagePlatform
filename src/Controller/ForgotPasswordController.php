@@ -45,9 +45,10 @@ class ForgotPasswordController extends AbstractController
                 $fromEmail = $this->getParameter('mailer_from');
                 $fromAddress = new Address($fromEmail, 'VoyagePlatform');
 
+                $displayName = trim(($user->getPrenom() ?? '') . ' ' . ($user->getNom() ?? '')) ?: $user->getEmail();
                 $emailMessage = (new TemplatedEmail())
                     ->from($fromAddress)
-                    ->to(new Address($user->getEmail(), $user->getPrenom() . ' ' . $user->getNom()))
+                    ->to(new Address($user->getEmail(), $displayName))
                     ->subject('Réinitialisation de votre mot de passe')
                     ->htmlTemplate('security/reset_password_email.html.twig')
                     ->context([
@@ -57,6 +58,7 @@ class ForgotPasswordController extends AbstractController
                     ]);
 
                 try {
+                    set_time_limit(60); // laisse plus de temps pour la connexion SMTP (évite timeout 30s)
                     $mailer->send($emailMessage);
                     $logger->info('Email mot de passe oublié envoyé', ['to' => $user->getEmail()]);
                 } catch (\Throwable $e) {

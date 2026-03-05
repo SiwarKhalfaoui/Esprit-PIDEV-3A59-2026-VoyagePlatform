@@ -59,6 +59,7 @@ class TestMailCommand extends Command
             ->text('Ceci est un email de test. Si vous le recevez, la configuration Mailtrap est correcte.');
 
         try {
+            set_time_limit(60);
             $this->mailer->send($email);
             $io->success('Email envoyé avec succès. Vérifiez votre boîte Mailtrap (inbox correspondant au DSN).');
             return Command::SUCCESS;

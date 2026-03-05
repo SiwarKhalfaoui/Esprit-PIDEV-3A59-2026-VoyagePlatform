@@ -222,7 +222,8 @@ SYS;
 
                 if ($looksLikeAvailability) {
                     preg_match_all('/\d{4}-\d{2}-\d{2}/', $userMessage, $m);
-                    $dates = $m[0] ?? [];
+                    $dates = $m[0];
+                    
 
                     $checkIn  = $dates[0] ?? null;
                     $checkOut = $dates[1] ?? null;

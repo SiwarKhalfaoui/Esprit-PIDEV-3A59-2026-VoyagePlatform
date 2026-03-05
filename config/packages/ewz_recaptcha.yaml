@@ -1,0 +1,4 @@
+ewz_recaptcha:
+    public_key: '%env(EWZ_RECAPTCHA_PUBLIC_KEY)%'
+    private_key: '%env(EWZ_RECAPTCHA_PRIVATE_KEY)%'
+    enabled: '%env(bool:RECAPTCHA_ENABLED)%'

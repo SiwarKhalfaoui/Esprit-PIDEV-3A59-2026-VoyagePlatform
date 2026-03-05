@@ -111,7 +111,7 @@ class DestinationType extends AbstractType
                     return null;
                 }
 
-                return Countries::getName($countryIso) ?? $countryIso;
+                return Countries::getName($countryIso);
             }
         ));
     }

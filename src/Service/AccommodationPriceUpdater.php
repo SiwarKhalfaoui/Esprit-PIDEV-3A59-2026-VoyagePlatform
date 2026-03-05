@@ -28,7 +28,7 @@ class AccommodationPriceUpdater
             ->getQuery()
             ->getSingleScalarResult();
 
-        $accommodation->setPrice($minPrice !== null ? (float) $minPrice : 0);
+        $accommodation->setPrice((string) ($minPrice !== null ? $minPrice : 0));
 
         $this->em->persist($accommodation);
         $this->em->flush();

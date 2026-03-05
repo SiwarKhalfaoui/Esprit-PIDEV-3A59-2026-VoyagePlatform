@@ -131,25 +131,25 @@ class TransportExportService
             $pdf->Cell(25, 6, $transport->getDurationFormatted(), 1, 0, 'C', $fill);
             $pdf->Cell(20, 6, $transport->getAvailableSeats(), 1, 0, 'C', $fill);
             $pdf->Cell(20, 6, $transport->getSchedules()->count(), 1, 1, 'C', $fill);
-            
+
             $fill = !$fill;
         }
 
-        // Statistics section
-        if (count($transports) > 0) {
+        // Fix PhpStan: replaced always-true `count($transports) > 0` with strict empty check
+        if ($transports !== []) {
             $pdf->Ln(10);
             $pdf->SetFont('helvetica', 'B', 12);
             $pdf->Cell(0, 7, 'Statistiques', 0, 1, 'L');
             $pdf->SetFont('helvetica', '', 9);
 
             $totalSchedules = 0;
-            $totalPrice = 0;
+            $totalPrice = 0.0;
             foreach ($transports as $transport) {
                 $totalSchedules += $transport->getSchedules()->count();
                 $totalPrice += floatval($transport->getPrice());
             }
 
-            $avgPrice = count($transports) > 0 ? $totalPrice / count($transports) : 0;
+            $avgPrice = $totalPrice / count($transports);
 
             $pdf->Cell(0, 5, '• Total de transports: ' . count($transports), 0, 1);
             $pdf->Cell(0, 5, '• Total d\'horaires: ' . $totalSchedules, 0, 1);

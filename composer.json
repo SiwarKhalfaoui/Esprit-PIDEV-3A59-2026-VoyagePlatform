@@ -13,9 +13,9 @@
         "doctrine/doctrine-migrations-bundle": "^3.7",
         "doctrine/orm": "^3.6",
         "easycorp/easyadmin-bundle": "^4.29",
+        "karser/karser-recaptcha3-bundle": "^0.3",
         "knplabs/knp-paginator-bundle": "^6.10",
         "knpuniversity/oauth2-client-bundle": "^2.20",
-        "karser/karser-recaptcha3-bundle": "^0.3",
         "league/oauth2-facebook": "^2.2",
         "league/oauth2-google": "^4.1",
         "openai-php/client": "^0.19.0",
@@ -106,6 +106,7 @@
         }
     },
     "require-dev": {
+        "ahmed-bhs/doctrine-doctor": "^1.0",
         "doctrine/doctrine-fixtures-bundle": "^4.3",
         "phpunit/phpunit": "^11.5",
         "symfony/browser-kit": "6.4.*",
@@ -113,6 +114,7 @@
         "symfony/debug-bundle": "6.4.*",
         "symfony/maker-bundle": "^1.65",
         "symfony/stopwatch": "6.4.*",
-        "symfony/web-profiler-bundle": "6.4.*"
+        "symfony/web-profiler-bundle": "6.4.*",
+        "webmozart/assert": "1.11"
     }
 }

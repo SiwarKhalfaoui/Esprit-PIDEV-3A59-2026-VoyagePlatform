@@ -5,6 +5,7 @@ namespace App\Entity;
 use App\Repository\AccommodationRepository;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
+use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 use Vich\UploaderBundle\Mapping\Annotation as Vich;
 use Symfony\Component\HttpFoundation\File\File;
@@ -22,7 +23,7 @@ class Accommodation
     #[ORM\Column(length: 255)]
     private ?string $name = null;
 
-    // ✅ NEW: Slug for SEO-friendly URL
+    // ✅ Slug for SEO-friendly URL
     #[Gedmo\Slug(fields: ['name'])]
     #[ORM\Column(length: 255, unique: true)]
     private ?string $slug = null;
@@ -33,9 +34,12 @@ class Accommodation
     #[ORM\Column(length: 255)]
     private ?string $address = null;
 
-    // ✅ price MUST NOT be null (because it's auto-calculated from rooms)
-    #[ORM\Column(type: 'float', options: ['default' => 0])]
-    private float $price = 0;
+    /**
+     * ✅ Money stored as DECIMAL in DB, mapped as string in PHP (no float)
+     * Price is auto-calculated from rooms, default 0.00
+     */
+    #[ORM\Column(type: Types::DECIMAL, precision: 10, scale: 2, options: ['default' => '0.00'])]
+    private string $price = '0.00';
 
     #[ORM\ManyToOne]
     private ?Destination $destination = null;
@@ -56,24 +60,29 @@ class Accommodation
     #[Vich\UploadableField(mapping: 'accommodation_images', fileNameProperty: 'imageName')]
     private ?File $imageFile = null;
 
-    #[ORM\Column(type: 'string', length: 255, nullable: true)]
+    #[ORM\Column(type: Types::STRING, length: 255, nullable: true)]
     private ?string $imageName = null;
 
-    #[ORM\Column(type: 'datetime_immutable', nullable: true)]
+    #[ORM\Column(type: Types::DATETIME_IMMUTABLE, nullable: true)]
     private ?\DateTimeImmutable $updatedAt = null;
 
-    // ✅ NEW: Map coordinates for geolocation
-    #[ORM\Column(type: 'float', nullable: true)]
+    // ✅ Map coordinates for geolocation (NOT money, float is ok here)
+    #[ORM\Column(type: Types::FLOAT, nullable: true)]
     private ?float $latitude = null;
 
-    #[ORM\Column(type: 'float', nullable: true)]
+    #[ORM\Column(type: Types::FLOAT, nullable: true)]
     private ?float $longitude = null;
 
     public function __construct()
     {
         $this->rooms = new ArrayCollection();
         $this->amenity = new ArrayCollection();
-        $this->price = 0;
+        $this->price = '0.00';
+    }
+
+    private function normalizeMoney(float|int|string $value): string
+    {
+        return number_format((float) $value, 2, '.', '');
     }
 
     public function getId(): ?int
@@ -126,15 +135,26 @@ class Accommodation
         return $this;
     }
 
-    public function getPrice(): float
+    /**
+     * ✅ Price as string decimal (no float)
+     */
+    public function getPrice(): string
     {
         return $this->price;
     }
 
-    public function setPrice(float $price): static
+    public function setPrice(string $price): static
     {
-        $this->price = $price;
+        $this->price = $this->normalizeMoney($price);
         return $this;
+    }
+
+    /**
+     * ✅ Optional helper for templates if you want float display (DO NOT use for calculations)
+     */
+    public function getPriceAsFloat(): float
+    {
+        return (float) $this->price;
     }
 
     public function getDestination(): ?Destination

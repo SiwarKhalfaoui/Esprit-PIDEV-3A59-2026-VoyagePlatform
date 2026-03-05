@@ -1,4 +1,13 @@
 {
+    "ahmed-bhs/doctrine-doctor": {
+        "version": "1.0",
+        "recipe": {
+            "repo": "github.com/symfony/recipes-contrib",
+            "branch": "main",
+            "version": "0.1",
+            "ref": "0a0c0e3972f784e628c4f759d2fb446e9eeb4959"
+        }
+    },
     "doctrine/deprecations": {
         "version": "1.1",
         "recipe": {
@@ -47,14 +56,8 @@
             "./migrations/.gitignore"
         ]
     },
-<<<<<<< HEAD
-<<<<<<< HEAD
     "easycorp/easyadmin-bundle": {
         "version": "4.29",
-=======
-    "easycorp/easyadmin-bundle": {
-        "version": "4.28",
->>>>>>> origin/tour_guide
         "recipe": {
             "repo": "github.com/symfony/recipes",
             "branch": "main",
@@ -65,7 +68,6 @@
             "./config/routes/easyadmin.yaml"
         ]
     },
-<<<<<<< HEAD
     "karser/karser-recaptcha3-bundle": {
         "version": "0.3",
         "recipe": {
@@ -73,28 +75,9 @@
             "branch": "main",
             "version": "0.1",
             "ref": "c51ce07c10331d506762efe25b6f5843c1a5ea17"
-=======
-    "excelwebzone/recaptcha-bundle": {
-        "version": "1.5",
-        "recipe": {
-            "repo": "github.com/symfony/recipes-contrib",
-            "branch": "main",
-            "version": "1.5",
-            "ref": "fd4da7bc71749db65bc83abf5d164bfa9c839cf4"
         }
     },
-    "google/recaptcha": {
-        "version": "1.3",
-        "recipe": {
-            "repo": "github.com/symfony/recipes-contrib",
-            "branch": "main",
-            "version": "1.1",
-            "ref": "e5a4aa21f2e98d7440ae9aab6b56e307f99dd084"
->>>>>>> 1ca3c311fc9cbc8c12f925c0b51759772b86f1a6
-        }
-    },
-=======
->>>>>>> origin/tour_guide
+
     "knplabs/knp-paginator-bundle": {
         "version": "v6.10.0"
     },
@@ -105,7 +88,6 @@
             "branch": "main",
             "version": "1.20",
             "ref": "1ff300d8c030f55c99219cc55050b97a695af3f6"
-<<<<<<< HEAD
         }
     },
     "php-http/discovery": {
@@ -118,11 +100,6 @@
         },
         "files": [
             "./config/packages/http_discovery.yaml"
-=======
-        },
-        "files": [
-            "./config/packages/knpu_oauth2_client.yaml"
->>>>>>> origin/tour_guide
         ]
     },
     "phpunit/phpunit": {
@@ -147,14 +124,7 @@
             "branch": "main",
             "version": "1.2",
             "ref": "e805aba9eff5372e2d149a9ff56566769e22819d"
-<<<<<<< HEAD
         }
-=======
-        },
-        "files": [
-            "./config/packages/stof_doctrine_extensions.yaml"
-        ]
->>>>>>> origin/tour_guide
     },
     "stripe/stripe-php": {
         "version": "19.4",
@@ -380,21 +350,6 @@
             "./config/packages/uid.yaml"
         ]
     },
-<<<<<<< HEAD
-=======
-    "symfony/ux-autocomplete": {
-        "version": "2.32",
-        "recipe": {
-            "repo": "github.com/symfony/recipes",
-            "branch": "main",
-            "version": "2.6",
-            "ref": "07d9602b7231ba355f484305d6cea58310c01741"
-        },
-        "files": [
-            "./config/routes/ux_autocomplete.yaml"
-        ]
-    },
->>>>>>> origin/tour_guide
     "symfony/ux-turbo": {
         "version": "2.32",
         "recipe": {

@@ -3,6 +3,7 @@
 namespace App\Entity;
 
 use App\Repository\ReservationRepository;
+use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Component\Validator\Constraints as Assert;
 use Symfony\Component\Validator\Context\ExecutionContextInterface;
@@ -36,8 +37,11 @@ class Reservation
     #[Assert\LessThanOrEqual(value: 10, message: "Maximum 10 personnes par réservation.")]
     private ?int $nbPersons = null;
 
-    #[ORM\Column]
-    private ?float $totalPrice = null;
+    /**
+     * ✅ FIX: money stored as DECIMAL instead of float
+     */
+    #[ORM\Column(type: Types::DECIMAL, precision: 10, scale: 2)]
+    private string $totalPrice = '0.00';
 
     #[ORM\Column(length: 20)]
     #[Assert\NotBlank(message: "Le mode de paiement est obligatoire.")]

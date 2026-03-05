@@ -22,4 +22,5 @@ return [
     Karser\Recaptcha3Bundle\KarserRecaptcha3Bundle::class => ['all' => true],
     EasyCorp\Bundle\EasyAdminBundle\EasyAdminBundle::class => ['all' => true],
     // EWZ Recaptcha bundle removed (not present in composer.json). Use KarserRecaptcha3Bundle instead.
-];
+    AhmedBhs\DoctrineDoctor\DoctrineDoctorBundle::class => ['dev' => true],
+    ];

@@ -10,13 +10,13 @@ use Doctrine\ORM\Mapping as ORM;
 #[ORM\HasLifecycleCallbacks]
 class AccommodationReservation
 {
-    public const STATUS_PENDING = 'pending';
-    public const STATUS_PAID = 'paid';
+    public const STATUS_PENDING   = 'pending';
+    public const STATUS_PAID      = 'paid';
     public const STATUS_CONFIRMED = 'confirmed';
     public const STATUS_CANCELLED = 'cancelled';
     public const STATUS_COMPLETED = 'completed';
 
-    public const PAYMENT_CASH = 'cash';
+    public const PAYMENT_CASH    = 'cash';
     public const PAYMENT_VOUCHER = 'voucher';
 
     #[ORM\Id]
@@ -41,11 +41,14 @@ class AccommodationReservation
     #[ORM\Column(type: Types::DATE_MUTABLE)]
     private ?\DateTimeInterface $checkOutDate = null;
 
-    #[ORM\Column(type: 'float')]
-    private float $totalPrice = 0;
+    /**
+     * ✅ Money stored as DECIMAL in DB, mapped as string in PHP (no float)
+     */
+    #[ORM\Column(type: Types::DECIMAL, precision: 10, scale: 2)]
+    private string $totalPrice = '0.00';
 
-    #[ORM\Column(type: 'float')]
-    private float $finalPrice = 0;
+    #[ORM\Column(type: Types::DECIMAL, precision: 10, scale: 2)]
+    private string $finalPrice = '0.00';
 
     #[ORM\Column(length: 20)]
     private string $status = self::STATUS_PENDING;
@@ -77,12 +80,19 @@ class AccommodationReservation
         $this->createdAt = new \DateTime();
         $this->updatedAt = new \DateTime();
         $this->reservationCode = $this->generateReservationCode();
-        $this->finalPrice = $this->totalPrice;
-        
-        if ($this->totalPrice === 0.0 && $this->room !== null && $this->checkInDate !== null && $this->checkOutDate !== null) {
+
+        // If totalPrice not set, calculate it
+        if (
+            $this->isZeroMoney($this->totalPrice)
+            && $this->room !== null
+            && $this->checkInDate !== null
+            && $this->checkOutDate !== null
+        ) {
             $this->calculateTotalPrice();
-            $this->finalPrice = $this->totalPrice;
         }
+
+        // finalPrice defaults to totalPrice
+        $this->finalPrice = $this->totalPrice;
     }
 
     #[ORM\PreUpdate]
@@ -94,6 +104,21 @@ class AccommodationReservation
     private function generateReservationCode(): string
     {
         return 'RES-' . date('Y') . '-' . strtoupper(bin2hex(random_bytes(3)));
+    }
+
+    /**
+     * Money helpers (string decimal "0.00")
+     */
+    private function normalizeMoney(float|int|string $value): string
+    {
+        // Always keep 2 decimals stored as string (ex: "99.90")
+        return number_format((float) $value, 2, '.', '');
+    }
+
+    private function isZeroMoney(string $value): bool
+    {
+        // Works with "0", "0.0", "0.00"
+        return (float) $value === 0.0;
     }
 
     public function getId(): ?int
@@ -156,33 +181,54 @@ class AccommodationReservation
         return $this;
     }
 
-    public function getTotalPrice(): float
+    /**
+     * ✅ Money getters/setters as string (no float)
+     */
+    public function getTotalPrice(): string
     {
         return $this->totalPrice;
     }
 
-    public function setTotalPrice(float $totalPrice): static
+    public function setTotalPrice(string $totalPrice): static
     {
-        $this->totalPrice = $totalPrice;
+        $this->totalPrice = $this->normalizeMoney($totalPrice);
         return $this;
     }
 
-    public function getFinalPrice(): float
+    public function getFinalPrice(): string
     {
         return $this->finalPrice;
     }
 
-    public function setFinalPrice(float $finalPrice): static
+    public function setFinalPrice(string $finalPrice): static
     {
-        $this->finalPrice = $finalPrice;
+        $this->finalPrice = $this->normalizeMoney($finalPrice);
         return $this;
+    }
+
+    /**
+     * ✅ Optional helpers for Twig display
+     */
+    public function getTotalPriceFormatted(): string
+    {
+        return $this->totalPrice; // already formatted "X.YY"
+    }
+
+    public function getFinalPriceFormatted(): string
+    {
+        return $this->finalPrice; // already formatted "X.YY"
     }
 
     public function applyVoucher(VoucherCode $voucher): void
     {
         if ($voucher->isValid()) {
             $this->voucherCode = $voucher;
-            $this->finalPrice = max(0, $this->totalPrice - $voucher->getValue());
+
+            // If voucher value is float or string, normalize it
+            $voucherValue = (float) $voucher->getValue();
+            $total        = (float) $this->totalPrice;
+
+            $this->finalPrice = $this->normalizeMoney(max(0, $total - $voucherValue));
         }
     }
 
@@ -193,9 +239,16 @@ class AccommodationReservation
 
     public function setStatus(string $status): static
     {
-        if (!in_array($status, [self::STATUS_PENDING, self::STATUS_PAID, self::STATUS_CONFIRMED, self::STATUS_CANCELLED, self::STATUS_COMPLETED])) {
+        if (!in_array($status, [
+            self::STATUS_PENDING,
+            self::STATUS_PAID,
+            self::STATUS_CONFIRMED,
+            self::STATUS_CANCELLED,
+            self::STATUS_COMPLETED
+        ], true)) {
             throw new \InvalidArgumentException("Invalid status");
         }
+
         $this->status = $status;
         return $this;
     }
@@ -277,11 +330,26 @@ class AccommodationReservation
         return $this;
     }
 
+    /**
+     * ✅ Calculates totalPrice as decimal string with 2 decimals
+     *
+     * IMPORTANT:
+     * - Assumes Room::getPrice() returns a number (float/int/string) representing currency units (ex: 99.99)
+     */
     public function calculateTotalPrice(): void
     {
         if ($this->checkInDate && $this->checkOutDate && $this->room) {
             $nights = $this->checkInDate->diff($this->checkOutDate)->days;
-            $this->totalPrice = $nights * $this->room->getPrice();
+
+            $pricePerNight = (float) $this->room->getPrice();
+            $total = $nights * $pricePerNight;
+
+            $this->totalPrice = $this->normalizeMoney($total);
+
+            // If you want finalPrice always follow total when recalculating:
+            if ($this->voucherCode === null) {
+                $this->finalPrice = $this->totalPrice;
+            }
         }
     }
 

@@ -1,0 +1,201 @@
+{% extends 'FrontOffice/base_front.html.twig' %}
+
+{% block title %}Transports — TRAVA{% endblock %}
+
+{% block body %}
+
+{# ── Hero ── #}
+<section class="hero-wrap hero-wrap-2"
+         style="background-image: url('/FrontOffice/images/bg_2.jpg');"
+         data-stellar-background-ratio="0.5">
+    <div class="overlay"></div>
+    <div class="container">
+        <div class="row no-gutters slider-text align-items-end justify-content-center">
+            <div class="col-md-9 ftco-animate pb-5 text-center">
+                <p class="breadcrumbs">
+                    <span class="mr-2"><a href="{{ path('fo_home') }}">Accueil</a></span>
+                    <span>Transports</span>
+                </p>
+                <h1 class="mb-3 bread">Nos Transports</h1>
+            </div>
+        </div>
+    </div>
+</section>
+
+{# ── Search / Filter bar ── #}
+<section class="ftco-section bg-light py-4">
+    <div class="container">
+        <form method="GET" action="{{ path('front_transport_list') }}" class="row align-items-end g-2">
+
+            <div class="col-md-3">
+                <label class="form-label small font-weight-bold">Rechercher</label>
+                <input type="text" name="q" class="form-control"
+                       placeholder="Compagnie, ville…" value="{{ currentQuery }}">
+            </div>
+
+            <div class="col-md-2">
+                <label class="form-label small font-weight-bold">Type</label>
+                <select name="type" class="form-control">
+                    <option value="">Tous</option>
+                    {% for key, label in {'plane':'✈ Avion','train':'🚆 Train','bus':'🚌 Bus','ferry':'⛴ Ferry','car_rental':'🚗 Location'} %}
+                        <option value="{{ key }}" {{ currentType == key ? 'selected' : '' }}>{{ label }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="col-md-2">
+                <label class="form-label small font-weight-bold">Départ</label>
+                <select name="departure" class="form-control">
+                    <option value="">Toutes villes</option>
+                    {% for city in departureCities %}
+                        <option value="{{ city }}" {{ currentDeparture == city ? 'selected' : '' }}>{{ city }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="col-md-2">
+                <label class="form-label small font-weight-bold">Arrivée</label>
+                <select name="arrival" class="form-control">
+                    <option value="">Toutes villes</option>
+                    {% for city in arrivalCities %}
+                        <option value="{{ city }}" {{ currentArrival == city ? 'selected' : '' }}>{{ city }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="col-md-1">
+                <label class="form-label small font-weight-bold">Prix min</label>
+                <input type="number" name="minPrice" class="form-control"
+                       placeholder="0" value="{{ minPrice }}" min="0">
+            </div>
+
+            <div class="col-md-1">
+                <label class="form-label small font-weight-bold">Prix max</label>
+                <input type="number" name="maxPrice" class="form-control"
+                       placeholder="∞" value="{{ maxPrice }}" min="0">
+            </div>
+
+            <div class="col-md-1 d-flex gap-1">
+                <button type="submit" class="btn btn-primary w-100">
+                    <i class="fa fa-search"></i>
+                </button>
+                <a href="{{ path('front_transport_list') }}" class="btn btn-outline-secondary w-100">
+                    <i class="fa fa-times"></i>
+                </a>
+            </div>
+
+        </form>
+    </div>
+</section>
+
+{# ── Results ── #}
+<section class="ftco-section">
+    <div class="container">
+
+        <div class="row mb-4 align-items-center">
+            <div class="col-md-6">
+                <h4 class="mb-0">
+                    <span class="text-primary">{{ transports|length }}</span> transport(s) trouvé(s)
+                </h4>
+            </div>
+            <div class="col-md-6 text-right">
+                <a href="{{ path('front_transport_planner') }}" class="btn btn-outline-primary btn-sm">
+                    <i class="fa fa-robot mr-1"></i> Planificateur IA
+                </a>
+            </div>
+        </div>
+
+        {% if transports is empty %}
+            <div class="text-center py-5">
+                <i class="fa fa-search fa-4x text-muted mb-4 d-block"></i>
+                <h4 class="text-muted">Aucun transport trouvé</h4>
+                <p class="text-muted">Essayez de modifier vos critères de recherche.</p>
+                <a href="{{ path('front_transport_list') }}" class="btn btn-primary mt-2">
+                    Voir tous les transports
+                </a>
+            </div>
+        {% else %}
+            <div class="row">
+                {% for transport in transports %}
+                <div class="col-md-6 col-lg-4 mb-4 ftco-animate">
+                    <div class="card h-100 shadow-sm border-0 rounded overflow-hidden">
+
+                        {# Image #}
+                        <div style="height:200px;overflow:hidden;position:relative;">
+                            {% if transport.imagePath %}
+                                <img src="{{ transport.imagePath }}"
+                                     alt="{{ transport.companyName }}"
+                                     class="w-100 h-100" style="object-fit:cover;">
+                            {% else %}
+                                <div class="bg-light d-flex align-items-center justify-content-center h-100">
+                                    {% set typeIcons = {'plane':'fa-plane','train':'fa-train','bus':'fa-bus','ferry':'fa-ship','car_rental':'fa-car'} %}
+                                    <i class="fa {{ typeIcons[transport.type] ?? 'fa-bus' }} fa-4x text-muted"></i>
+                                </div>
+                            {% endif %}
+
+                            {# Type badge #}
+                            {% set typeColors = {'plane':'primary','train':'success','bus':'warning','ferry':'info','car_rental':'secondary'} %}
+                            <span class="badge badge-{{ typeColors[transport.type] ?? 'secondary' }}"
+                                  style="position:absolute;top:12px;left:12px;font-size:.8rem;padding:.4em .7em;">
+                                {{ transport.typeLabel }}
+                            </span>
+                        </div>
+
+                        <div class="card-body d-flex flex-column">
+                            <h5 class="card-title font-weight-bold mb-1">{{ transport.companyName }}</h5>
+
+                            <p class="text-muted small mb-2">
+                                <i class="fa fa-map-marker-alt text-danger mr-1"></i>{{ transport.departureCity }}
+                                <i class="fa fa-arrow-right mx-2 text-muted"></i>
+                                <i class="fa fa-map-marker-alt text-success mr-1"></i>{{ transport.arrivalCity }}
+                            </p>
+
+                            <div class="d-flex justify-content-between text-muted small mb-3">
+                                <span><i class="fa fa-clock mr-1"></i>{{ transport.durationFormatted }}</span>
+                                <span><i class="fa fa-chair mr-1"></i>{{ transport.availableSeats }} places</span>
+                            </div>
+
+                            {% if transport.amenities is not empty %}
+                            <div class="mb-3">
+                                {% for key in transport.amenities|slice(0, 3) %}
+                                    {% set amenityIcons = {
+                                        'wifi': 'fa-wifi',
+                                        'air_conditioning': 'fa-snowflake',
+                                        'comfortable_seats': 'fa-couch',
+                                        'toilets': 'fa-restroom',
+                                        'power_outlets': 'fa-plug',
+                                        'luggage_included': 'fa-suitcase',
+                                        'meal_service': 'fa-utensils',
+                                        'entertainment': 'fa-tv'
+                                    } %}
+                                    <span class="badge badge-light border mr-1">
+                                        <i class="fa {{ amenityIcons[key] ?? 'fa-check' }} mr-1"></i>
+                                    </span>
+                                {% endfor %}
+                                {% if transport.amenities|length > 3 %}
+                                    <span class="text-muted small">+{{ transport.amenities|length - 3 }} autres</span>
+                                {% endif %}
+                            </div>
+                            {% endif %}
+
+                            <div class="mt-auto d-flex justify-content-between align-items-center">
+                                <span class="h5 text-primary font-weight-bold mb-0">
+                                    {{ transport.price }} €
+                                </span>
+                                <a href="{{ path('front_transport_detail', {id: transport.id}) }}"
+                                   class="btn btn-primary btn-sm">
+                                    Voir détails <i class="fa fa-arrow-right ml-1"></i>
+                                </a>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+
+    </div>
+</section>
+
+{% endblock %}

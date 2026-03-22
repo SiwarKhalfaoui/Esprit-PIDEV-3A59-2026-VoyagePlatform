@@ -28,15 +28,19 @@ final class AdminRecommendationFeedbackController extends AbstractController
         RecommendationRepository $recommendationRepo
     ): Response {
         if ($request->isMethod('POST')) {
-            $feedback = new RecommendationFeedback();
+            $this->denyAccessUnlessGranted('IS_AUTHENTICATED_FULLY');
 
+            $feedback = new RecommendationFeedback();
             $feedback->setRecommendation(
                 $recommendationRepo->find($request->request->get('recommendation'))
             );
-
             $feedback->setLiked($request->request->get('liked') === '1');
-            $feedback->setComment($request->request->get('comment'));
+            // ✅ Fixed: comment is nullable in DB — use empty string fallback
+            $feedback->setComment((string) $request->request->get('comment', ''));
             $feedback->setCreatedAt(new \DateTimeImmutable());
+            // ✅ Fixed: user is nullable: false — must be set
+            $feedback->setUser($this->getUser());
+            $feedback->setApproved(true);
 
             $em->persist($feedback);
             $em->flush();
@@ -57,10 +61,8 @@ final class AdminRecommendationFeedbackController extends AbstractController
     ): Response {
         if ($request->isMethod('POST')) {
             $feedback->setLiked($request->request->get('liked') === '1');
-            $feedback->setComment($request->request->get('comment'));
-
+            $feedback->setComment((string) $request->request->get('comment', ''));
             $em->flush();
-
             return $this->redirectToRoute('admin_feedback_index');
         }
 
@@ -76,7 +78,6 @@ final class AdminRecommendationFeedbackController extends AbstractController
     ): Response {
         $em->remove($feedback);
         $em->flush();
-
         return $this->redirectToRoute('admin_feedback_index');
     }
 }

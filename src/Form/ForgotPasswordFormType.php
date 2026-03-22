@@ -2,13 +2,12 @@
 
 namespace App\Form;
 
-use EWZ\Bundle\RecaptchaBundle\Form\Type\EWZRecaptchaV3Type;
-use EWZ\Bundle\RecaptchaBundle\Validator\Constraints\IsTrueV3;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\Extension\Core\Type\EmailType;
 use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\OptionsResolver\OptionsResolver;
 use Symfony\Component\Validator\Constraints\NotBlank;
+use Symfony\Component\Validator\Constraints\Email;
 
 class ForgotPasswordFormType extends AbstractType
 {
@@ -16,19 +15,19 @@ class ForgotPasswordFormType extends AbstractType
     {
         $builder
             ->add('email', EmailType::class, [
-                'label' => 'Email',
+                'label' => 'Adresse email',
                 'attr' => [
                     'placeholder' => 'votre@email.com',
                     'autocomplete' => 'email',
+                    'class' => 'form-control',
                 ],
                 'constraints' => [
                     new NotBlank(['message' => 'Veuillez saisir votre adresse email.']),
+                    new Email(['message' => 'Adresse email invalide.']),
                 ],
-            ])
-            ->add('captcha', EWZRecaptchaV3Type::class, [
-                'constraints' => new IsTrueV3(),
-                'action_name' => 'forgot_password',
             ]);
+        // reCAPTCHA removed — RECAPTCHA_ENABLED=0 in .env.local
+        // Re-add EWZRecaptchaV3Type here if you enable reCAPTCHA in production
     }
 
     public function configureOptions(OptionsResolver $resolver): void

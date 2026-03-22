@@ -1,159 +1,161 @@
-# VoyagePlatform – Intelligent Travel Assistant
+# TRAVA — Intelligent Travel Platform
 
-## Overview
+> A full-stack travel booking web application built with Symfony 6.4, featuring AI-powered route planning, Stripe payments, and a complete back-office management suite.
 
-This project was developed as part of the PIDEV – 3rd Year Engineering Program at **Esprit School of Engineering** (Academic Year 2025–2026).
+**Academic Project · PIDEV 3A59 · Esprit School of Engineering · 2025–2026**
 
-VoyagePlatform is a full-stack intelligent travel assistant web application that allows users to search, book, and manage travel services including transport, accommodations, destinations, tours, and more — all in one platform.
+---
 
-## Features
+## Platform Overview
 
-- 🚌 **Transport Management** — Search and book planes, trains, buses, ferries, and car rentals with advanced filters and scheduling
-- 🏨 **Accommodation Management** — Browse and reserve hotels and lodging options
-- 🗺️ **Destination Management** — Explore travel destinations with detailed information
-- 🧭 **Guides & Tours Management** — Discover guided tours and experiences
-- ⭐ **Recommendations** — Personalized travel recommendations powered by AI
-- 👤 **User Management** — Secure authentication, profiles, and role-based access
-- 📅 **Reservation Management** — End-to-end booking and reservation tracking
-- 📊 **Admin Dashboard** — Full back-office management for all modules
-- 📤 **Export** — Export data to CSV and PDF formats
-- 🔐 **Security** — CSRF protection, input validation, and secure password hashing
+![TRAVA Homepage](docs/screenshots/home.png)
+
+TRAVA is a travel platform where users can search and book transport, accommodations, guided tours, and get AI-generated travel recommendations — all from one interface. Admins manage everything from a dedicated back-office with full CRUD, live search, and export tools.
+
+---
+
+## Admin Back-Office
+
+![Admin Dashboard](docs/screenshots/admin_dashboard.png)
+
+The admin dashboard gives a real-time overview of all platform activity — registered users, role distribution, and recent signups. Every module has its own dedicated management interface.
+
+---
+
+## Transport Management
+
+![Transport BackOffice](docs/screenshots/transport_backoffice.png)
+
+Admins can create, edit, filter, and export transport entries (planes, trains, buses, ferries, car rentals). Each transport shows company name, type badge, route, price, capacity, schedules, and creation date. The list supports multi-field filtering, CSV/PDF export, and date range search.
+
+---
+
+## AI Route Planner
+
+![AI Route Planner](docs/screenshots/ai_planner.png)
+
+The AI route planner (powered by Groq API) analyzes available transports and recommends the optimal route for a given destination. It shows confidence level, recommended departure city, and all matching direct routes with prices — explained in natural language.
+
+---
+
+## Stripe Payment Integration
+
+![Stripe Payment](docs/screenshots/stripe_payment.png)
+
+Transport bookings are processed through Stripe. Users select passengers and departure date, then complete payment through Stripe checkout — supporting Visa, Mastercard, and Link.
+
+---
+
+## Booking Confirmation
+
+![Booking Confirmed](docs/screenshots/booking_confirmed.png)
+
+After a successful payment, users receive a unique reservation reference (e.g. `TRX-20260322-999B`) with full trip details — route, date, passenger count, company name, and total paid. A confirmation email is sent automatically.
+
+---
+
+## Key Features
+
+**For Travelers**
+
+- Search and book transport with multi-filter search
+- Browse and reserve hotel rooms with real-time availability
+- Explore destinations with live weather data
+- Book guided tours with Stripe payment
+- Private messaging with guide after booking
+- AI-powered travel recommendations with feedback system
+- Personal reservation dashboard with cancellation policy
+
+**For Admins**
+
+- Full CRUD for all 6 modules with paginated, searchable tables
+- AJAX live search across all modules
+- Transport KPI dashboard with statistics by type
+- Export to CSV and PDF
+- Reservation status tracking and management
+- Voucher code system
+
+**AI & Integrations**
+
+- Groq API — AI route planner for optimal transport suggestions
+- OpenAI — user profile summaries and feedback sentiment analysis
+- OpenWeather — live weather on destination pages
+- Stripe — secure payment processing
+- Google/Facebook OAuth2 — social login
+- OpenStreetMap (Leaflet.js) — accommodation map display
+
+---
 
 ## Tech Stack
 
-### Frontend
+| Layer    | Technology                               |
+| -------- | ---------------------------------------- |
+| Backend  | PHP 8.2, Symfony 6.4, Doctrine ORM       |
+| Frontend | Twig, Bootstrap 5, AdminLTE, jQuery      |
+| Database | MySQL / MariaDB                          |
+| Payments | Stripe PHP SDK                           |
+| AI       | OpenAI API, Groq API                     |
+| Maps     | OpenStreetMap + Leaflet.js               |
+| Auth     | Symfony Security, Google/Facebook OAuth2 |
+| Email    | Symfony Mailer                           |
+| Testing  | PHPUnit 11, PHPStan 2.1                  |
 
-- Twig (Symfony templating engine)
-- Symfony UX Turbo
-- Symfony UX Twig Components
-- Symfony Asset Mapper
-- Symfony Stimulus Bundle
+---
 
-### Backend
+## Modules & Contributors
 
-- PHP 8.1+
-- Symfony 6.4
-- Doctrine ORM 3.6
-- Doctrine Migrations
-- Doctrine Extensions (Stof)
-- KnpPaginatorBundle (pagination)
-- VichUploaderBundle (file uploads)
-- TCPDF (PDF export)
-- Symfony Mailer
-- Symfony Security
+| Module                         | Developer         |
+| ------------------------------ | ----------------- |
+| 🚌 Transport Management        | Siwar Khalfaoui   |
+| 🧭 Guides & Tours Management   | Madeni Mariem     |
+| 🗺️ Destination & Accommodation | Esseket Ahmed     |
+| ⭐ Recommendations & Feedback  | Ben Kermich Ahmed |
+| 👤 User Management             | Jmei Essia        |
+| 📅 Reservation Management      | Nsiri Nour        |
 
-### Authentication & OAuth
-
-- Google OAuth2
-- Facebook OAuth2
-- KnpU OAuth2 Client Bundle
-
-### AI & External APIs
-
-- OpenAI PHP Client
-- Groq AI API
-- Guzzle HTTP Client
-
-### Payments
-
-- Stripe PHP SDK
-
-### Database
-
-- MySQL / MariaDB
-
-### Testing & Quality
-
-- PHPUnit 11
-- PHPStan 2.1 (static analysis, level 5)
-- Doctrine Doctor (ORM analysis)
-- Symfony Web Profiler
-
-## Architecture
-
-The application follows the **MVC architecture** provided by Symfony, organized into modules:
-
-```
-src/
-├── Controller/
-│   ├── BackOffice/        # Admin controllers (one per module)
-│   └── FrontOffice/       # Public-facing controllers
-├── Entity/                # Doctrine ORM entities
-├── Repository/            # Database query logic
-├── Service/               # Business logic services
-├── Form/                  # Symfony form types
-└── DataFixtures/          # Test data
-```
-
-Each student is responsible for a dedicated module with its own entities, controllers, services, and tests.
-
-## Contributors
-
-| Name              | Module                    | GitHub Branch                  |
-| ----------------- | ------------------------- | ------------------------------ |
-| Siwar Khalfaoui   | Transport Management      | `feature/transport-validation` |
-| Madeni Mariem     | Guides & Tours Management | —                              |
-| Esseket Ahmed     | Destination Management    | —                              |
-| Ben Kermich Ahmed | Recommendation Management | —                              |
-| Jmei Essia        | User Management           | —                              |
-| Nsiri Nour        | Reservation Management    | —                              |
-
-## Academic Context
-
-Developed at **Esprit School of Engineering – Tunisia**
-
-- Program: PIDEV – 3rd Year Engineering
-- Class: 3A59
-- Academic Year: 2025–2026
-- Institution: **Esprit School of Engineering**
+---
 
 ## Getting Started
 
-### Prerequisites
-
-- PHP 8.1+
-- Composer
-- MySQL / MariaDB
-- Symfony CLI
-
-### Installation
+**Prerequisites:** PHP 8.2+, Composer, MySQL, Symfony CLI
 
 ```bash
-# Clone the repository
-git clone https://github.com/SiwarKhalfaoui/piReadySymfony.git
-cd piReadySymfony
+git clone https://github.com/SiwarKhalfaoui/Esprit-PIDEV-3A59-VoyagePlatform.git
+cd Esprit-PIDEV-3A59-VoyagePlatform
 
-# Install PHP dependencies
 composer install
 
-# Configure environment
 cp .env .env.local
-# Edit .env.local with your database credentials
+# Edit .env.local with your credentials
 
-# Create database and run migrations
 php bin/console doctrine:database:create
 php bin/console doctrine:migrations:migrate
+php bin/console app:create-admin admin@trava.com --password Admin1234 --firstname Admin --lastname TRAVA
 
-# Start the development server
 symfony server:start
 ```
 
-### Running Tests
+**Required `.env.local` keys:**
+
+```
+DATABASE_URL=mysql://root:@127.0.0.1:3306/voyage_platform
+STRIPE_SECRET_KEY=sk_test_...
+STRIPE_PUBLISHABLE_KEY=pk_test_...
+OPENWEATHER_API_KEY=...
+GROQ_API_KEY=...
+MAILER_DSN=smtp://...
+```
+
+---
+
+## Running Tests
 
 ```bash
-# Run all unit tests
 php bin/phpunit
-
-# Run transport module tests only
 php bin/phpunit tests/Service/TransportManagerTest.php
-
-# Run static analysis
 vendor/bin/phpstan analyse src/ --level=5
 ```
 
-## Acknowledgments
+---
 
-- **Esprit School of Engineering** — for providing the academic framework and guidance
-- Symfony Framework — https://symfony.com
-- Doctrine ORM — https://www.doctrine-project.org
-- GitHub Education — for supporting academic open-source projects
+_Esprit School of Engineering · Tunisia · 2025–2026_

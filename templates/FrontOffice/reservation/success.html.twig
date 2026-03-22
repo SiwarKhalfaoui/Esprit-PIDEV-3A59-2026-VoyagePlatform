@@ -10,7 +10,8 @@
         <h2 class="text-success">Reservation Confirmed!</h2>
         <p class="text-muted">
           Thank you,
-          <strong>{{ app.user.firstname is defined ? app.user.firstname : app.user.email }}</strong>.
+          {# ✅ Fixed: User entity uses prenom/nom, not firstname #}
+          <strong>{{ app.user.prenom is defined ? app.user.prenom : app.user.email }}</strong>.
         </p>
       </div>
 
@@ -33,7 +34,8 @@
               <p class="text-muted small">{{ reservation.room.accommodation.address }}</p>
             </div>
             <div class="col-md-6 text-md-right">
-              <span class="badge badge-{{ reservation.status == 'pending' ? 'warning' : 'success' }} p-2" style="font-size:1rem;">
+              <span class="badge badge-{{ reservation.status == 'pending' ? 'warning' : 'success' }} p-2"
+                    style="font-size:1rem;">
                 {{ reservation.status|upper }}
               </span>
             </div>
@@ -46,6 +48,7 @@
             <div class="row">
               <div class="col-6">
                 <p class="mb-1"><strong>Room Number</strong></p>
+                {# ✅ Fixed: getRoomnumber() not getRoomNumber() #}
                 <h4>{{ reservation.room.roomnumber }}</h4>
               </div>
               <div class="col-6 text-right">
@@ -105,12 +108,16 @@
                 {% if reservation.finalPrice != reservation.totalPrice %}
                   <tr class="text-success">
                     <td>Voucher discount</td>
-                    <td class="text-right">-{{ (reservation.totalPrice - reservation.finalPrice)|number_format(2) }}€</td>
+                    <td class="text-right">
+                      -{{ (reservation.totalPrice - reservation.finalPrice)|number_format(2) }}€
+                    </td>
                   </tr>
                 {% endif %}
                 <tr class="table-success">
                   <td><strong>TOTAL</strong></td>
-                  <td class="text-right"><strong>{{ reservation.finalPrice|number_format(2) }}€</strong></td>
+                  <td class="text-right">
+                    <strong>{{ reservation.finalPrice|number_format(2) }}€</strong>
+                  </td>
                 </tr>
               </table>
             </div>

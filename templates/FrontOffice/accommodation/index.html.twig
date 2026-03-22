@@ -21,9 +21,11 @@
       <div class="col-lg-3 sidebar">
         <div class="sidebar-wrap bg-light ftco-animate">
           <h3 class="heading mb-4">Search Accommodation</h3>
-          <form method="get" action="{{ path('reservation_search') }}">
+          <form method="get" action="{{ path('front_accommodation_index') }}">
             <div class="form-group">
-              <input type="text" name="q" class="form-control" placeholder="Accommodation name..." value="{{ search_query|default('') }}">
+              <input type="text" name="q" class="form-control"
+                     placeholder="Accommodation name..."
+                     value="{{ search_query|default('') }}">
             </div>
             <div class="form-group">
               <input type="submit" value="Search" class="btn btn-primary py-3 px-5">
@@ -32,15 +34,25 @@
         </div>
       </div>
 
-      <!-- CONTENT -->
+      {# ── Content ── #}
       <div class="col-lg-9">
         <div class="row">
           {% for accommodation in accommodations %}
-            {% set bgImage = accommodation.imageName ? vich_uploader_asset(accommodation, 'imageFile') : asset('FrontOffice/images/hotel-1.jpg') %}
+            {% set bgImage = accommodation.imageName
+              ? vich_uploader_asset(accommodation, 'imageFile')
+              : asset('FrontOffice/images/hotel-1.jpg')
+            %}
+            {# Use canonical slug route if slug exists, fallback to index #}
+            {% set accUrl = (accommodation.slug is defined and accommodation.slug)
+              ? path('front_accommodation_show', { slug: accommodation.slug })
+              : path('front_accommodation_index')
+            %}
 
             <div class="col-md-4 ftco-animate">
               <div class="destination">
-                <a href="{{ path('reservation_search', {accommodationId: accommodation.id}) }}">
+
+                {# ✅ Fixed: single anchor tag with class and style inline #}
+                <a href="{{ accUrl }}"
                    class="img img-2 d-flex justify-content-center align-items-center"
                    style="background-image: url('{{ bgImage }}');">
                   <div class="icon d-flex justify-content-center align-items-center">
@@ -50,17 +62,24 @@
 
                 <div class="text p-3">
                   <h3>
-                    <a href="{{ path('reservation_search', {accommodationId: accommodation.id}) }}">
-                      {{ accommodation.name }}
-                    </a>
+                    <a href="{{ accUrl }}">{{ accommodation.name }}</a>
                   </h3>
                   <p><i class="icon-map-o"></i> {{ accommodation.address }}</p>
-                  <p><span class="badge badge-secondary">{{ accommodation.type }}</span></p>
+                  <p>
+                    <span class="badge badge-secondary">{{ accommodation.type }}</span>
+                  </p>
                   {% if accommodation.destination %}
-                    <p><i class="icon-location-arrow"></i> {{ accommodation.destination.name }}, {{ accommodation.destination.country }}</p>
+                    <p>
+                      <i class="icon-location-arrow"></i>
+                      {{ accommodation.destination.name }}, {{ accommodation.destination.country }}
+                    </p>
                   {% endif %}
-                  <p class="price"><span>${{ accommodation.price|number_format(2) }}</span> <small>per night</small></p>
+                  <p class="price">
+                    <span>{{ accommodation.price|number_format(2) }}€</span>
+                    <small>per night</small>
+                  </p>
                 </div>
+
               </div>
             </div>
           {% else %}

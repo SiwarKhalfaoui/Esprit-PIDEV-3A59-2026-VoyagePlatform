@@ -211,7 +211,7 @@ class BookingService
             ->from('noreply@direngine.com')
             ->to($booking->getCustomerEmail())
             ->subject('✅ Réservation confirmée - ' . $booking->getBookingReference())
-            ->html($this->twig->render('emails/booking_confirmation.html.twig', [
+            ->html($this->twig->render('emails/booking_traveler_confirmation.html.twig', [
                 'booking' => $booking,
             ]));
 

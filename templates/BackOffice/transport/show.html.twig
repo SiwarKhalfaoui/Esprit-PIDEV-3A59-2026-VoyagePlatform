@@ -1,0 +1,182 @@
+{% extends 'base_admin.html.twig' %}
+
+{% block title %}Transport — {{ transport.companyName }}{% endblock %}
+
+{% block body %}
+<div class="content-header">
+    <div class="container-fluid">
+        <div class="row mb-2">
+            <div class="col-sm-6">
+                <h1 class="m-0">Détail du transport</h1>
+            </div>
+            <div class="col-sm-6">
+                <ol class="breadcrumb float-sm-right">
+                    <li class="breadcrumb-item"><a href="{{ path('app_transport_index') }}">Transports</a></li>
+                    <li class="breadcrumb-item active">{{ transport.companyName }}</li>
+                </ol>
+            </div>
+        </div>
+    </div>
+</div>
+
+<section class="content">
+    <div class="container-fluid">
+        <div class="row">
+
+            {# ── Left column: info ── #}
+            <div class="col-md-8">
+                <div class="card card-primary card-outline">
+                    <div class="card-header">
+                        <h3 class="card-title"><i class="fas fa-info-circle mr-1"></i> Informations générales</h3>
+                    </div>
+                    <div class="card-body">
+                        <dl class="row">
+                            <dt class="col-sm-4">Compagnie</dt>
+                            <dd class="col-sm-8">{{ transport.companyName }}</dd>
+
+                            <dt class="col-sm-4">Type</dt>
+                            <dd class="col-sm-8">
+                                {% set typeColors = {'plane':'primary','train':'success','bus':'warning','ferry':'info','car_rental':'secondary'} %}
+                                <span class="badge badge-{{ typeColors[transport.type] ?? 'secondary' }}">
+                                    {{ transport.typeLabel }}
+                                </span>
+                            </dd>
+
+                            <dt class="col-sm-4">Départ</dt>
+                            <dd class="col-sm-8">
+                                <i class="fas fa-map-marker-alt text-danger"></i> {{ transport.departureCity }}
+                            </dd>
+
+                            <dt class="col-sm-4">Arrivée</dt>
+                            <dd class="col-sm-8">
+                                <i class="fas fa-map-marker-alt text-success"></i> {{ transport.arrivalCity }}
+                            </dd>
+
+                            <dt class="col-sm-4">Prix</dt>
+                            <dd class="col-sm-8"><strong>{{ transport.price }} €</strong></dd>
+
+                            <dt class="col-sm-4">Durée</dt>
+                            <dd class="col-sm-8">{{ transport.durationFormatted }}</dd>
+
+                            <dt class="col-sm-4">Places disponibles</dt>
+                            <dd class="col-sm-8">
+                                <span class="badge badge-{{ transport.availableSeats > 0 ? 'success' : 'danger' }} badge-lg">
+                                    {{ transport.availableSeats }}
+                                </span>
+                            </dd>
+
+                            <dt class="col-sm-4">Créé le</dt>
+                            <dd class="col-sm-8">{{ transport.createdAt ? transport.createdAt|date('d/m/Y H:i') : '—' }}</dd>
+
+                            {% if transport.description %}
+                            <dt class="col-sm-4">Description</dt>
+                            <dd class="col-sm-8">{{ transport.description }}</dd>
+                            {% endif %}
+                        </dl>
+                    </div>
+                </div>
+
+                {# ── Amenities ── #}
+                {% if transport.amenities is not empty %}
+                <div class="card card-secondary card-outline">
+                    <div class="card-header">
+                        <h3 class="card-title"><i class="fas fa-concierge-bell mr-1"></i> Services inclus</h3>
+                    </div>
+                    <div class="card-body">
+                        {% for key, label in transport.amenityLabels %}
+                            <span class="badge badge-light border mr-1 mb-1 p-2">
+                                <i class="fas fa-check text-success mr-1"></i>{{ label }}
+                            </span>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% endif %}
+
+                {# ── Schedules ── #}
+                <div class="card card-outline card-info">
+                    <div class="card-header">
+                        <h3 class="card-title">
+                            <i class="fas fa-calendar-alt mr-1"></i>
+                            Horaires ({{ transport.schedules|length }})
+                        </h3>
+                    </div>
+                    <div class="card-body p-0">
+                        {% if transport.schedules is empty %}
+                            <p class="p-3 text-muted">Aucun horaire défini.</p>
+                        {% else %}
+                            <table class="table table-sm mb-0">
+                                <thead class="thead-light">
+                                    <tr>
+                                        <th>Date départ</th>
+                                        <th>Heure départ</th>
+                                        <th>Heure arrivée</th>
+                                        <th>Places dispo</th>
+                                        <th>Statut</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for schedule in transport.schedules %}
+                                    <tr>
+                                        <td>{{ schedule.departureDate|date('d/m/Y') }}</td>
+                                        <td>{{ schedule.departureTime|date('H:i') }}</td>
+                                        <td>{{ schedule.arrivalTime|date('H:i') }}</td>
+                                        <td>{{ schedule.availableSeats }}</td>
+                                        <td>
+                                            {% set statusColors = {'scheduled':'success','delayed':'warning','cancelled':'danger','completed':'secondary'} %}
+                                            <span class="badge badge-{{ statusColors[schedule.status] ?? 'light' }}">
+                                                {{ schedule.statusLabel }}
+                                            </span>
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            {# ── Right column: image + actions ── #}
+            <div class="col-md-4">
+                <div class="card">
+                    <div class="card-body text-center">
+                        {% if transport.imagePath %}
+                            <img src="{{ transport.imagePath }}" alt="{{ transport.companyName }}"
+                                 class="img-fluid rounded" style="max-height:220px;object-fit:cover;">
+                        {% else %}
+                            <div class="bg-light rounded d-flex align-items-center justify-content-center"
+                                 style="height:180px;">
+                                <i class="fas fa-image fa-4x text-muted"></i>
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header"><h3 class="card-title">Actions</h3></div>
+                    <div class="card-body d-flex flex-column gap-2">
+                        <a href="{{ path('app_transport_edit', {id: transport.id}) }}"
+                           class="btn btn-warning btn-block">
+                            <i class="fas fa-edit mr-1"></i> Modifier
+                        </a>
+                        <a href="{{ path('app_transport_index') }}"
+                           class="btn btn-secondary btn-block">
+                            <i class="fas fa-arrow-left mr-1"></i> Retour à la liste
+                        </a>
+                        <form method="post"
+                              action="{{ path('app_transport_delete', {id: transport.id}) }}"
+                              onsubmit="return confirm('Supprimer ce transport ?');">
+                            <input type="hidden" name="_token"
+                                   value="{{ csrf_token('delete' ~ transport.id) }}">
+                            <button class="btn btn-danger btn-block">
+                                <i class="fas fa-trash mr-1"></i> Supprimer
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</section>
+{% endblock %}

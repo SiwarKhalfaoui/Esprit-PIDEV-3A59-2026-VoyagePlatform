@@ -1,0 +1,234 @@
+{% extends 'base_admin.html.twig' %}
+
+{% block title %}Tableau de bord — Transports{% endblock %}
+
+{% block body %}
+<div class="content-header">
+    <div class="container-fluid">
+        <div class="row mb-2">
+            <div class="col-sm-6">
+                <h1 class="m-0">Tableau de bord Transports</h1>
+            </div>
+            <div class="col-sm-6">
+                <ol class="breadcrumb float-sm-right">
+                    <li class="breadcrumb-item"><a href="{{ path('app_transport_index') }}">Transports</a></li>
+                    <li class="breadcrumb-item active">Dashboard</li>
+                </ol>
+            </div>
+        </div>
+    </div>
+</div>
+
+<section class="content">
+    <div class="container-fluid">
+
+        {# ── KPI cards ── #}
+        <div class="row">
+            <div class="col-lg-3 col-6">
+                <div class="small-box bg-info">
+                    <div class="inner">
+                        <h3>{{ stats.totalTransports is defined ? stats.totalTransports : 0 }}</h3>
+                        <p>Total transports</p>
+                    </div>
+                    <div class="icon"><i class="fas fa-bus"></i></div>
+                    <a href="{{ path('app_transport_index') }}" class="small-box-footer">
+                        Voir tous <i class="fas fa-arrow-circle-right"></i>
+                    </a>
+                </div>
+            </div>
+
+            <div class="col-lg-3 col-6">
+                <div class="small-box bg-success">
+                    <div class="inner">
+                        <h3>{{ stats.totalSchedules is defined ? stats.totalSchedules : 0 }}</h3>
+                        <p>Horaires programmés</p>
+                    </div>
+                    <div class="icon"><i class="fas fa-calendar-alt"></i></div>
+                    <a href="{{ path('app_transport_index') }}" class="small-box-footer">
+                        Détails <i class="fas fa-arrow-circle-right"></i>
+                    </a>
+                </div>
+            </div>
+
+            <div class="col-lg-3 col-6">
+                <div class="small-box bg-warning">
+                    <div class="inner">
+                        <h3>{{ stats.countByType is defined and stats.countByType ? stats.countByType|length : 0 }}</h3>
+                        <p>Types de transports</p>
+                    </div>
+                    <div class="icon"><i class="fas fa-layer-group"></i></div>
+                    <a href="#type-breakdown" class="small-box-footer">
+                        Répartition <i class="fas fa-arrow-circle-right"></i>
+                    </a>
+                </div>
+            </div>
+
+            <div class="col-lg-3 col-6">
+                <div class="small-box bg-danger">
+                    <div class="inner">
+                        <h3>{{ stats.popularRoutes is defined and stats.popularRoutes ? stats.popularRoutes|length : 0 }}</h3>
+                        <p>Routes populaires</p>
+                    </div>
+                    <div class="icon"><i class="fas fa-route"></i></div>
+                    <a href="#popular-routes" class="small-box-footer">
+                        Voir routes <i class="fas fa-arrow-circle-right"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <div class="row">
+
+            {# ── Count by type ── #}
+            <div class="col-md-4" id="type-breakdown">
+                <div class="card card-outline card-primary">
+                    <div class="card-header">
+                        <h3 class="card-title"><i class="fas fa-chart-pie mr-1"></i> Répartition par type</h3>
+                    </div>
+                    <div class="card-body p-0">
+                        {% if stats.countByType is defined and stats.countByType is not empty %}
+                        <table class="table table-sm mb-0">
+                            <thead class="thead-light">
+                                <tr><th>Type</th><th class="text-right">Nombre</th></tr>
+                            </thead>
+                            <tbody>
+                                {% for row in stats.countByType %}
+                                <tr>
+                                    <td>{{ row.type }}</td>
+                                    <td class="text-right">
+                                        <span class="badge badge-primary">{{ row.count }}</span>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                        {% else %}
+                            <p class="p-3 text-muted">Aucune donnée.</p>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            {# ── Avg price by type ── #}
+            <div class="col-md-4">
+                <div class="card card-outline card-success">
+                    <div class="card-header">
+                        <h3 class="card-title"><i class="fas fa-euro-sign mr-1"></i> Prix moyen par type</h3>
+                    </div>
+                    <div class="card-body p-0">
+                        {% if stats.avgPriceByType is defined and stats.avgPriceByType is not empty %}
+                        <table class="table table-sm mb-0">
+                            <thead class="thead-light">
+                                <tr><th>Type</th><th class="text-right">Prix moy.</th></tr>
+                            </thead>
+                            <tbody>
+                                {% for row in stats.avgPriceByType %}
+                                <tr>
+                                    <td>{{ row.type }}</td>
+                                    <td class="text-right text-success font-weight-bold">
+                                        {{ row.avg_price|number_format(2) }} €
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                        {% else %}
+                            <p class="p-3 text-muted">Aucune donnée.</p>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            {# ── Schedules by status ── #}
+            <div class="col-md-4">
+                <div class="card card-outline card-info">
+                    <div class="card-header">
+                        <h3 class="card-title"><i class="fas fa-clock mr-1"></i> Horaires par statut</h3>
+                    </div>
+                    <div class="card-body p-0">
+                        {% if stats.schedulesByStatus is defined and stats.schedulesByStatus is not empty %}
+                        <table class="table table-sm mb-0">
+                            <thead class="thead-light">
+                                <tr><th>Statut</th><th class="text-right">Nombre</th></tr>
+                            </thead>
+                            <tbody>
+                                {% set statusColors = {'scheduled':'success','delayed':'warning','cancelled':'danger','completed':'secondary'} %}
+                                {% for row in stats.schedulesByStatus %}
+                                <tr>
+                                    <td>
+                                        <span class="badge badge-{{ statusColors[row.status] is defined ? statusColors[row.status] : 'light' }}">
+                                            {{ row.status }}
+                                        </span>
+                                    </td>
+                                    <td class="text-right">{{ row.count }}</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                        {% else %}
+                            <p class="p-3 text-muted">Aucune donnée.</p>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        {# ── Popular routes + Quick actions ── #}
+        <div class="row">
+            <div class="col-md-8" id="popular-routes">
+                <div class="card card-outline card-warning">
+                    <div class="card-header">
+                        <h3 class="card-title"><i class="fas fa-fire mr-1"></i> Routes les plus populaires</h3>
+                    </div>
+                    <div class="card-body p-0">
+                        {% if stats.popularRoutes is defined and stats.popularRoutes is not empty %}
+                        <table class="table table-sm mb-0">
+                            <thead class="thead-light">
+                                <tr><th>Route</th><th class="text-right">Transports</th></tr>
+                            </thead>
+                            <tbody>
+                                {% for row in stats.popularRoutes %}
+                                <tr>
+                                    <td><i class="fas fa-route text-muted mr-1"></i>{{ row.route }}</td>
+                                    <td class="text-right">
+                                        <span class="badge badge-warning">{{ row.count }}</span>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                        {% else %}
+                            <p class="p-3 text-muted">Aucune donnée.</p>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="card card-outline card-secondary">
+                    <div class="card-header">
+                        <h3 class="card-title"><i class="fas fa-bolt mr-1"></i> Actions rapides</h3>
+                    </div>
+                    <div class="card-body">
+                        <a href="{{ path('app_transport_new') }}" class="btn btn-primary btn-block mb-2">
+                            <i class="fas fa-plus mr-1"></i> Ajouter un transport
+                        </a>
+                        <a href="{{ path('app_transport_export_csv') }}" class="btn btn-success btn-block mb-2">
+                            <i class="fas fa-file-csv mr-1"></i> Exporter CSV
+                        </a>
+                        <a href="{{ path('app_transport_export_pdf') }}" class="btn btn-danger btn-block mb-2">
+                            <i class="fas fa-file-pdf mr-1"></i> Exporter PDF
+                        </a>
+                        <a href="{{ path('app_transport_index') }}" class="btn btn-secondary btn-block">
+                            <i class="fas fa-list mr-1"></i> Voir la liste
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+    </div>
+</section>
+{% endblock %}

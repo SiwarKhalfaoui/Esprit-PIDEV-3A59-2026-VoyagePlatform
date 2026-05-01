@@ -6,7 +6,7 @@ use App\Entity\AccommodationReservation;
 use App\Repository\AccommodationRepository;
 use App\Repository\AccommodationReservationRepository;
 use App\Repository\RoomRepository;
-use App\Repository\VoucherCodeRepository;
+use App\Service\ReservationService;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
@@ -150,7 +150,7 @@ class ReservationController extends AbstractController
         Request $request,
         RoomRepository $roomRepo,
         EntityManagerInterface $em,
-        VoucherCodeRepository $voucherRepo // if you don't have vouchers, remove this argument + voucher part below
+        ReservationService $reservationService
     ): Response {
         $roomId   = (int) $request->request->get('room_id', 0);
         $checkIn  = (string) $request->request->get('check_in', '');
@@ -159,7 +159,7 @@ class ReservationController extends AbstractController
         if ($guests < 1) { $guests = 1; }
 
         $paymentMethod   = (string) $request->request->get('payment_method', AccommodationReservation::PAYMENT_CASH);
-        $guestPhone      = (string) $request->request->get('phone', ''); // twig field name = phone
+        $guestPhone      = (string) $request->request->get('phone', '');
         $specialRequests = (string) $request->request->get('special_requests', '');
         $voucherInput    = strtoupper(trim((string) $request->request->get('voucher_code', '')));
 
@@ -171,9 +171,7 @@ class ReservationController extends AbstractController
         try {
             $in  = new \DateTime($checkIn);
             $out = new \DateTime($checkOut);
-            if ($out <= $in) {
-                throw new \RuntimeException('Invalid date range');
-            }
+            $reservationService->validateDates($in, $out);
         } catch (\Throwable $e) {
             $this->addFlash('danger', 'Invalid dates.');
             return $this->redirectToRoute('reservation_confirm', [
@@ -184,51 +182,41 @@ class ReservationController extends AbstractController
             ]);
         }
 
-        // Nights computed (entity also computes via getNumberOfNights, but we need totalPrice now)
-        $nights = (int) $in->diff($out)->days;
-        if ($nights < 1) { $nights = 1; }
-
-        $total = (float) $room->getPrice() * $nights;
-
-        $r = new AccommodationReservation();
-        $user = $this->getUser();
-        if (!$user instanceof \App\Entity\User) {
-            throw $this->createAccessDeniedException();
-        }
-        $r->setUser($user);
-        $r->setRoom($room);
-        $r->setCheckInDate($in);
-        $r->setCheckOutDate($out);
-        $r->setNumberOfGuests($guests);
-        $r->setGuestPhone($guestPhone !== '' ? $guestPhone : null);
-        $r->setSpecialRequests($specialRequests !== '' ? $specialRequests : null);
-        $r->setPaymentMethod($paymentMethod);
-        $r->setTotalPrice((string) $total);
-        $r->setFinalPrice((string) $total);
-
-        // Voucher only if payment = voucher and code provided
-        if ($paymentMethod === AccommodationReservation::PAYMENT_VOUCHER && $voucherInput !== '') {
-            // Your entity expects VoucherCode object and applies discount
-            $voucher = $voucherRepo->findOneBy(['code' => $voucherInput]);
-            if ($voucher && $voucher->isValid()) {
-                $r->applyVoucher($voucher);
-                $r->setStatus(AccommodationReservation::STATUS_CONFIRMED);
-            } else {
-                $this->addFlash('warning', 'Invalid voucher code. Reservation will be pending (pay at property).');
-                $r->setPaymentMethod(AccommodationReservation::PAYMENT_CASH);
-                $r->setStatus(AccommodationReservation::STATUS_PENDING);
-                $r->setFinalPrice($r->getTotalPrice());
+        try {
+            $user = $this->getUser();
+            if (!$user instanceof \App\Entity\User) {
+                throw $this->createAccessDeniedException();
             }
-        } else {
-            $r->setStatus(AccommodationReservation::STATUS_PENDING);
+
+            $reservation = $reservationService->createReservation(
+                room: $room,
+                user: $user,
+                checkIn: $in,
+                checkOut: $out,
+                numberOfGuests: $guests,
+                paymentMethod: $paymentMethod,
+                guestPhone: $guestPhone ?: null,
+                specialRequests: $specialRequests ?: null,
+                voucherCode: $voucherInput ?: null
+            );
+
+            // Flash message for voucher outcome
+            if ($paymentMethod === AccommodationReservation::PAYMENT_VOUCHER) {
+                if ($reservation->getVoucherCode() === null) {
+                    $this->addFlash('warning', 'Invalid voucher code. Reservation will be pending (pay at property).');
+                }
+            }
+
+            return $this->redirectToRoute('reservation_success', ['id' => $reservation->getId()]);
+        } catch (\Throwable $e) {
+            $this->addFlash('danger', 'Could not create reservation: ' . $e->getMessage());
+            return $this->redirectToRoute('reservation_confirm', [
+                'roomId'    => $roomId,
+                'check_in'  => $checkIn,
+                'check_out' => $checkOut,
+                'guests'    => $guests,
+            ]);
         }
-
-        // reservationCode is auto-generated in PrePersist, no need to setReservationCode()
-
-        $em->persist($r);
-        $em->flush();
-
-        return $this->redirectToRoute('reservation_success', ['id' => $r->getId()]);
     }
 
     /* ==========================================================
@@ -319,7 +307,7 @@ class ReservationController extends AbstractController
     public function cancelReservation(
         int $id,
         AccommodationReservationRepository $reservationRepo,
-        EntityManagerInterface $em
+        ReservationService $reservationService
     ): Response {
         $reservation = $reservationRepo->find($id);
 
@@ -327,37 +315,13 @@ class ReservationController extends AbstractController
             throw $this->createNotFoundException('Reservation not found');
         }
 
-        if ($reservation->getStatus() === AccommodationReservation::STATUS_CANCELLED) {
-            $this->addFlash('warning', 'This reservation is already cancelled.');
-            return $this->redirectToRoute('reservation_my_list');
+        try {
+            $reservationService->cancelReservation($reservation);
+            $this->addFlash('success', 'Reservation cancelled successfully.');
+        } catch (\RuntimeException $e) {
+            $this->addFlash('danger', $e->getMessage());
         }
 
-        if ($reservation->getStatus() === AccommodationReservation::STATUS_COMPLETED) {
-            $this->addFlash('danger', 'Cannot cancel a completed reservation.');
-            return $this->redirectToRoute('reservation_my_list');
-        }
-
-        $checkInDate = $reservation->getCheckInDate();
-        $today = new \DateTime('today');
-        $daysUntilCheckIn = $today->diff($checkInDate)->days;
-
-        if ($checkInDate <= $today) {
-            $this->addFlash('danger', 'Cannot cancel a reservation that has already started or passed.');
-            return $this->redirectToRoute('reservation_my_list');
-        }
-
-        if ($daysUntilCheckIn < 10) {
-            $this->addFlash('danger', sprintf(
-                'Cancellation is only allowed up to 10 days before check-in. Your check-in is in %d days.',
-                $daysUntilCheckIn
-            ));
-            return $this->redirectToRoute('reservation_my_list');
-        }
-
-        $reservation->setStatus(AccommodationReservation::STATUS_CANCELLED);
-        $em->flush();
-
-        $this->addFlash('success', 'Reservation cancelled successfully.');
         return $this->redirectToRoute('reservation_my_list');
     }
 
@@ -368,7 +332,8 @@ class ReservationController extends AbstractController
     #[IsGranted('ROLE_USER')]
     public function viewReservation(
         int $id,
-        AccommodationReservationRepository $reservationRepo
+        AccommodationReservationRepository $reservationRepo,
+        ReservationService $reservationService
     ): Response {
         $reservation = $reservationRepo->find($id);
 
@@ -376,31 +341,12 @@ class ReservationController extends AbstractController
             throw $this->createNotFoundException('Reservation not found');
         }
 
-        $canCancel = false;
-        $cancelDeadline = null;
-        $refundInfo = null;
-
-        if (in_array($reservation->getStatus(), [
-            AccommodationReservation::STATUS_PENDING,
-            AccommodationReservation::STATUS_PAID,
-            AccommodationReservation::STATUS_CONFIRMED
-        ], true)) {
-            $checkInDate = $reservation->getCheckInDate();
-            $today = new \DateTime('today');
-            $daysUntilCheckIn = $today->diff($checkInDate)->days;
-
-            if ($checkInDate > $today && $daysUntilCheckIn >= 10) {
-                $canCancel = true;
-                $cancelDeadline = (clone $checkInDate)->modify('-10 days');
-                $refundInfo = ['percentage' => 70, 'amount' => ($reservation->getFinalPrice() * 0.7), 'isPaid' => true];
-            }
-        }
+        $cancellationInfo = $reservationService->getCancellationInfo($reservation);
 
         return $this->render('FrontOffice/reservation/view.html.twig', [
             'reservation' => $reservation,
-            'canCancel' => $canCancel,
-            'cancelDeadline' => $cancelDeadline,
-            'refundInfo' => $refundInfo,
+            'canCancel' => $cancellationInfo !== null,
+            'cancellationInfo' => $cancellationInfo,
             'nights' => $reservation->getNumberOfNights(),
         ]);
     }

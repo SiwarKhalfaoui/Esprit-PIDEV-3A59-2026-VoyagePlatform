@@ -60,12 +60,9 @@ security:
     - { path: ^/reset-password/, roles: PUBLIC_ACCESS }
     - { path: ^/connect/, roles: PUBLIC_ACCESS }
 
-    # ── GUIDE firewall ──────────────────────────────────────────────────
+    # ── GUIDE firewall - login/logout are public, rest requires ROLE_GUIDE ──
     - { path: ^/guide/login$, roles: PUBLIC_ACCESS }
     - { path: ^/guide/logout$, roles: PUBLIC_ACCESS }
-    - { path: ^/guide/dashboard$, roles: PUBLIC_ACCESS }
-    - { path: ^/guide/availability, roles: PUBLIC_ACCESS }
-    - { path: ^/guide/bookings, roles: PUBLIC_ACCESS }
     - { path: ^/guide, roles: ROLE_GUIDE }
 
     # ── TRANSPORT: BackOffice (/transport/) → ADMIN only ────────────────

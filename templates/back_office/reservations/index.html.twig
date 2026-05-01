@@ -161,7 +161,7 @@
                                 </td>
                                 <td>
                                     {% if r.user %}
-                                        {{ r.user.prenom ?? '' }} {{ r.user.nom ?? '' }}<br>
+                                        {{ r.user.firstName ?? '' }} {{ r.user.lastName ?? '' }}<br>
                                         <small class="text-muted">{{ r.user.email }}</small>
                                     {% else %}
                                         <span class="text-muted">—</span>
@@ -387,7 +387,7 @@ document.addEventListener('DOMContentLoaded', function() {
                         <td><code>${res.reservationCode}</code></td>
                         <td>
                             ${res.user ? `
-                                ${res.user.prenom || ''} ${res.user.nom || ''}<br>
+                                ${res.user.firstName || ''} ${res.user.lastName || ''}<br>
                                 <small class="text-muted">${res.user.email}</small>
                             ` : '<span class="text-muted">—</span>'}
                         </td>

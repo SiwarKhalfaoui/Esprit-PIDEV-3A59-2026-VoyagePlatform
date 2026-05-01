@@ -41,7 +41,7 @@
                         {% for user in users %}
                             <tr>
                                 <td>{{ user.id }}</td>
-                                <td>{{ user.nom }} {{ user.prenom }}</td>
+                                <td>{{ user.lastName }} {{ user.firstName }}</td>
                                 <td>{{ user.email }}</td>
                                 <td>
                                     {% if user.role == 'ROLE_ADMIN' %}

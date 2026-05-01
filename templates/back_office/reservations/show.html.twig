@@ -144,7 +144,7 @@
                     <div class="card-body">
                         {% if reservation.user %}
                             <p class="mb-1">
-                                <strong>{{ reservation.user.firstname ?? '' }} {{ reservation.user.lastname ?? '' }}</strong>
+                                <strong>{{ reservation.user.firstName ?? '' }} {{ reservation.user.lastName ?? '' }}</strong>
                             </p>
                             <p class="mb-1 text-muted">{{ reservation.user.email }}</p>
                             {% if reservation.user.tel is defined and reservation.user.tel %}

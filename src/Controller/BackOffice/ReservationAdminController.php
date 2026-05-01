@@ -37,14 +37,14 @@ class ReservationAdminController extends AbstractController
             ->leftJoin('r.user', 'u')
             ->addSelect('room', 'acc', 'dest', 'u');
 
-        // Search by reservation code or user email/name (FIXED: nom/prenom instead of lastname/firstname)
+        // Search by reservation code or user email/name
         if ($q) {
             $qb->andWhere(
                 $qb->expr()->orX(
                     $qb->expr()->like('r.reservationCode', ':q'),
                     $qb->expr()->like('u.email', ':q'),
-                    $qb->expr()->like('u.prenom', ':q'),
-                    $qb->expr()->like('u.nom', ':q'),
+                    $qb->expr()->like('u.firstName', ':q'),
+                    $qb->expr()->like('u.lastName', ':q'),
                     $qb->expr()->like('acc.name', ':q')
                 )
             )->setParameter('q', '%' . $q . '%');
@@ -112,13 +112,13 @@ class ReservationAdminController extends AbstractController
             ->leftJoin('r.user', 'u')
             ->addSelect('room', 'acc', 'dest', 'u');
 
-        // Search by reservation code, user info, or accommodation name (FIXED: nom/prenom)
+        // Search by reservation code, user info, or accommodation name
         $qb->andWhere(
             $qb->expr()->orX(
                 $qb->expr()->like('r.reservationCode', ':q'),
                 $qb->expr()->like('u.email', ':q'),
-                $qb->expr()->like('u.prenom', ':q'),
-                $qb->expr()->like('u.nom', ':q'),
+                $qb->expr()->like('u.firstName', ':q'),
+                $qb->expr()->like('u.lastName', ':q'),
                 $qb->expr()->like('acc.name', ':q')
             )
         )->setParameter('q', '%' . $query . '%');
@@ -146,9 +146,9 @@ class ReservationAdminController extends AbstractController
                 'user' => $user ? [
                     'id' => $user->getId(),
                     'email' => $user->getEmail(),
-                    'prenom' => $user->getPrenom(),
-                    'nom' => $user->getNom(),
-                    'fullName' => trim($user->getPrenom() . ' ' . $user->getNom()),
+                    'firstName' => $user->getFirstName(),
+                    'lastName' => $user->getLastName(),
+                    'fullName' => trim($user->getFirstName() . ' ' . $user->getLastName()),
                 ] : null,
                 'accommodation' => $accommodation ? [
                     'id' => $accommodation->getId(),

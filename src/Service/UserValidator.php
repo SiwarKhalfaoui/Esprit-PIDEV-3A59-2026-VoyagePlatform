@@ -15,7 +15,7 @@ class UserValidator
 {
     public function validate(User $user): bool
     {
-        if (empty(trim((string) $user->getNom()))) {
+        if (empty(trim((string) $user->getLastName()))) {
             throw new \InvalidArgumentException('Le nom est obligatoire');
         }
 

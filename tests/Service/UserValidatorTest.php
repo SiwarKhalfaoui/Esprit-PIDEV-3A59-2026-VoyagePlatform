@@ -19,8 +19,8 @@ class UserValidatorTest extends TestCase
     public function testValidUser(): void
     {
         $user = new User();
-        $user->setNom('Dupont');
-        $user->setPrenom('Jean');
+        $user->setLastName('Dupont');
+        $user->setFirstName('Jean');
         $user->setEmail('jean.dupont@gmail.com');
         $user->setPassword('MotDePasse123');
 
@@ -34,8 +34,8 @@ class UserValidatorTest extends TestCase
         $this->expectExceptionMessage('Le nom est obligatoire');
 
         $user = new User();
-        $user->setNom('');
-        $user->setPrenom('Jean');
+        $user->setLastName('');
+        $user->setFirstName('Jean');
         $user->setEmail('test@gmail.com');
         $user->setPassword('MotDePasse123');
 
@@ -49,8 +49,8 @@ class UserValidatorTest extends TestCase
         $this->expectExceptionMessage('L\'email est invalide');
 
         $user = new User();
-        $user->setNom('Test');
-        $user->setPrenom('User');
+        $user->setLastName('Test');
+        $user->setFirstName('User');
         $user->setEmail('email_invalide');
         $user->setPassword('MotDePasse123');
 
@@ -64,8 +64,8 @@ class UserValidatorTest extends TestCase
         $this->expectExceptionMessage('Le mot de passe doit contenir au moins 6 caractères');
 
         $user = new User();
-        $user->setNom('Test');
-        $user->setPrenom('User');
+        $user->setLastName('Test');
+        $user->setFirstName('User');
         $user->setEmail('test@gmail.com');
         $user->setPassword('12345');
 

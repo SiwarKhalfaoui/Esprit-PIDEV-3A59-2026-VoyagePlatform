@@ -21,8 +21,8 @@ class UserType extends AbstractType
                 'label' => 'Mot de passe',
                 'attr' => ['autocomplete' => 'new-password'],
             ])
-            ->add('nom')
-            ->add('prenom')
+            ->add('lastName')
+            ->add('firstName')
             ->add('tel')
             ->add('role', ChoiceType::class, [
                 'label' => 'Rôle',

@@ -10,8 +10,7 @@
         <h2 class="text-success">Reservation Confirmed!</h2>
         <p class="text-muted">
           Thank you,
-          {# ✅ Fixed: User entity uses prenom/nom, not firstname #}
-          <strong>{{ app.user.prenom is defined ? app.user.prenom : app.user.email }}</strong>.
+          <strong>{{ app.user.firstName is defined ? app.user.firstName : app.user.email }}</strong>.
         </p>
       </div>
 

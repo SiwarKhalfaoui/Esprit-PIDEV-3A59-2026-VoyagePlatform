@@ -46,7 +46,7 @@ class ForgotPasswordController extends AbstractController
                 $fromEmail   = $this->getParameter('mailer_from');
                 $fromAddress = new Address($fromEmail, 'VoyagePlatform');
 
-                $displayName = trim(($user->getPrenom() ?? '') . ' ' . ($user->getNom() ?? '')) ?: $user->getEmail();
+                $displayName = trim(($user->getFirstName() ?? '') . ' ' . ($user->getLastName() ?? '')) ?: $user->getEmail();
                 $emailMessage = (new TemplatedEmail())
                     ->from($fromAddress)
                     ->to(new Address($user->getEmail(), $displayName))

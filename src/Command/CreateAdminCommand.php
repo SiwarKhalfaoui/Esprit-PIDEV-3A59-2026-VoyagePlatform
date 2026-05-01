@@ -61,8 +61,8 @@ class CreateAdminCommand extends Command
         // Create new user
         $user = new User();
         $user->setEmail($email);
-        $user->setPrenom($firstname);
-        $user->setNom($lastname);
+        $user->setFirstName($firstname);
+        $user->setLastName($lastname);
         $user->setRoles(['ROLE_ADMIN']);
         $user->setIsVerified(true);
 

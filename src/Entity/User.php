@@ -37,21 +37,18 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     private ?string $password = null;
 
     #[ORM\Column(length: 50)]
-    #[Assert\NotBlank(message: "Le nom est obligatoire")]
-    private ?string $nom = null;
+    #[Assert\NotBlank(message: "Last name is required")]
+    private ?string $lastName = null;
 
     #[ORM\Column(length: 50)]
-    #[Assert\NotBlank(message: "Le prénom est obligatoire")]
-    private ?string $prenom = null;
+    #[Assert\NotBlank(message: "First name is required")]
+    private ?string $firstName = null;
 
     #[ORM\Column(length: 20, nullable: true)]
     private ?string $tel = null;
 
     #[ORM\Column(length: 100, nullable: true)]
     private ?string $googleId = null;
-
-    #[ORM\Column(length: 100, nullable: true)]
-    private ?string $facebookId = null;
 
     #[ORM\Column]
     private bool $isVerified = false;
@@ -122,16 +119,14 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     public function getPassword(): ?string { return $this->password; }
     public function setPassword(#[\SensitiveParameter] string $password): static { $this->password = $password; return $this; }
     public function eraseCredentials(): void {}
-    public function getNom(): ?string { return $this->nom; }
-    public function setNom(string $nom): static { $this->nom = $nom; return $this; }
-    public function getPrenom(): ?string { return $this->prenom; }
-    public function setPrenom(string $prenom): static { $this->prenom = $prenom; return $this; }
+    public function getLastName(): ?string { return $this->lastName; }
+    public function setLastName(string $lastName): static { $this->lastName = $lastName; return $this; }
+    public function getFirstName(): ?string { return $this->firstName; }
+    public function setFirstName(string $firstName): static { $this->firstName = $firstName; return $this; }
     public function getTel(): ?string { return $this->tel; }
     public function setTel(?string $tel): static { $this->tel = $tel; return $this; }
     public function getGoogleId(): ?string { return $this->googleId; }
     public function setGoogleId(?string $googleId): static { $this->googleId = $googleId; return $this; }
-    public function getFacebookId(): ?string { return $this->facebookId; }
-    public function setFacebookId(?string $facebookId): static { $this->facebookId = $facebookId; return $this; }
 
     // --- MAGIE POUR LE FORMULAIRE (RÔLE UNIQUE) ---
 

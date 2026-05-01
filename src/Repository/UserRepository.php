@@ -44,7 +44,7 @@ class UserRepository extends ServiceEntityRepository
     public function findBySearch(string $search)
     {
         return $this->createQueryBuilder('u')
-            ->where('u.nom LIKE :val OR u.prenom LIKE :val OR u.email LIKE :val')
+            ->where('u.lastName LIKE :val OR u.firstName LIKE :val OR u.email LIKE :val')
             ->setParameter('val', '%'.$search.'%')
             ->getQuery()
             ->getResult();
@@ -55,7 +55,7 @@ class UserRepository extends ServiceEntityRepository
         $order = strtoupper($order) === 'DESC' ? 'DESC' : 'ASC';
 
         return $this->createQueryBuilder('u')
-            ->orderBy('u.nom', $order)
+            ->orderBy('u.lastName', $order)
             ->getQuery()
             ->getResult();
     }

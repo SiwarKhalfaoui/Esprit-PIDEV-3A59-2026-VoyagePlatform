@@ -21,8 +21,8 @@ class RegistrationFormType extends AbstractType
     public function buildForm(FormBuilderInterface $builder, array $options): void
     {
         $builder
-            ->add('nom', TextType::class, ['attr' => ['class' => 'form-control']])
-            ->add('prenom', TextType::class, ['attr' => ['class' => 'form-control']])
+            ->add('lastName', TextType::class, ['attr' => ['class' => 'form-control']])
+            ->add('firstName', TextType::class, ['attr' => ['class' => 'form-control']])
             ->add('tel', TextType::class, ['attr' => ['class' => 'form-control']])
             ->add('email', EmailType::class, ['attr' => ['class' => 'form-control']])
             ->add('recaptcha', EWZRecaptchaV3Type::class, [

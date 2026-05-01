@@ -56,8 +56,8 @@ class UserSummaryAiService
     {
         $prompt = sprintf(
             "En une seule phrase courte (max 15 mots), résume ce profil utilisateur pour un administrateur : %s %s, email %s, rôles : %s. Réponds uniquement par la phrase, sans préambule.",
-            $user->getPrenom(),
-            $user->getNom(),
+            $user->getFirstName(),
+            $user->getLastName(),
             $user->getEmail(),
             implode(', ', $user->getRoles())
         );

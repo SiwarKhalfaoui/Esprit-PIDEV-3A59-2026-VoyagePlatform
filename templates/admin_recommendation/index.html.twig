@@ -192,7 +192,7 @@
                         <h3>
                             {% set uniqueUsers = [] %}
                             {% for rec in recommendations %}
-                                {% if rec.user.id not in uniqueUsers %}
+                                {% if rec.user and rec.user.id not in uniqueUsers %}
                                     {% set uniqueUsers = uniqueUsers|merge([rec.user.id]) %}
                                 {% endif %}
                             {% endfor %}
@@ -253,7 +253,7 @@
                         <div class="mb-3 p-2 bg-light rounded">
                             <i class='bx bx-user text-info'></i>
                             <strong>Utilisateur:</strong>
-                            <small class="d-block text-muted">{{ rec.user.email }}</small>
+                            <small class="d-block text-muted">{{ rec.user ? rec.user.email : 'Utilisateur inconnu' }}</small>
                         </div>
 
                         <!-- Reason -->

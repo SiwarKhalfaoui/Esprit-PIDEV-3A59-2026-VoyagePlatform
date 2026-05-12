@@ -110,7 +110,7 @@
                   <div class="recommendation-meta">
                     <div class="meta-item">
                       <i class="icon-user"></i>
-                      <small>{{ rec.user.email }}</small>
+                      <small>{{ rec.user ? rec.user.email : 'Anonymous' }}</small>
                     </div>
                     <div class="meta-item">
                       <i class="icon-lightbulb-o"></i>

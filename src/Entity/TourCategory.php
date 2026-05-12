@@ -64,6 +64,30 @@ class TourCategory
         return $this;
     }
 
+    public function getMinPrice(): ?string
+    {
+        return $this->minPrice;
+    }
+
+    public function setMinPrice(string $minPrice): static
+    {
+        $this->minPrice = $minPrice;
+
+        return $this;
+    }
+
+    public function getMaxPrice(): ?string
+    {
+        return $this->maxPrice;
+    }
+
+    public function setMaxPrice(string $maxPrice): static
+    {
+        $this->maxPrice = $maxPrice;
+
+        return $this;
+    }
+
     /**
      * @return Collection<int, Tour>
      */

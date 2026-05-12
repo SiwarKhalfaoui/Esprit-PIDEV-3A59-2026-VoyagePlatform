@@ -1,5 +1,11 @@
 {{ form_start(form, {'attr': {'enctype': 'multipart/form-data'}}) }}
 
+{% if form.vars.errors|length > 0 %}
+<div class="alert alert-danger mb-4">
+    {{ form_errors(form) }}
+</div>
+{% endif %}
+
 <style>
 /* ===== SaaS Style ===== */
 
@@ -83,11 +89,13 @@
             <div class="col-md-6 mb-3">
                 {{ form_label(form.title) }}
                 {{ form_widget(form.title, {'attr': {'class': 'form-control', 'placeholder': 'Tour title'}}) }}
+                {{ form_errors(form.title) }}
             </div>
 
             <div class="col-md-6 mb-3">
                 {{ form_label(form.location) }}
                 {{ form_widget(form.location, {'attr': {'class': 'form-control', 'placeholder': 'Tunis, Tunisia'}}) }}
+                {{ form_errors(form.location) }}
             </div>
         </div>
 
@@ -100,11 +108,13 @@
             <div class="col-md-4 mb-3">
                 {{ form_label(form.price) }}
                 {{ form_widget(form.price, {'attr': {'class': 'form-control'}}) }}
+                {{ form_errors(form.price) }}
             </div>
 
             <div class="col-md-4 mb-3">
                 {{ form_label(form.duration) }}
                 {{ form_widget(form.duration, {'attr': {'class': 'form-control'}}) }}
+                {{ form_errors(form.duration) }}
             </div>
 <div class="col-md-4 d-flex align-items-center">
     <div class="form-check form-switch">
@@ -127,11 +137,13 @@
             <div class="col-md-6 mb-3">
                 {{ form_label(form.guide) }}
                 {{ form_widget(form.guide, {'attr': {'class': 'form-control'}}) }}
+                {{ form_errors(form.guide) }}
             </div>
 
             <div class="col-md-6 mb-3">
                 {{ form_label(form.category) }}
                 {{ form_widget(form.category, {'attr': {'class': 'form-control'}}) }}
+                {{ form_errors(form.category) }}
             </div>
         </div>
 

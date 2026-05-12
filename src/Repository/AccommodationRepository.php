@@ -42,12 +42,12 @@ class AccommodationRepository extends ServiceEntityRepository
     public function findNearLocation(float $lat, float $lng, float $radiusKm): array
     {
         $conn = $this->getEntityManager()->getConnection();
-        
+
         $sql = '
-            SELECT a.*, 
+            SELECT a.id,
                 (6371 * acos(
-                    cos(radians(:lat)) * cos(radians(a.latitude)) * 
-                    cos(radians(a.longitude) - radians(:lng)) + 
+                    cos(radians(:lat)) * cos(radians(a.latitude)) *
+                    cos(radians(a.longitude) - radians(:lng)) +
                     sin(radians(:lat)) * sin(radians(a.latitude))
                 )) AS distance
             FROM accommodation a
@@ -55,22 +55,19 @@ class AccommodationRepository extends ServiceEntityRepository
             HAVING distance < :radius
             ORDER BY distance
         ';
-        
-        $stmt = $conn->prepare($sql);
-        $stmt = $conn->prepare($sql);
 
+        $stmt = $conn->prepare($sql);
         $stmt->bindValue('lat', $lat);
         $stmt->bindValue('lng', $lng);
         $stmt->bindValue('radius', $radiusKm);
 
-        $result = $stmt->executeQuery();
-        $rows = $result->fetchAllAssociative();        
-        $ids = array_column($result->fetchAllAssociative(), 'id');
-        
+        $rows = $stmt->executeQuery()->fetchAllAssociative();
+        $ids  = array_column($rows, 'id');
+
         if (empty($ids)) {
             return [];
         }
-        
+
         return $this->createQueryBuilder('a')
             ->where('a.id IN (:ids)')
             ->setParameter('ids', $ids)

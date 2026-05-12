@@ -4,7 +4,8 @@
 
 {% block body %}
 
-<div class="hero-wrap js-fullheight" style="background-image: url('{{ asset('FrontOffice/images/bg_5.jpg') }}');">
+<div class="hero-wrap js-fullheight"
+     style="background-image: url('{{ asset('FrontOffice/images/bg_5.jpg') }}');">
   <div class="overlay"></div>
   <div class="container">
     <div class="row no-gutters slider-text js-fullheight align-items-center justify-content-center">
@@ -22,34 +23,37 @@
 <section class="ftco-section ftco-degree-bg">
   <div class="container">
     <div class="row">
-      
-      <!-- Left: Reservation Info -->
+
       <div class="col-lg-8">
         <div class="card shadow-sm mb-4">
           <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
-            <h5 class="mb-0"><i class="icon-ticket"></i> {{ reservation.reservationCode }}</h5>
+            <h5 class="mb-0">{{ reservation.reservationCode }}</h5>
             <span class="badge badge-light badge-lg">{{ reservation.status|capitalize }}</span>
           </div>
           <div class="card-body">
-            
-            <!-- Accommodation Info -->
-            {% set acc = reservation.room.accommodation %}
+
+            {% set acc  = reservation.room.accommodation %}
             {% set room = reservation.room %}
+
             <div class="row mb-4">
               <div class="col-md-4">
-                {% set accImage = acc.imageName ? vich_uploader_asset(acc, 'imageFile') : asset('FrontOffice/images/hotel-1.jpg') %}
+                {% set accImage = acc.imageName
+                  ? vich_uploader_asset(acc, 'imageFile')
+                  : asset('FrontOffice/images/hotel-1.jpg')
+                %}
                 <img src="{{ accImage }}" class="img-fluid rounded" alt="{{ acc.name }}">
               </div>
               <div class="col-md-8">
                 <h4>{{ acc.name }}</h4>
-                <p class="text-muted"><i class="icon-map-o"></i> {{ acc.address }}, {{ acc.destination.name }}</p>
+                <p class="text-muted">
+                  {{ acc.address }}{% if acc.destination %}, {{ acc.destination.name }}{% endif %}
+                </p>
                 <p><span class="badge badge-info">{{ acc.type }}</span></p>
               </div>
             </div>
 
             <hr>
 
-            <!-- Dates & Guests -->
             <div class="row text-center mb-4">
               <div class="col-md-3">
                 <small class="text-muted d-block">Check-in</small>
@@ -71,9 +75,11 @@
 
             <hr>
 
-            <!-- Room Details -->
+            {# ✅ Fixed: roomnumber (lowercase) — Room entity has getRoomnumber() #}
+            {# ✅ Fixed: removed room.type — Room entity has no type field #}
             <h6>Room Details</h6>
-            <p>Room {{ room.roomNumber ?? room.id }} - {{ room.type ?? 'Standard' }}</p>
+            <p>Room {{ room.roomnumber }} — Capacity: {{ room.capacity }} person{{ room.capacity != 1 ? 's' : '' }}</p>
+
             {% if reservation.specialRequests %}
               <div class="alert alert-info">
                 <small><strong>Special Requests:</strong> {{ reservation.specialRequests }}</small>
@@ -82,7 +88,6 @@
 
             <hr>
 
-            <!-- Payment Breakdown -->
             <h6>Payment Details</h6>
             <table class="table table-borderless">
               <tr>
@@ -100,12 +105,16 @@
               {% if reservation.voucherCode %}
                 <tr class="text-success">
                   <td>Voucher Discount ({{ reservation.voucherCode.code }}):</td>
-                  <td class="text-right">-{{ (reservation.totalPrice - reservation.finalPrice)|number_format(2) }}€</td>
+                  <td class="text-right">
+                    -{{ (reservation.totalPrice - reservation.finalPrice)|number_format(2) }}€
+                  </td>
                 </tr>
               {% endif %}
               <tr class="h5">
                 <td><strong>Final Price:</strong></td>
-                <td class="text-right text-primary"><strong>{{ reservation.finalPrice|number_format(2) }}€</strong></td>
+                <td class="text-right text-primary">
+                  <strong>{{ reservation.finalPrice|number_format(2) }}€</strong>
+                </td>
               </tr>
               <tr>
                 <td>Payment Method:</td>
@@ -117,41 +126,43 @@
         </div>
       </div>
 
-      <!-- Right: Actions & Info -->
       <div class="col-lg-4">
-        
-        <!-- Cancellation Card -->
+
         {% if canCancel %}
           <div class="card shadow-sm mb-4 border-warning">
             <div class="card-header bg-warning">
-              <h5 class="mb-0"><i class="icon-info-circle"></i> Cancellation Available</h5>
+              <h5 class="mb-0">Cancellation Available</h5>
             </div>
             <div class="card-body">
-              <p>You can cancel this reservation until:</p>
+              <p>You can cancel until:</p>
               <strong class="h5 text-danger">{{ cancelDeadline|date('d M Y') }}</strong>
-              <p class="text-muted small mt-2">({{ date(cancelDeadline).diff(date('now')).days }} days left)</p>
-              
+
               <hr>
-              
-              {% if refundInfo.isPaid %}
+
+              {% if refundInfo is defined and refundInfo.isPaid %}
                 <div class="alert alert-info">
                   <h6>Refund Information:</h6>
-                  <p class="mb-1">Refund amount: <strong>{{ refundInfo.amount|number_format(2) }}€</strong> ({{ refundInfo.percentage }}%)</p>
-                  <small class="text-muted">Cancellation fee: {{ (reservation.finalPrice - refundInfo.amount)|number_format(2) }}€ (30%)</small>
+                  <p class="mb-1">
+                    Refund: <strong>{{ refundInfo.amount|number_format(2) }}€</strong>
+                    ({{ refundInfo.percentage }}%)
+                  </p>
+                  <small class="text-muted">
+                    Fee: {{ (reservation.finalPrice - refundInfo.amount)|number_format(2) }}€ (30%)
+                  </small>
                 </div>
               {% else %}
                 <div class="alert alert-success">
-                  <p class="mb-0"><i class="icon-check"></i> Free cancellation - no charges made</p>
+                  <p class="mb-0">Free cancellation — no charges made</p>
                 </div>
               {% endif %}
 
-              <button type="button" class="btn btn-danger btn-block" data-toggle="modal" data-target="#cancelModal">
-                <i class="icon-times"></i> Cancel Reservation
+              <button type="button" class="btn btn-danger btn-block"
+                      data-toggle="modal" data-target="#cancelModal">
+                Cancel Reservation
               </button>
             </div>
           </div>
 
-          <!-- Cancel Modal -->
           <div class="modal fade" id="cancelModal" tabindex="-1">
             <div class="modal-dialog">
               <div class="modal-content">
@@ -161,16 +172,20 @@
                 </div>
                 <div class="modal-body">
                   <p>Are you sure you want to cancel?</p>
-                  {% if refundInfo.isPaid %}
+                  {% if refundInfo is defined and refundInfo.isPaid %}
                     <div class="alert alert-warning">
-                      <p class="mb-0">You will receive {{ refundInfo.amount|number_format(2) }}€ refund (70%)</p>
+                      <p class="mb-0">
+                        You will receive {{ refundInfo.amount|number_format(2) }}€ refund (70%)
+                      </p>
                     </div>
                   {% endif %}
                 </div>
                 <div class="modal-footer">
                   <button type="button" class="btn btn-secondary" data-dismiss="modal">Keep</button>
-                  <form method="post" action="{{ path('reservation_cancel', {id: reservation.id}) }}">
-                    <input type="hidden" name="_token" value="{{ csrf_token('cancel' ~ reservation.id) }}">
+                  <form method="post"
+                        action="{{ path('reservation_cancel', {id: reservation.id}) }}">
+                    <input type="hidden" name="_token"
+                           value="{{ csrf_token('cancel' ~ reservation.id) }}">
                     <button type="submit" class="btn btn-danger">Cancel Reservation</button>
                   </form>
                 </div>
@@ -181,47 +196,30 @@
         {% elseif reservation.status == 'cancelled' %}
           <div class="card shadow-sm mb-4 border-danger">
             <div class="card-header bg-danger text-white">
-              <h5 class="mb-0"><i class="icon-times-circle"></i> Cancelled</h5>
+              <h5 class="mb-0">Cancelled</h5>
             </div>
             <div class="card-body">
               <p>This reservation was cancelled on {{ reservation.updatedAt|date('d M Y') }}.</p>
-              {% if reservation.paymentMethod != 'cash' %}
-                <p class="text-muted small">Refund processed within 5-10 business days.</p>
-              {% endif %}
-            </div>
-          </div>
-        {% elseif reservation.checkInDate < date('today') %}
-          <div class="card shadow-sm mb-4 border-secondary">
-            <div class="card-header bg-secondary text-white">
-              <h5 class="mb-0"><i class="icon-check-circle"></i> Completed</h5>
-            </div>
-            <div class="card-body">
-              <p>This stay has been completed. We hope you enjoyed your visit!</p>
-              <a href="#" class="btn btn-outline-primary btn-block disabled">Leave Review (Coming Soon)</a>
             </div>
           </div>
         {% else %}
           <div class="card shadow-sm mb-4 border-info">
             <div class="card-header bg-info text-white">
-              <h5 class="mb-0"><i class="icon-lock"></i> Cancellation Locked</h5>
+              <h5 class="mb-0">Cancellation Locked</h5>
             </div>
             <div class="card-body">
               <p>Cancellation is only available up to 10 days before check-in.</p>
-              <p class="text-muted small">Contact support for special circumstances.</p>
             </div>
           </div>
         {% endif %}
 
-        <!-- Help Card -->
         <div class="card shadow-sm">
-          <div class="card-header">
-            <h6 class="mb-0"><i class="icon-question-circle"></i> Need Help?</h6>
-          </div>
+          <div class="card-header"><h6 class="mb-0">Need Help?</h6></div>
           <div class="card-body">
             <ul class="list-unstyled mb-0">
-              <li class="mb-2"><i class="icon-phone text-primary"></i> +1 234 567 890</li>
-              <li class="mb-2"><i class="icon-envelope text-primary"></i> support@example.com</li>
-              <li><i class="icon-clock-o text-primary"></i> 24/7 Support</li>
+              <li class="mb-2">+216 XX XXX XXX</li>
+              <li class="mb-2">support@voyageplatform.com</li>
+              <li>24/7 Support</li>
             </ul>
           </div>
         </div>

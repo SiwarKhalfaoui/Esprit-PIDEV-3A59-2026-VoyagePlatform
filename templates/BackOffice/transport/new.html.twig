@@ -1,75 +1,266 @@
 {% extends 'base_admin.html.twig' %}
-{% block title %}Nouvelle réservation{% endblock %}
+
+{% block title %}Nouveau transport{% endblock %}
 
 {% block body %}
 <div class="content-header">
-  <div class="container-fluid">
-    <h1 class="m-0">Créer une réservation</h1>
-  </div>
+    <div class="container-fluid">
+        <div class="row mb-2">
+            <div class="col-sm-6">
+                <h1 class="m-0">Nouveau transport</h1>
+            </div>
+            <div class="col-sm-6">
+                <ol class="breadcrumb float-sm-right">
+                    <li class="breadcrumb-item"><a href="{{ path('app_transport_index') }}">Transports</a></li>
+                    <li class="breadcrumb-item active">Nouveau</li>
+                </ol>
+            </div>
+        </div>
+    </div>
 </div>
 
 <section class="content">
-  <div class="container-fluid">
+    <div class="container-fluid">
+        <div class="row justify-content-center">
+            <div class="col-md-10">
+                <div class="card card-primary card-outline">
+                    <div class="card-header">
+                        <h3 class="card-title">
+                            <i class="fas fa-plus mr-1"></i> Formulaire de création
+                        </h3>
+                    </div>
+                    <div class="card-body">
 
-    <div class="card card-primary">
-      <div class="card-header">
-        <h3 class="card-title"><i class="fas fa-plus"></i> Formulaire</h3>
-      </div>
+                        {{ form_start(form, {
+                            attr: {
+                                novalidate: 'novalidate',
+                                enctype: 'multipart/form-data',
+                                id: 'transport-form'
+                            }
+                        }) }}
+                        {{ form_errors(form) }}
 
-      <div class="card-body">
+                        {# ── Basic info ── #}
+                        <h5 class="text-primary border-bottom pb-2 mb-3">
+                            <i class="fas fa-info-circle mr-1"></i> Informations générales
+                        </h5>
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    {{ form_label(form.type) }}
+                                    {{ form_widget(form.type, {attr: {class: 'form-control'}}) }}
+                                    {{ form_errors(form.type) }}
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    {{ form_label(form.companyName) }}
+                                    {{ form_widget(form.companyName, {attr: {class: 'form-control'}}) }}
+                                    {{ form_errors(form.companyName) }}
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    {{ form_label(form.departureCity) }}
+                                    {{ form_widget(form.departureCity, {attr: {class: 'form-control'}}) }}
+                                    {{ form_errors(form.departureCity) }}
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    {{ form_label(form.arrivalCity) }}
+                                    {{ form_widget(form.arrivalCity, {attr: {class: 'form-control'}}) }}
+                                    {{ form_errors(form.arrivalCity) }}
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="form-group">
+                                    {{ form_label(form.price) }}
+                                    {{ form_widget(form.price, {attr: {class: 'form-control'}}) }}
+                                    {{ form_errors(form.price) }}
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="form-group">
+                                    {{ form_label(form.durationMinutes) }}
+                                    {{ form_widget(form.durationMinutes, {attr: {class: 'form-control'}}) }}
+                                    {{ form_errors(form.durationMinutes) }}
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="form-group">
+                                    {{ form_label(form.availableSeats) }}
+                                    {{ form_widget(form.availableSeats, {attr: {class: 'form-control'}}) }}
+                                    {{ form_errors(form.availableSeats) }}
+                                </div>
+                            </div>
+                            <div class="col-md-12">
+                                <div class="form-group">
+                                    {{ form_label(form.description) }}
+                                    {{ form_widget(form.description, {attr: {class: 'form-control', rows: 4}}) }}
+                                    {{ form_errors(form.description) }}
+                                </div>
+                            </div>
+                        </div>
 
-        <!-- Résumé global d'erreurs côté client (JS) -->
-        <div id="formSummary" class="alert alert-danger" hidden>
-          <strong>Veuillez corriger les erreurs suivantes :</strong>
-          <ul id="summaryList" class="mb-0"></ul>
+                        {# ── Amenities ── #}
+                        <h5 class="text-primary border-bottom pb-2 mb-3 mt-3">
+                            <i class="fas fa-concierge-bell mr-1"></i> Services inclus
+                        </h5>
+                        <div class="form-group">
+                            {{ form_widget(form.amenities) }}
+                            {{ form_errors(form.amenities) }}
+                        </div>
+
+                        {# ── Image ── #}
+                        <h5 class="text-primary border-bottom pb-2 mb-3 mt-3">
+                            <i class="fas fa-image mr-1"></i> Image
+                        </h5>
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    {{ form_label(form.imageFile) }}
+                                    {{ form_widget(form.imageFile) }}
+                                    {{ form_errors(form.imageFile) }}
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    {{ form_label(form.imageUrl) }}
+                                    {{ form_widget(form.imageUrl, {attr: {class: 'form-control'}}) }}
+                                    {{ form_errors(form.imageUrl) }}
+                                </div>
+                            </div>
+                        </div>
+
+                        {# ── Schedules ── #}
+                        <h5 class="text-primary border-bottom pb-2 mb-3 mt-3">
+                            <i class="fas fa-calendar-alt mr-1"></i> Horaires
+                        </h5>
+
+                        <div id="schedules-wrapper"
+                             data-prototype="{{ form_widget(form.schedules.vars.prototype)|e('html_attr') }}"
+                             data-index="{{ form.schedules|length }}">
+
+                            {% for scheduleForm in form.schedules %}
+                            <div class="schedule-item card card-secondary mb-3">
+                                <div class="card-header d-flex justify-content-between align-items-center py-2">
+                                    <span><i class="fas fa-clock mr-1"></i> Horaire</span>
+                                    <button type="button" class="btn btn-sm btn-danger remove-schedule">
+                                        <i class="fas fa-times"></i> Supprimer
+                                    </button>
+                                </div>
+                                <div class="card-body">
+                                    <div class="row">
+                                        <div class="col-md-3">
+                                            <div class="form-group">
+                                                {{ form_label(scheduleForm.departureDate) }}
+                                                {{ form_widget(scheduleForm.departureDate, {attr: {class: 'form-control'}}) }}
+                                                {{ form_errors(scheduleForm.departureDate) }}
+                                            </div>
+                                        </div>
+                                        <div class="col-md-3">
+                                            <div class="form-group">
+                                                {{ form_label(scheduleForm.departureTime) }}
+                                                {{ form_widget(scheduleForm.departureTime, {attr: {class: 'form-control'}}) }}
+                                                {{ form_errors(scheduleForm.departureTime) }}
+                                            </div>
+                                        </div>
+                                        <div class="col-md-3">
+                                            <div class="form-group">
+                                                {{ form_label(scheduleForm.arrivalTime) }}
+                                                {{ form_widget(scheduleForm.arrivalTime, {attr: {class: 'form-control'}}) }}
+                                                {{ form_errors(scheduleForm.arrivalTime) }}
+                                            </div>
+                                        </div>
+                                        <div class="col-md-2">
+                                            <div class="form-group">
+                                                {{ form_label(scheduleForm.availableSeats) }}
+                                                {{ form_widget(scheduleForm.availableSeats, {attr: {class: 'form-control'}}) }}
+                                                {{ form_errors(scheduleForm.availableSeats) }}
+                                            </div>
+                                        </div>
+                                        <div class="col-md-2">
+                                            <div class="form-group">
+                                                {{ form_label(scheduleForm.status) }}
+                                                {{ form_widget(scheduleForm.status, {attr: {class: 'form-control'}}) }}
+                                                {{ form_errors(scheduleForm.status) }}
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+
+                        <button type="button" id="add-schedule" class="btn btn-outline-secondary mb-4">
+                            <i class="fas fa-plus mr-1"></i> Ajouter un horaire
+                        </button>
+
+                        {# ── Submit ── #}
+                        <div class="form-group mt-3">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-save mr-1"></i> Créer le transport
+                            </button>
+                            <a href="{{ path('app_transport_index') }}" class="btn btn-secondary ml-2">
+                                <i class="fas fa-times mr-1"></i> Annuler
+                            </a>
+                        </div>
+
+                        {{ form_end(form) }}
+                    </div>
+                </div>
+            </div>
         </div>
-
-        {{ form_start(form, { attr: { id: 'reservationForm', novalidate: 'novalidate' } }) }}
-
-          <!-- TRIP -->
-          <div class="field form-group mb-3" data-field="trip">
-            {{ form_label(form.trip) }}
-            <div class="input-wrap">
-              {{ form_widget(form.trip, { attr: { class: 'form-select', 'data-field': 'trip' } }) }}
-            </div>
-            <div class="invalid-feedback d-block error"></div>
-            <div class="text-danger small">{{ form_errors(form.trip) }}</div>
-          </div>
-
-          <!-- NB PERSONS -->
-          <div class="field form-group mb-3" data-field="nbPersons">
-            {{ form_label(form.nbPersons) }}
-            <div class="input-wrap">
-              {{ form_widget(form.nbPersons, {
-                attr: {
-                  class: 'form-control',
-                  min: 1,
-                  max: 10,
-                  placeholder: 'Ex: 2',
-                  'data-field': 'nbPersons'
-                }
-              }) }}
-            </div>
-            <div class="invalid-feedback d-block error"></div>
-            <div class="text-danger small">{{ form_errors(form.nbPersons) }}</div>
-          </div>
-
-          <!-- PAYMENT METHOD -->
-          <div class="field form-group mb-3" data-field="paymentMethod">
-            {{ form_label(form.paymentMethod) }}
-            <div class="input-wrap">
-              {{ form_widget(form.paymentMethod, { attr: { class: 'form-select', 'data-field': 'paymentMethod' } }) }}
-            </div>
-            <div class="invalid-feedback d-block error"></div>
-            <div class="text-danger small">{{ form_errors(form.paymentMethod) }}</div>
-          </div>
-
-          <button class="btn btn-primary" id="submitBtn" type="submit" disabled>Valider</button>
-
-        {{ form_end(form) }}
-      </div>
     </div>
-
-  </div>
 </section>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const wrapper  = document.getElementById('schedules-wrapper');
+    const addBtn   = document.getElementById('add-schedule');
+    let index      = parseInt(wrapper.dataset.index);
+
+    addBtn.addEventListener('click', function () {
+        const prototype = wrapper.dataset.prototype;
+        const newForm   = prototype.replace(/__name__/g, index);
+        index++;
+        wrapper.dataset.index = index;
+
+        const div = document.createElement('div');
+        div.className = 'schedule-item card card-secondary mb-3';
+        div.innerHTML = `
+            <div class="card-header d-flex justify-content-between align-items-center py-2">
+                <span><i class="fas fa-clock mr-1"></i> Horaire</span>
+                <button type="button" class="btn btn-sm btn-danger remove-schedule">
+                    <i class="fas fa-times"></i> Supprimer
+                </button>
+            </div>
+            <div class="card-body">
+                <div class="row">${wrapFields(newForm)}</div>
+            </div>`;
+        wrapper.appendChild(div);
+        attachRemove(div.querySelector('.remove-schedule'), div);
+    });
+
+    document.querySelectorAll('.remove-schedule').forEach(function (btn) {
+        attachRemove(btn, btn.closest('.schedule-item'));
+    });
+
+    function attachRemove(btn, item) {
+        btn.addEventListener('click', function () { item.remove(); });
+    }
+
+    // Wrap each field in a col for layout
+    function wrapFields(html) {
+        const tmp = document.createElement('div');
+        tmp.innerHTML = html;
+        let result = '';
+        tmp.querySelectorAll('.form-group, div[class=""]').forEach(function (el) {
+            result += `<div class="col-md-2">${el.outerHTML}</div>`;
+        });
+        return result || `<div class="col-12">${html}</div>`;
+    }
+});
+</script>
 {% endblock %}

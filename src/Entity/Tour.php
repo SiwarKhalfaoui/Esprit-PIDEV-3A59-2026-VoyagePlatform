@@ -29,7 +29,6 @@ class Tour
     #[Assert\Length(min: 20, max: 10000)]
     private ?string $description = null;
 
-    // decimal = string in Doctrine
     #[ORM\Column(type: 'decimal', precision: 10, scale: 2)]
     private ?string $price = null;
 
@@ -49,53 +48,51 @@ class Tour
     #[ORM\Column(type: 'boolean')]
     private bool $isActive = true;
 
-    // ================= GUIDE =================
     #[ORM\ManyToOne(inversedBy: 'tours')]
     #[ORM\JoinColumn(nullable: false)]
     #[Assert\NotNull(message: 'Guide is required.')]
     private ?Guide $guide = null;
 
-    // ================= CATEGORY =================
-#[ORM\ManyToOne(targetEntity: TourCategory::class, inversedBy: 'tours')]
-#[ORM\JoinColumn(nullable: false, onDelete: "CASCADE")]
-private $category;
+    #[ORM\ManyToOne(targetEntity: TourCategory::class, inversedBy: 'tours')]
+    #[ORM\JoinColumn(nullable: false, onDelete: 'CASCADE')]
+    private $category;
 
+    #[ORM\OneToMany(
+        mappedBy: 'tour',
+        targetEntity: TourSchedule::class,
+        cascade: ['persist'],
+        orphanRemoval: true
+    )]
+    private Collection $schedules;
 
-    // ================= SCHEDULES =================
-   #[ORM\OneToMany(
-    mappedBy: 'tour',
-    targetEntity: TourSchedule::class,
-    cascade: ['persist'],
-    orphanRemoval: true
-)]
-private Collection $schedules;
-
-    // ================= PHOTOS =================
-
-#[ORM\OneToMany(
-    mappedBy: 'tour',
-    targetEntity: TourPhoto::class,
-    cascade: ['persist'],
-    orphanRemoval: true
-)]
-private Collection $photos;
+    #[ORM\OneToMany(
+        mappedBy: 'tour',
+        targetEntity: TourPhoto::class,
+        cascade: ['persist'],
+        orphanRemoval: true
+    )]
+    private Collection $photos;
 
     #[ORM\OneToMany(mappedBy: 'tour', targetEntity: BookingTour::class)]
     private Collection $bookings;
 
-    #[ORM\OneToMany(mappedBy: 'tour', targetEntity: TourView::class, cascade: ['persist', 'remove'], orphanRemoval: true)]
+    #[ORM\OneToMany(
+        mappedBy: 'tour',
+        targetEntity: TourView::class,
+        cascade: ['persist', 'remove'],
+        orphanRemoval: true
+    )]
     private Collection $tourViews;
 
     public function __construct()
     {
-        $this->schedules = new ArrayCollection();
-        $this->photos = new ArrayCollection();
-        $this->bookings = new ArrayCollection();
-        $this->tourViews = new ArrayCollection();
-        $this->createdAt = new \DateTimeImmutable();
-        $this->isActive = true;
+        $this->schedules  = new ArrayCollection();
+        $this->photos     = new ArrayCollection();
+        $this->bookings   = new ArrayCollection();
+        $this->tourViews  = new ArrayCollection();
+        $this->createdAt  = new \DateTimeImmutable();
+        $this->isActive   = true;
     }
-
 
     public function __toString(): string
     {
@@ -111,9 +108,10 @@ private Collection $photos;
         $price = (float) $this->price;
         $min   = method_exists($this->category, 'getMinPrice') ? $this->category->getMinPrice() : null;
         $max   = method_exists($this->category, 'getMaxPrice') ? $this->category->getMaxPrice() : null;
-        if ($min !== null && $max !== null && ($price < (float)$min || $price > (float)$max)) {
-            $context->buildViolation(sprintf('Price must be between %s and %s TND for this category.', $min, $max))
-                ->atPath('price')->addViolation();
+        if ($min !== null && $max !== null && ($price < (float) $min || $price > (float) $max)) {
+            $context->buildViolation(
+                sprintf('Price must be between %s and %s TND for this category.', $min, $max)
+            )->atPath('price')->addViolation();
         }
     }
 
@@ -128,31 +126,17 @@ private Collection $photos;
     public function setDescription(string $v): static { $this->description = trim(strip_tags($v)); return $this; }
 
     public function getPrice(): ?string { return $this->price; }
-    public function setPrice(string|int|float $v): static { $this->price = number_format((float)$v, 2, '.', ''); return $this; }
+    public function setPrice(string|int|float $v): static
+    {
+        $this->price = number_format((float) $v, 2, '.', '');
+        return $this;
+    }
 
     public function getDuration(): ?int { return $this->duration; }
     public function setDuration(int $v): static { $this->duration = $v; return $this; }
 
     public function getLocation(): ?string { return $this->location; }
     public function setLocation(string $v): static { $this->location = trim(strip_tags($v)); return $this; }
-
-    public function getLocationLat(): ?string { return $this->locationLat; }
-    public function setLocationLat(string|float|null $v): static
-    {
-        $this->locationLat = $v !== null ? number_format((float)$v, 7, '.', '') : null;
-        return $this;
-    }
-
-    public function getLocationLng(): ?string { return $this->locationLng; }
-    public function setLocationLng(string|float|null $v): static
-    {
-        $this->locationLng = $v !== null ? number_format((float)$v, 7, '.', '') : null;
-        return $this;
-    }
-
-    public function getViews(): int { return $this->views; }
-    public function incrementViews(): static { $this->views++; return $this; }
-    public function setViews(int $v): static { $this->views = max(0, $v); return $this; }
 
     public function getCreatedAt(): ?\DateTimeImmutable { return $this->createdAt; }
     public function setCreatedAt(\DateTimeImmutable $v): static { $this->createdAt = $v; return $this; }
@@ -166,15 +150,36 @@ private Collection $photos;
     public function getCategory(): ?TourCategory { return $this->category; }
     public function setCategory(?TourCategory $v): static { $this->category = $v; return $this; }
 
+    // ── Schedules ──────────────────────────────────────────────────────────
+
     public function getSchedules(): Collection { return $this->schedules; }
-    public function addSchedule(TourSchedule $s): static { if (!$this->schedules->contains($s)) { $this->schedules->add($s); $s->setTour($this); } return $this; }
-    public function removeSchedule(TourSchedule $s): static { if ($this->schedules->removeElement($s) && $s->getTour() === $this) { $s->setTour(null); } return $this; }
+    public function addSchedule(TourSchedule $s): static
+    {
+        if (!$this->schedules->contains($s)) { $this->schedules->add($s); $s->setTour($this); }
+        return $this;
+    }
+    public function removeSchedule(TourSchedule $s): static
+    {
+        if ($this->schedules->removeElement($s) && $s->getTour() === $this) { $s->setTour(null); }
+        return $this;
+    }
+
+    // ── Photos ─────────────────────────────────────────────────────────────
 
     public function getPhotos(): Collection { return $this->photos; }
-    public function addPhoto(TourPhoto $p): static { if (!$this->photos->contains($p)) { $this->photos->add($p); $p->setTour($this); } return $this; }
-    public function removePhoto(TourPhoto $p): static { if ($this->photos->removeElement($p) && $p->getTour() === $this) { $p->setTour(null); } return $this; }
+    public function addPhoto(TourPhoto $p): static
+    {
+        if (!$this->photos->contains($p)) { $this->photos->add($p); $p->setTour($this); }
+        return $this;
+    }
+    public function removePhoto(TourPhoto $p): static
+    {
+        if ($this->photos->removeElement($p) && $p->getTour() === $this) { $p->setTour(null); }
+        return $this;
+    }
+
+    // ── Bookings / Views ───────────────────────────────────────────────────
 
     public function getBookings(): Collection { return $this->bookings; }
-
     public function getTourViews(): Collection { return $this->tourViews; }
 }

@@ -40,56 +40,33 @@ class TourBooking
         $this->status ??= 'PENDING';
     }
 
-    public function getId(): ?int
-    {
-        return $this->id;
-    }
+    public function getId(): ?int { return $this->id; }
 
-    public function getBookingDate(): ?\DateTimeImmutable
-    {
-        return $this->bookingDate;
-    }
-
+    public function getBookingDate(): ?\DateTimeImmutable { return $this->bookingDate; }
     public function setBookingDate(\DateTimeImmutable $bookingDate): static
     {
         $this->bookingDate = $bookingDate;
-
         return $this;
     }
 
-    public function getNumberOfPlaces(): ?int
-    {
-        return $this->numberOfPlaces;
-    }
-
+    public function getNumberOfPlaces(): ?int { return $this->numberOfPlaces; }
     public function setNumberOfPlaces(int $numberOfPlaces): static
     {
         $this->numberOfPlaces = $numberOfPlaces;
-
         return $this;
     }
 
-    public function getStatus(): ?string
-    {
-        return $this->status;
-    }
-
+    public function getStatus(): ?string { return $this->status; }
     public function setStatus(string $status): static
     {
         $this->status = $status;
-
         return $this;
     }
 
-    public function getSchedule(): ?TourSchedule
-    {
-        return $this->schedule;
-    }
-
+    public function getSchedule(): ?TourSchedule { return $this->schedule; }
     public function setSchedule(?TourSchedule $schedule): static
     {
         $this->schedule = $schedule;
-
         return $this;
     }
 }

@@ -42,59 +42,59 @@ class TourCategory
     {
         $this->tours = new ArrayCollection();
     }
+
     public function __toString(): string
-{
-    return $this->name ?? 'Category #' . $this->id;
-}
-
-    public function getId(): ?int
     {
-        return $this->id;
+        return $this->name ?? 'Category #' . $this->id;
     }
 
-    public function getName(): ?string
+    // ✅ Validate max >= min
+    #[Assert\Callback]
+    public function validatePriceRange(ExecutionContextInterface $context): void
     {
-        return $this->name;
+        if ($this->minPrice === null || $this->maxPrice === null) {
+            return;
+        }
+
+        if (!is_numeric($this->minPrice) || !is_numeric($this->maxPrice)) {
+            return;
+        }
+
+        if ((float)$this->maxPrice < (float)$this->minPrice) {
+            $context->buildViolation('Max price must be greater than or equal to Min price.')
+                ->atPath('maxPrice')
+                ->addViolation();
+        }
     }
+
+    public function getId(): ?int { return $this->id; }
+
+    public function getName(): ?string { return $this->name; }
 
     public function setName(string $name): static
     {
-        $this->name = $name;
-
+        $this->name = trim(strip_tags($name));
         return $this;
     }
 
-    public function getMinPrice(): ?string
-    {
-        return $this->minPrice;
-    }
+    public function getMinPrice(): ?string { return $this->minPrice; }
 
-    public function setMinPrice(string $minPrice): static
+    public function setMinPrice(string|int|float $minPrice): static
     {
-        $this->minPrice = $minPrice;
-
+        $this->minPrice = number_format((float)$minPrice, 2, '.', '');
         return $this;
     }
 
-    public function getMaxPrice(): ?string
-    {
-        return $this->maxPrice;
-    }
+    public function getMaxPrice(): ?string { return $this->maxPrice; }
 
-    public function setMaxPrice(string $maxPrice): static
+    public function setMaxPrice(string|int|float $maxPrice): static
     {
-        $this->maxPrice = $maxPrice;
-
+        $this->maxPrice = number_format((float)$maxPrice, 2, '.', '');
         return $this;
     }
 
-    /**
-     * @return Collection<int, Tour>
-     */
-    public function getTours(): Collection
-    {
-        return $this->tours;
-    }
+    /** @return Collection<int, Tour> */
+    public function getTours(): Collection { return $this->tours; }
 
     public function addTour(Tour $tour): static
     {
@@ -108,12 +108,10 @@ class TourCategory
     public function removeTour(Tour $tour): static
     {
         if ($this->tours->removeElement($tour)) {
-            // set the owning side to null (unless already changed)
             if ($tour->getCategory() === $this) {
                 $tour->setCategory(null);
             }
         }
-
         return $this;
     }
 }

@@ -1,104 +1,105 @@
-{% extends 'base_admin.html.twig' %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Booking Confirmation</title>
+</head>
+<body style="margin:0;padding:0;background:#f4f4f5;font-family:'Segoe UI',sans-serif;">
+<table width="100%" cellpadding="0" cellspacing="0" style="background:#f4f4f5;padding:40px 0;">
+  <tr><td align="center">
+    <table width="600" cellpadding="0" cellspacing="0" style="background:#fff;border-radius:16px;overflow:hidden;box-shadow:0 4px 24px rgba(0,0,0,.08);">
 
-{% block title %}Category Details{% endblock %}
+      <!-- Header -->
+      <tr>
+        <td style="background:linear-gradient(135deg,#6366f1,#4f46e5);padding:40px;text-align:center;">
+          <h1 style="color:#fff;margin:0;font-size:28px;font-weight:800;">🗺️ Trava</h1>
+          <p style="color:rgba(255,255,255,.85);margin:8px 0 0;font-size:16px;">Booking Confirmed! ✅</p>
+        </td>
+      </tr>
 
-{% block body %}
-<div class="content">
-  <div class="container-fluid">
+      <!-- Body -->
+      <tr>
+        <td style="padding:40px;">
+          <p style="color:#0f172a;font-size:16px;margin:0 0 20px;">
+            Hi <strong>{{ booking.travelerName }}</strong>,
+          </p>
+          <p style="color:#374151;font-size:15px;line-height:1.7;margin:0 0 28px;">
+            Your booking for <strong>{{ tour.title }}</strong> has been received and is currently
+            <span style="background:#fef3c7;color:#92400e;padding:2px 8px;border-radius:6px;font-weight:700;">pending</span>
+            confirmation from your guide.
+          </p>
 
-    <div class="d-flex justify-content-between align-items-center mb-4">
-      <h2 class="m-0">Category Details</h2>
-      <div class="d-flex gap-2">
-        <a href="{{ path('app_tour_category_index') }}" class="btn btn-light">
-          <i class="fas fa-arrow-left"></i> Back
-        </a>
-        <a href="{{ path('app_tour_category_edit', {'id': tour_category.id}) }}" class="btn btn-warning">
-          <i class="fas fa-edit"></i> Edit
-        </a>
-        <form method="post"
-              action="{{ path('app_tour_category_delete', {'id': tour_category.id}) }}"
-              class="delete-category-form d-inline-block"
-              data-id="{{ tour_category.id }}">
-          <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ tour_category.id) }}">
-          <button class="btn btn-danger"><i class="fas fa-trash"></i> Delete</button>
-        </form>
-      </div>
-    </div>
+          <!-- Booking details -->
+          <table width="100%" style="background:#f8f9ff;border:1.5px solid #e0e7ff;border-radius:12px;margin-bottom:28px;">
+            <tr><td style="padding:24px;">
+              <table width="100%">
+                <tr>
+                  <td style="color:#6b7280;font-size:13px;padding:5px 0;width:140px;font-weight:600;">Tour</td>
+                  <td style="color:#0f172a;font-size:14px;font-weight:700;">{{ tour.title }}</td>
+                </tr>
+                <tr>
+                  <td style="color:#6b7280;font-size:13px;padding:5px 0;font-weight:600;">Guide</td>
+                  <td style="color:#0f172a;font-size:14px;">{{ tour.guide }}</td>
+                </tr>
+                <tr>
+                  <td style="color:#6b7280;font-size:13px;padding:5px 0;font-weight:600;">People</td>
+                  <td style="color:#0f172a;font-size:14px;">{{ booking.numberOfPeople }}</td>
+                </tr>
+                {% if booking.availability is defined and booking.availability %}
+                <tr>
+                  <td style="color:#6b7280;font-size:13px;padding:5px 0;font-weight:600;">Date</td>
+                  <td style="color:#0f172a;font-size:14px;">{{ booking.availability.date|date('l, d F Y') }}</td>
+                </tr>
+                {% endif %}
+                <tr>
+                  <td style="color:#6b7280;font-size:13px;padding:5px 0;font-weight:600;">Total Paid</td>
+                  <td style="color:#059669;font-size:14px;font-weight:700;">${{ booking.totalPrice }}</td>
+                </tr>
+                <tr>
+                  <td style="color:#6b7280;font-size:13px;padding:5px 0;font-weight:600;">Status</td>
+                  <td style="color:#d97706;font-size:14px;font-weight:700;">Pending</td>
+                </tr>
+              </table>
+            </td></tr>
+          </table>
 
-    <div class="card shadow-sm border-0">
-      <div class="card-body p-4">
+          <!-- Meeting link CTA -->
+          <table cellpadding="0" cellspacing="0" style="margin:0 auto 28px;">
+            <tr>
+              <td style="background:linear-gradient(135deg,#6366f1,#4f46e5);border-radius:10px;text-align:center;">
+                <a href="{{ meetingUrl }}"
+                   style="display:inline-block;padding:16px 40px;color:#fff;text-decoration:none;font-weight:700;font-size:15px;letter-spacing:.3px;">
+                  💬 Go to Your Meeting Room →
+                </a>
+              </td>
+            </tr>
+          </table>
 
-        <h3 class="mb-3">{{ tour_category.name }}</h3>
-        <hr>
-
-        <div class="row mt-4">
-          <div class="col-md-4">
-            <strong>ID</strong>
-            <p>{{ tour_category.id }}</p>
+          <!-- Warning box -->
+          <div style="background:#fffbeb;border:1.5px solid #fde68a;border-radius:12px;padding:20px;margin-bottom:28px;">
+            <p style="color:#92400e;font-size:14px;font-weight:700;margin:0 0 8px;">⚠️ Your Private Meeting Link</p>
+            <p style="color:#78350f;font-size:13px;line-height:1.6;margin:0 0 12px;">
+              This link gives you direct access to your private chat room with your guide.
+              Keep it private — do not share it with others.
+            </p>
+            <a href="{{ meetingUrl }}" style="color:#6366f1;font-weight:700;font-size:13px;word-break:break-all;">{{ meetingUrl }}</a>
           </div>
-          <div class="col-md-4">
-            <strong>Min Price</strong>
-            <p>{{ tour_category.minPrice }} TND</p>
-          </div>
-          <div class="col-md-4">
-            <strong>Max Price</strong>
-            <p>{{ tour_category.maxPrice }} TND</p>
-          </div>
-        </div>
 
-        <div class="mt-3">
-          <strong>Tours in this category</strong>
-          <p>{{ tour_category.tours|length }}</p>
-        </div>
+          <p style="color:#9ca3af;font-size:13px;line-height:1.6;margin:0;">
+            You'll be notified by email when your guide confirms or updates your booking.
+          </p>
+        </td>
+      </tr>
 
-      </div>
-    </div>
+      <!-- Footer -->
+      <tr>
+        <td style="background:#f8f9ff;padding:20px 40px;text-align:center;border-top:1px solid #e5e7eb;">
+          <p style="color:#9ca3af;font-size:12px;margin:0;">© {{ "now"|date("Y") }} Trava · VoyagePlatform ESPRIT 2026</p>
+        </td>
+      </tr>
 
-  </div>
-</div>
-
-{# Slim toast #}
-<style>
-#show-cat-wrap{position:fixed;top:18px;right:18px;z-index:99999;display:flex;flex-direction:column;gap:10px;width:320px;max-width:92vw;pointer-events:none;}
-.c-toast{pointer-events:all;display:flex;align-items:center;gap:12px;padding:12px 16px;border-radius:10px;font-size:.92rem;font-weight:500;color:#fff;box-shadow:0 4px 18px rgba(0,0,0,.18);animation:cIdxIn .22s ease;}
-.c-toast.t-danger{background:#e53e3e;}
-.c-toast .t-msg{flex:1;}
-.c-toast .t-close{background:transparent;border:0;color:rgba(255,255,255,.75);font-size:1.15rem;cursor:pointer;padding:0;}
-@keyframes cIdxIn{from{opacity:0;transform:translateX(30px);}to{opacity:1;transform:translateX(0);}}
-@keyframes cIdxOut{from{opacity:1;transform:translateX(0);}to{opacity:0;transform:translateX(30px);}}
-</style>
-<div id="show-cat-wrap"></div>
-
-<script>
-document.addEventListener('DOMContentLoaded', function () {
-  function showT(msg, type) {
-    var wrap = document.getElementById('show-cat-wrap');
-    var t = document.createElement('div');
-    t.className = 'c-toast t-' + (type||'danger');
-    t.innerHTML = '<span>✕</span><span class="t-msg">'+msg+'</span><button class="t-close">&times;</button>';
-    wrap.appendChild(t);
-    t.querySelector('.t-close').addEventListener('click', function(){ dismiss(t); });
-    setTimeout(function(){ dismiss(t); }, 5000);
-    function dismiss(el){ el.style.animation='cIdxOut .22s ease forwards'; setTimeout(function(){el.remove();},230); }
-  }
-
-  var form = document.querySelector('.delete-category-form');
-  if (form) {
-    form.addEventListener('submit', function(e) {
-      e.preventDefault();
-      fetch('{{ path("app_tour_category_check", {"id": tour_category.id}) }}')
-        .then(function(r){ return r.json(); })
-        .then(function(data) {
-          if (data.hasTours) {
-            showT('Cannot delete: this category is assigned to one or more tours.', 'danger');
-          } else {
-            if (confirm('Delete this category?')) form.submit();
-          }
-        })
-        .catch(function(){ showT('Error checking category. Try again.', 'danger'); });
-    });
-  }
-});
-</script>
-
-{% endblock %}
+    </table>
+  </td></tr>
+</table>
+</body>
+</html>

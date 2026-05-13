@@ -2,10 +2,9 @@
 
 namespace App\Entity;
 
-use Doctrine\DBAL\Types\Types;
-use Doctrine\ORM\Mapping as ORM;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
+use Doctrine\ORM\Mapping as ORM;
 use Symfony\Bridge\Doctrine\Validator\Constraints\UniqueEntity;
 use Symfony\Component\Security\Core\User\PasswordAuthenticatedUserInterface;
 use Symfony\Component\Validator\Constraints as Assert;
@@ -98,15 +97,12 @@ class Guide implements UserInterface, PasswordAuthenticatedUserInterface
 
     public function __construct()
     {
-        $this->tours = new ArrayCollection();
-        $this->experiences = new ArrayCollection();
+        $this->tours          = new ArrayCollection();
+        $this->experiences    = new ArrayCollection();
         $this->availabilities = new ArrayCollection();
-        $this->bookings = new ArrayCollection();
+        $this->bookings       = new ArrayCollection();
+        $this->createdAt      = new \DateTimeImmutable();
     }
-
-
-
-    
 
     #[ORM\PrePersist]
     public function onCreate(): void
@@ -116,7 +112,9 @@ class Guide implements UserInterface, PasswordAuthenticatedUserInterface
 
     public function __toString(): string
     {
-        return trim(($this->firstName ?? '') . ' ' . ($this->lastName ?? '')) ?: 'Guide #' . $this->id;
+// AVANT (problème : $this->id peut être null, concaténer null avec string cause warning)
+//return trim((...)) ?: 'Guide #' . $this->id;
+return trim(($this->firstName ?? '') . ' ' . ($this->lastName ?? '')) ?: 'Guide #' . (string) $this->id;
     }
 
     // ── Getters / Setters ──────────────────────────────────────────────────
@@ -128,7 +126,10 @@ public function getRoles(): array
 }
 public function getUserIdentifier(): string
 {
-    return (string) $this->email;
+    //// AVANT (problème : $email est ?string, le cast force null en '')
+//return (string) $this->email;
+
+return $this->email ?? '';
 }
 public function eraseCredentials(): void {}
     public function getFirstName(): ?string { return $this->firstName; }

@@ -6,6 +6,7 @@ use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 
+
 class ContactController extends AbstractController
 {
     #[Route('/contact', name: 'fo_contact')]
@@ -14,3 +15,4 @@ class ContactController extends AbstractController
         return $this->render('FrontOffice/contact.html.twig');
     }
 }
+

@@ -5,59 +5,88 @@ namespace App\Controller\BackOffice;
 use App\Entity\TourCategory;
 use App\Form\BackOffice\TourCategoryType;
 use Doctrine\ORM\EntityManagerInterface;
+use Knp\Component\Pager\PaginatorInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\Form\FormInterface;
+use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
-use Knp\Component\Pager\PaginatorInterface;
-use Symfony\Component\HttpFoundation\JsonResponse;
 
-#[Route('BackOffice/tour/category')]
+#[Route('/BackOffice/tour/category')]
 final class TourCategoryController extends AbstractController
 {
+    private function collectFormErrors(FormInterface $form): array
+    {
+        $errors = [];
+        foreach ($form->getErrors(true) as $error) {
+            $errors[] = $error->getMessage();
+        }
+        return array_values(array_unique(array_filter($errors)));
+    }
 
-#[Route(name: 'app_tour_category_index', methods: ['GET'])]
-public function index(
-    EntityManagerInterface $entityManager,
-    Request $request,
-    PaginatorInterface $paginator
-): Response {
+    #[Route(name: 'app_tour_category_index', methods: ['GET'])]
+    public function index(Request $request, EntityManagerInterface $em, PaginatorInterface $paginator): Response
+    {
+        $qb = $em->getRepository(TourCategory::class)
+            ->createQueryBuilder('c')
+            ->orderBy('c.id', 'DESC');
 
-    $query = $entityManager
-        ->getRepository(TourCategory::class)
-        ->createQueryBuilder('c')
-        ->orderBy('c.id', 'DESC')
-        ->getQuery();
+        $pagination = $paginator->paginate($qb, $request->query->getInt('page', 1), 10);
 
-    $tourCategories = $paginator->paginate(
-        $query,
-        $request->query->getInt('page', 1),
-        5
-    );
+        $savedMsg = match($request->query->get('saved')) {
+            'created' => '✓ Category created successfully!',
+            'updated' => '✓ Category updated successfully!',
+            'deleted' => '✓ Category deleted successfully!',
+            'hasTours' => '✗ Cannot delete: this category is assigned to one or more tours.',
+            'csrf'     => '✗ Invalid CSRF token.',
+            default    => null,
+        };
 
-    return $this->render('BackOffice/tour_category/index.html.twig', [
-        'tour_categories' => $tourCategories,
-    ]);
-}
+        $savedType = in_array($request->query->get('saved'), ['hasTours', 'csrf']) ? 'danger' : 'success';
 
+        return $this->render('BackOffice/tour_category/index.html.twig', [
+            'tour_categories' => $pagination,
+            'savedMsg'        => $savedMsg,
+            'savedType'       => $savedType,
+        ]);
+    }
 
     #[Route('/new', name: 'app_tour_category_new', methods: ['GET', 'POST'])]
-    public function new(Request $request, EntityManagerInterface $entityManager): Response
+    public function new(Request $request, EntityManagerInterface $em): Response
     {
-        $tourCategory = new TourCategory();
+        $category = new TourCategory();
+        $form     = $this->createForm(TourCategoryType::class, $category);
+        $form->handleRequest($request);
+
+        if ($form->isSubmitted() && $form->isValid()) {
+            $em->persist($category);
+            $em->flush();
+
+            return $this->redirectToRoute('app_tour_category_index', ['saved' => 'created']);
+        }
+
+        return $this->render('BackOffice/tour_category/new.html.twig', [
+            'tour_category' => $category,
+            'form'          => $form,
+        ]);
+    }
+
+    #[Route('/{id}/edit', name: 'app_tour_category_edit', methods: ['GET', 'POST'])]
+    public function edit(Request $request, TourCategory $tourCategory, EntityManagerInterface $em): Response
+    {
         $form = $this->createForm(TourCategoryType::class, $tourCategory);
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {
-            $entityManager->persist($tourCategory);
-            $entityManager->flush();
+            $em->flush();
 
-            return $this->redirectToRoute('app_tour_category_index', [], Response::HTTP_SEE_OTHER);
+            return $this->redirectToRoute('app_tour_category_index', ['saved' => 'updated']);
         }
 
-        return $this->render('BackOffice/tour_category/new.html.twig', [
+        return $this->render('BackOffice/tour_category/edit.html.twig', [
             'tour_category' => $tourCategory,
-            'form' => $form,
+            'form'          => $form,
         ]);
     }
 
@@ -69,59 +98,29 @@ public function index(
         ]);
     }
 
-    #[Route('/{id}/edit', name: 'app_tour_category_edit', methods: ['GET', 'POST'])]
-    public function edit(Request $request, TourCategory $tourCategory, EntityManagerInterface $entityManager): Response
+    #[Route('/{id}', name: 'app_tour_category_delete', methods: ['POST'])]
+    public function delete(Request $request, TourCategory $tourCategory, EntityManagerInterface $em): Response
     {
-        $form = $this->createForm(TourCategoryType::class, $tourCategory);
-        $form->handleRequest($request);
+        if ($this->isCsrfTokenValid('delete'.$tourCategory->getId(), $request->request->get('_token'))) {
+            $toursCount = $em->getRepository(\App\Entity\Tour::class)->count(['category' => $tourCategory]);
 
-        if ($form->isSubmitted() && $form->isValid()) {
-            $entityManager->flush();
+            if ($toursCount > 0) {
+                return $this->redirectToRoute('app_tour_category_index', ['saved' => 'hasTours']);
+            }
 
-            return $this->redirectToRoute('app_tour_category_index', [], Response::HTTP_SEE_OTHER);
+            $em->remove($tourCategory);
+            $em->flush();
+
+            return $this->redirectToRoute('app_tour_category_index', ['saved' => 'deleted']);
         }
 
-        return $this->render('BackOffice/tour_category/edit.html.twig', [
-            'tour_category' => $tourCategory,
-            'form' => $form,
-        ]);
+        return $this->redirectToRoute('app_tour_category_index', ['saved' => 'csrf']);
     }
 
- #[Route('/{id}', name: 'app_tour_category_delete', methods: ['POST'])]
-public function delete(Request $request, TourCategory $tourCategory, EntityManagerInterface $entityManager): Response
-{
-    // Correct CSRF check
-    if ($this->isCsrfTokenValid('delete'.$tourCategory->getId(), $request->request->get('_token'))) {
-
-        // Check if any Tours reference this category
-        $toursCount = $entityManager->getRepository(\App\Entity\Tour::class)
-            ->count(['category' => $tourCategory]);
-
-        if ($toursCount > 0) {
-            // Show error message if category is linked to tours
-            $this->addFlash('error', 'Cannot delete this category because it is associated with one or more tours.');
-        } else {
-            // Safe to delete
-            $entityManager->remove($tourCategory);
-            $entityManager->flush();
-            $this->addFlash('success', 'Category deleted successfully.');
-        }
-    } else {
-        $this->addFlash('error', 'Invalid CSRF token.');
+    #[Route('/{id}/check', name: 'app_tour_category_check', methods: ['GET'])]
+    public function check(TourCategory $tourCategory, EntityManagerInterface $em): JsonResponse
+    {
+        $count = $em->getRepository(\App\Entity\Tour::class)->count(['category' => $tourCategory]);
+        return $this->json(['hasTours' => $count > 0]);
     }
-
-    return $this->redirectToRoute('app_tour_category_index', [], Response::HTTP_SEE_OTHER);
-}
-
-#[Route('/{id}/check', name: 'app_tour_category_check', methods: ['GET'])]
-public function checkCategory(TourCategory $tourCategory, EntityManagerInterface $entityManager): JsonResponse
-{
-    $toursCount = $entityManager->getRepository(\App\Entity\Tour::class)
-        ->count(['category' => $tourCategory]);
-
-    return $this->json(['hasTours' => $toursCount > 0]);
-}
-
-
-
 }

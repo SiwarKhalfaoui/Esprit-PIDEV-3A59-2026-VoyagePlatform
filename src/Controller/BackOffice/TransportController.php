@@ -100,8 +100,14 @@ class TransportController extends AbstractController
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {
+            // FIX 2: Auto-sync schedule seats from transport capacity if not manually set.
+            // This prevents the admin from accidentally leaving seats null or entering
+            // a mismatched value vs the transport's actual capacity.
             foreach ($transport->getSchedules() as $schedule) {
                 $schedule->setTransport($transport);
+                if ($schedule->getAvailableSeats() === null) {
+                    $schedule->setAvailableSeats($transport->getAvailableSeats());
+                }
             }
             
             $entityManager->persist($transport);
@@ -133,9 +139,13 @@ class TransportController extends AbstractController
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {
-            // Fix: Establish bidirectional relationship for schedules
+            // FIX 2 (edit): Same auto-sync logic applied on edit as well,
+            // so newly added schedules during an edit also inherit the correct capacity.
             foreach ($transport->getSchedules() as $schedule) {
                 $schedule->setTransport($transport);
+                if ($schedule->getAvailableSeats() === null) {
+                    $schedule->setAvailableSeats($transport->getAvailableSeats());
+                }
             }
             
             $entityManager->flush();

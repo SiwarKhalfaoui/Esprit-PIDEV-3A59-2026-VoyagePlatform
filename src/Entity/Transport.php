@@ -10,6 +10,7 @@ use Doctrine\ORM\Mapping as ORM;
 use Symfony\Component\Validator\Constraints as Assert;
 use Symfony\Component\HttpFoundation\File\File;
 use Vich\UploaderBundle\Mapping\Annotation as Vich;
+use Symfony\Component\Serializer\Annotation\Groups;
 
 #[ORM\Entity(repositoryClass: TransportRepository::class)]
 #[Vich\Uploadable]
@@ -114,11 +115,13 @@ class Transport
         $this->amenities = [];
     }
 
+    #[Groups('api:read')]
     public function getId(): ?int
     {
         return $this->id;
     }
 
+    #[Groups('api:read')]
     public function getType(): ?string
     {
         return $this->type;
@@ -130,6 +133,7 @@ class Transport
         return $this;
     }
 
+    #[Groups('api:read')]
     public function getCompanyName(): ?string
     {
         return $this->companyName;
@@ -141,6 +145,7 @@ class Transport
         return $this;
     }
 
+    #[Groups('api:read')]
     public function getDepartureCity(): ?string
     {
         return $this->departureCity;
@@ -152,6 +157,7 @@ class Transport
         return $this;
     }
 
+    #[Groups('api:read')]
     public function getArrivalCity(): ?string
     {
         return $this->arrivalCity;
@@ -163,6 +169,7 @@ class Transport
         return $this;
     }
 
+    #[Groups('api:read')]
     public function getPrice(): ?string
     {
         return $this->price;
@@ -174,6 +181,7 @@ class Transport
         return $this;
     }
 
+    #[Groups('api:read')]
     public function getDurationMinutes(): ?int
     {
         return $this->durationMinutes;
@@ -185,6 +193,7 @@ class Transport
         return $this;
     }
 
+    #[Groups('api:read')]
     public function getAvailableSeats(): ?int
     {
         return $this->availableSeats;
@@ -196,6 +205,7 @@ class Transport
         return $this;
     }
 
+    #[Groups('api:read')]
     public function getDescription(): ?string
     {
         return $this->description;
@@ -207,6 +217,7 @@ class Transport
         return $this;
     }
 
+    #[Groups('api:read')]
     public function getImageUrl(): ?string
     {
         return $this->imageUrl;
@@ -218,6 +229,7 @@ class Transport
         return $this;
     }
 
+    #[Groups('api:read')]
     public function getCreatedAt(): ?\DateTimeImmutable
     {
         return $this->createdAt;
@@ -229,6 +241,7 @@ class Transport
         return $this;
     }
 
+    #[Groups('api:read')]
     public function getAmenities(): ?array
     {
         return $this->amenities ?? [];
@@ -340,6 +353,7 @@ class Transport
         $this->imageName = $imageName;
     }
 
+    #[Groups('api:read')]
     public function getImageName(): ?string
     {
         return $this->imageName;
@@ -365,14 +379,14 @@ class Transport
         $this->updatedAt = $updatedAt;
     }
 
-    // Méthode helper pour obtenir l'URL de l'image
+    // Virtual property for JavaFX — returns the best available image path
+    #[Groups('api:read')]
     public function getImagePath(): ?string
     {
         if ($this->imageName) {
             return '/uploads/transports/' . $this->imageName;
         }
 
-        // Fallback sur imageUrl si pas d'upload
         return $this->imageUrl;
     }
 }

@@ -59,20 +59,17 @@
               <td>{{ guide.createdAt ? guide.createdAt|date('d/m/Y') : '' }}</td>
 
               <td>
-                <a href="{{ path('app_guide_show', {'id': guide.id}) }}"
-                   class="btn btn-sm btn-info" title="View">
+                <a href="{{ path('app_guide_show', {'id': guide.id}) }}" class="btn btn-sm btn-info" title="View">
                   <i class="fas fa-eye"></i>
                 </a>
-                <a href="{{ path('app_guide_edit', {'id': guide.id}) }}"
-                   class="btn btn-sm btn-warning" title="Edit">
+                <a href="{{ path('app_guide_edit', {'id': guide.id}) }}" class="btn btn-sm btn-warning" title="Edit">
                   <i class="fas fa-edit"></i>
                 </a>
                 <form method="post"
                       action="{{ path('app_guide_delete', {'id': guide.id}) }}"
                       class="delete-guide-form d-inline-block"
                       data-id="{{ guide.id }}">
-                  <input type="hidden" name="_token"
-                         value="{{ csrf_token('delete' ~ guide.id) }}">
+                  <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ guide.id) }}">
                   <button class="btn btn-sm btn-danger" title="Delete">
                     <i class="fas fa-trash"></i>
                   </button>
@@ -96,11 +93,13 @@
   </div>
 </div>
 
+{# ── Slim toasts ── #}
 <style>
 #guide-idx-wrap{position:fixed;top:18px;right:18px;z-index:99999;display:flex;flex-direction:column;gap:10px;width:320px;max-width:92vw;pointer-events:none;}
 .g-toast{pointer-events:all;display:flex;align-items:center;gap:12px;padding:12px 16px;border-radius:10px;font-size:.92rem;font-weight:500;color:#fff;box-shadow:0 4px 18px rgba(0,0,0,.18);animation:gIdxIn .22s ease;line-height:1.4;}
 .g-toast.t-success{background:#276749;}
 .g-toast.t-danger{background:#e53e3e;}
+.g-toast.t-warning{background:#b7791f;}
 .g-toast .t-msg{flex:1;}
 .g-toast .t-close{background:transparent;border:0;color:rgba(255,255,255,.75);font-size:1.15rem;line-height:1;cursor:pointer;padding:0;}
 .g-toast .t-close:hover{color:#fff;}
@@ -114,9 +113,10 @@
   var wrap = document.getElementById('guide-idx-wrap');
 
   function showToast(msg, type) {
+    var icons = { success:'✓', danger:'✕', warning:'⚠' };
     var t = document.createElement('div');
     t.className = 'g-toast t-' + type;
-    t.innerHTML = '<span class="t-msg">' + msg + '</span><button class="t-close">&times;</button>';
+    t.innerHTML = '<span>'+(icons[type]||'✕')+'</span><span class="t-msg">'+msg+'</span><button class="t-close">&times;</button>';
     wrap.appendChild(t);
     t.querySelector('.t-close').addEventListener('click', function(){ dismiss(t); });
     setTimeout(function(){ dismiss(t); }, 5000);
@@ -128,9 +128,14 @@
   }
 
   {% if savedMsg is defined and savedMsg %}
-    showToast('{{ savedMsg|e('js') }}', 'success');
+    {% set toastType = 'success' %}
+    {% if app.request.query.get('saved') == 'hasTours' or app.request.query.get('saved') == 'csrf' %}
+      {% set toastType = 'danger' %}
+    {% endif %}
+    showToast('{{ savedMsg|e('js') }}', '{{ toastType }}');
   {% endif %}
 
+  /* Delete with AJAX check */
   document.querySelectorAll('.delete-guide-form').forEach(function(form) {
     form.addEventListener('submit', function(e) {
       e.preventDefault();

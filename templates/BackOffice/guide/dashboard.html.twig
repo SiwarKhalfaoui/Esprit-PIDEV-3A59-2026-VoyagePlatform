@@ -33,13 +33,13 @@
 
 {# ── Welcome bar ── #}
 <div class="welcome-bar">
-  {% if guide is not null and guide.photo %}
+  {% if guide.photo %}
     <img src="{{ asset('uploads/guides/' ~ guide.photo) }}" class="guide-avatar" alt="Photo">
   {% else %}
     <div class="avatar-fallback"><i class="bx bx-user"></i></div>
   {% endif %}
   <div>
-    <div style="font-size:1.2rem;font-weight:800;">Welcome back{% if guide is not null and guide.firstName %}, {{ guide.firstName }}{% endif %}! 👋</div>
+    <div style="font-size:1.2rem;font-weight:800;">Welcome back, {{ guide.firstName }}! 👋</div>
     <div style="opacity:.75;font-size:.9rem;">{{ "now"|date("l, d F Y") }}</div>
   </div>
 </div>

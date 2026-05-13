@@ -5,172 +5,182 @@ namespace App\Controller\BackOffice;
 use App\Entity\Guide;
 use App\Form\BackOffice\GuideType;
 use Doctrine\ORM\EntityManagerInterface;
+use Knp\Component\Pager\PaginatorInterface;
+use Psr\Log\LoggerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\HttpFoundation\File\Exception\FileException;
+use Symfony\Component\HttpFoundation\File\UploadedFile;
+use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
-use Symfony\Component\Routing\Attribute\Route;
-use Knp\Component\Pager\PaginatorInterface;
-use Symfony\Component\HttpFoundation\JsonResponse;
+use Symfony\Component\Mailer\MailerInterface;
+use Symfony\Component\Mime\Email;
 use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
-use Symfony\Component\Form\FormError;
+use Symfony\Component\Routing\Attribute\Route;
 
-#[Route('BackOffice/guide')]
+#[Route('/BackOffice/guide')]
 final class GuideController extends AbstractController
 {
-   #[Route(name: 'app_guide_index', methods: ['GET'])]
-public function index(
-    Request $request,
-    EntityManagerInterface $entityManager,
-    PaginatorInterface $paginator
-): Response
-{
-    $queryBuilder = $entityManager
-        ->getRepository(Guide::class)
-        ->createQueryBuilder('g')
-        ->orderBy('g.createdAt', 'DESC');
+    // ── Photo helpers ─────────────────────────────────────────────────────────
 
-    $pagination = $paginator->paginate(
-        $queryBuilder,
-        $request->query->getInt('page', 1),
-        10
-    );
+    private function uploadPhoto(UploadedFile $file, LoggerInterface $logger): ?string
+    {
+        $targetDir = (string) $this->getParameter('guides_photo_directory');
+        $ext       = $file->guessExtension() ?: 'bin';
+        $fileName  = bin2hex(random_bytes(16)) . '.' . $ext;
+        try {
+            $file->move($targetDir, $fileName);
+            return $fileName;
+        } catch (FileException $e) {
+            $logger->error('Guide photo upload failed', ['exception' => $e->getMessage()]);
+            return null;
+        }
+    }
 
-    return $this->render('BackOffice/guide/index.html.twig', [
-        'guides' => $pagination
-    ]);
-}
+    private function deletePhotoFile(string $fileName): void
+    {
+        $path = rtrim((string) $this->getParameter('guides_photo_directory'), '/') . '/' . $fileName;
+        if (file_exists($path)) { @unlink($path); }
+    }
+
+    // ── Index ─────────────────────────────────────────────────────────────────
+
+    #[Route('', name: 'app_guide_index', methods: ['GET'])]
+    public function index(Request $request, EntityManagerInterface $em, PaginatorInterface $paginator): Response
+    {
+        $qb = $em->getRepository(Guide::class)->createQueryBuilder('g')->orderBy('g.createdAt', 'DESC');
+        $pagination = $paginator->paginate($qb, $request->query->getInt('page', 1), 10);
+
+        $savedMsg = match($request->query->get('saved')) {
+            'created'  => 'Guide created and welcome email sent!',
+            'updated'  => 'Guide updated successfully!',
+            'deleted'  => 'Guide deleted successfully!',
+            'hasTours' => 'Cannot delete: this guide has tours assigned.',
+            default    => null,
+        };
+
+        return $this->render('BackOffice/guide/index.html.twig', [
+            'guides'   => $pagination,
+            'savedMsg' => $savedMsg,
+        ]);
+    }
+
+    // ── New ───────────────────────────────────────────────────────────────────
 
     #[Route('/new', name: 'app_guide_new', methods: ['GET', 'POST'])]
-    public function new(Request $request, EntityManagerInterface $entityManager, UserPasswordHasherInterface $passwordHasher): Response
-    {
+    public function new(
+        Request $request,
+        EntityManagerInterface $em,
+        LoggerInterface $logger,
+        UserPasswordHasherInterface $hasher,
+        MailerInterface $mailer
+    ): Response {
         $guide = new Guide();
-        $form = $this->createForm(GuideType::class, $guide);
+        $form  = $this->createForm(GuideType::class, $guide, ['is_new' => true]);
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {
-            // Ensure a password is provided when creating a new guide
-            $plainPasswordCheck = $form->get('plainPassword')->getData();
-            if (!$plainPasswordCheck) {
-                $form->get('plainPassword')->addError(new FormError('Please provide a password for the guide.'));
+            // Hash password using Symfony UserPasswordHasher (works with UserInterface)
+            $plain = $form->get('plainPassword')->getData();
+            if ($plain) {
+                $guide->setPassword($hasher->hashPassword($guide, $plain));
             }
 
-            // If there are now errors, re-render the form
-            if (count($form->getErrors(true)) > 0) {
-                return $this->render('BackOffice/guide/new.html.twig', [
-                    'guide' => $guide,
-                    'form' => $form->createView(),
-                ]);
-            }
-            // Handle uploaded profile photo (unmapped `photoFile` field)
             $photoFile = $form->get('photoFile')->getData();
             if ($photoFile) {
-                $uploadsDir = $this->getParameter('kernel.project_dir') . '/public/uploads/guides';
-                if (!is_dir($uploadsDir)) {
-                    @mkdir($uploadsDir, 0755, true);
-                }
-                $filename = bin2hex(random_bytes(10)) . '.' . ($photoFile->guessExtension() ?: 'jpg');
-                $photoFile->move($uploadsDir, $filename);
-                $guide->setPhoto($filename);
+                $fn = $this->uploadPhoto($photoFile, $logger);
+                if ($fn) { $guide->setPhoto($fn); }
             }
 
-            // Validate and set password — password column is NOT NULL in DB
-            $plainPassword = $form->get('plainPassword')->getData();
-            if ($plainPassword === null || $plainPassword === '') {
-                $form->get('plainPassword')->addError(new FormError('Please provide a password.'));
-            } else {
-                $guide->setPassword($passwordHasher->hashPassword($guide, $plainPassword));
+            $em->persist($guide);
+            $em->flush();
 
-                $entityManager->persist($guide);
-                $entityManager->flush();
+            // Welcome email with credentials
+        try {
+    $email = (new Email())
+        ->from('mariemmadeni25@gmail.com')
+        ->to((string) $guide->getEmail())
+        ->subject('Welcome to Trava — Your Guide Account')
+        ->html($this->renderView('emails/guide_welcome.html.twig', [
+            'guide'    => $guide,
+            'username' => $guide->getUsername(),
+            'loginUrl' => $request->getSchemeAndHttpHost() . '/guide/login',
+        ]));
+    $mailer->send($email);
+} catch (\Throwable $e) {
+    dump($e->getMessage(), $e->getFile(), $e->getLine());
+    die();
+}
 
-                return $this->redirectToRoute('app_guide_index', [], Response::HTTP_SEE_OTHER);
-            }
+            return $this->redirectToRoute('app_guide_index', ['saved' => 'created']);
         }
 
-        return $this->render('BackOffice/guide/new.html.twig', [
-            'guide' => $guide,
-            'form' => $form->createView(),
-        ]);
+        return $this->render('BackOffice/guide/new.html.twig', ['guide' => $guide, 'form' => $form]);
     }
+
+    // ── Edit ──────────────────────────────────────────────────────────────────
+
+    #[Route('/{id}/edit', name: 'app_guide_edit', methods: ['GET', 'POST'])]
+    public function edit(
+        Request $request,
+        Guide $guide,
+        EntityManagerInterface $em,
+        LoggerInterface $logger,
+        UserPasswordHasherInterface $hasher
+    ): Response {
+        $form = $this->createForm(GuideType::class, $guide, ['is_new' => false]);
+        $form->handleRequest($request);
+
+        if ($form->isSubmitted() && $form->isValid()) {
+            $plain = $form->get('plainPassword')->getData();
+            if ($plain) {
+                $guide->setPassword($hasher->hashPassword($guide, $plain));
+            }
+
+            $photoFile = $form->get('photoFile')->getData();
+            if ($photoFile) {
+                if ($guide->getPhoto()) { $this->deletePhotoFile($guide->getPhoto()); }
+                $fn = $this->uploadPhoto($photoFile, $logger);
+                if ($fn) { $guide->setPhoto($fn); }
+            }
+
+            $em->flush();
+            return $this->redirectToRoute('app_guide_index', ['saved' => 'updated']);
+        }
+
+        return $this->render('BackOffice/guide/edit.html.twig', ['guide' => $guide, 'form' => $form]);
+    }
+
+    // ── Show ──────────────────────────────────────────────────────────────────
 
     #[Route('/{id}', name: 'app_guide_show', methods: ['GET'])]
     public function show(Guide $guide): Response
     {
-        return $this->render('BackOffice/guide/show.html.twig', [
-            'guide' => $guide,
-        ]);
+        return $this->render('BackOffice/guide/show.html.twig', ['guide' => $guide]);
     }
 
-    #[Route('/{id}/edit', name: 'app_guide_edit', methods: ['GET', 'POST'])]
-    public function edit(Request $request, Guide $guide, EntityManagerInterface $entityManager, UserPasswordHasherInterface $passwordHasher): Response
-    {
-        $form = $this->createForm(GuideType::class, $guide);
-        $form->handleRequest($request);
-
-        if ($form->isSubmitted() && $form->isValid()) {
-            // Handle uploaded profile photo (unmapped `photoFile` field)
-            $photoFile = $form->get('photoFile')->getData();
-            if ($photoFile) {
-                $uploadsDir = $this->getParameter('kernel.project_dir') . '/public/uploads/guides';
-                if (!is_dir($uploadsDir)) {
-                    @mkdir($uploadsDir, 0755, true);
-                }
-                $filename = bin2hex(random_bytes(10)) . '.' . ($photoFile->guessExtension() ?: 'jpg');
-                $photoFile->move($uploadsDir, $filename);
-                $guide->setPhoto($filename);
-            }
-
-            // Hash and set password when provided via the unmapped `plainPassword` field
-            $plainPassword = $form->get('plainPassword')->getData();
-            if ($plainPassword) {
-                $guide->setPassword($passwordHasher->hashPassword($guide, $plainPassword));
-            }
-
-            $entityManager->flush();
-
-            return $this->redirectToRoute('app_guide_index', [], Response::HTTP_SEE_OTHER);
-        }
-
-        return $this->render('BackOffice/guide/edit.html.twig', [
-            'guide' => $guide,
-            'form' => $form->createView(),
-        ]);
-    }
+    // ── Delete ────────────────────────────────────────────────────────────────
 
     #[Route('/{id}', name: 'app_guide_delete', methods: ['POST'])]
-public function delete(Request $request, Guide $guide, EntityManagerInterface $entityManager): Response
-{
-    // Fix CSRF check
-    if ($this->isCsrfTokenValid('delete'.$guide->getId(), $request->request->get('_token'))) {
-
-        // Check if any Tours reference this guide
-        $toursCount = $entityManager->getRepository(\App\Entity\Tour::class)
-            ->count(['guide' => $guide]);
-
-        if ($toursCount > 0) {
-            // Show error message if guide is linked to tours
-            $this->addFlash('error', 'Cannot delete this guide because it is associated with one or more tours.');
-        } else {
-            // Safe to delete
-            $entityManager->remove($guide);
-            $entityManager->flush();
-            $this->addFlash('success', 'Guide deleted successfully.');
+    public function delete(Request $request, Guide $guide, EntityManagerInterface $em): Response
+    {
+        if ($this->isCsrfTokenValid('delete' . $guide->getId(), $request->request->get('_token'))) {
+            if ($em->getRepository(\App\Entity\Tour::class)->count(['guide' => $guide]) > 0) {
+                return $this->redirectToRoute('app_guide_index', ['saved' => 'hasTours']);
+            }
+            if ($guide->getPhoto()) { $this->deletePhotoFile($guide->getPhoto()); }
+            $em->remove($guide);
+            $em->flush();
+            return $this->redirectToRoute('app_guide_index', ['saved' => 'deleted']);
         }
-    } else {
-        $this->addFlash('error', 'Invalid CSRF token.');
+        return $this->redirectToRoute('app_guide_index');
     }
 
-    return $this->redirectToRoute('app_guide_index', [], Response::HTTP_SEE_OTHER);
-}
+    // ── Check (AJAX: has tours?) ──────────────────────────────────────────────
 
-#[Route('/{id}/check', name: 'app_guide_check', methods: ['GET'])]
-public function checkGuide(Guide $guide, EntityManagerInterface $entityManager): JsonResponse
-{
-    $toursCount = $entityManager->getRepository(\App\Entity\Tour::class)
-        ->count(['guide' => $guide]);
-
-    return $this->json(['hasTours' => $toursCount > 0]);
-}
-
-
+    #[Route('/{id}/check', name: 'app_guide_check', methods: ['GET'])]
+    public function checkGuide(Guide $guide, EntityManagerInterface $em): JsonResponse
+    {
+        return $this->json(['hasTours' => $em->getRepository(\App\Entity\Tour::class)->count(['guide' => $guide]) > 0]);
+    }
 }

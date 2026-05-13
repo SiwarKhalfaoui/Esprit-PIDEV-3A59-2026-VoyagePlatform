@@ -1,0 +1,84 @@
+/* ═══════════════════════════════════════════════════════════
+   dashboard-table.css
+   Place in: src/main/resources/tn/esprit/styles/
+   Reference in FXML: /tn/esprit/styles/dashboard-table.css
+═══════════════════════════════════════════════════════════ */
+
+/* ── TableView container ── */
+.table-view {
+    -fx-background-color: white;
+    -fx-border-color: transparent;
+}
+
+/* ── Column header background bar ── */
+.table-view .column-header-background {
+    -fx-background-color: #3B6FE8;
+    -fx-background-radius: 0;
+}
+
+/* ── Individual column headers + filler (right edge) ── */
+.table-view .column-header,
+.table-view .filler {
+    -fx-background-color: transparent;
+    -fx-border-color: transparent;
+    -fx-size: 38px;
+}
+
+/* ── Header label text ── */
+.table-view .column-header .label {
+    -fx-text-fill: white;
+    -fx-font-weight: bold;
+    -fx-font-size: 11px;
+    -fx-padding: 4 0 4 6;
+    -fx-alignment: CENTER_LEFT;
+}
+
+/* ── Sort arrow (keep it white) ── */
+.table-view .column-header .arrow {
+    -fx-background-color: rgba(255,255,255,0.7);
+}
+
+/* ── Row cells ── */
+.table-row-cell {
+    -fx-background-color: white;
+    -fx-border-color: transparent transparent #F2F4F7 transparent;
+    -fx-border-width: 0 0 1 0;
+    -fx-cell-size: 46px;
+}
+
+.table-row-cell:odd    { -fx-background-color: #FAFBFF; }
+.table-row-cell:hover  { -fx-background-color: #F0F5FF; }
+.table-row-cell:selected,
+.table-row-cell:selected:odd {
+    -fx-background-color: #EEF4FF;
+}
+
+/* ── Cell text ── */
+.table-row-cell .table-cell {
+    -fx-text-fill: #344054;
+    -fx-font-size: 12px;
+    -fx-padding: 0 8 0 8;
+    -fx-border-color: transparent;
+}
+
+/* ── Scroll bars — slim ── */
+.scroll-bar:vertical   { -fx-pref-width: 5;  }
+.scroll-bar:horizontal { -fx-pref-height: 5; }
+.scroll-bar .thumb {
+    -fx-background-color: #D0D5DD;
+    -fx-background-radius: 4;
+}
+.scroll-bar .track {
+    -fx-background-color: transparent;
+}
+.scroll-bar .increment-button,
+.scroll-bar .decrement-button {
+    -fx-pref-height: 0;
+    -fx-pref-width:  0;
+}
+
+/* ── Empty-state placeholder label ── */
+.table-view .empty-display-text {
+    -fx-text-fill: #98A2B3;
+    -fx-font-size: 13px;
+}

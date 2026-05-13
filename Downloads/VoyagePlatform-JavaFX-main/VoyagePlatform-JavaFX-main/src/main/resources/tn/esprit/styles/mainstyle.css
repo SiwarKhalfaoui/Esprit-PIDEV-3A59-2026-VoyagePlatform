@@ -1,0 +1,221 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   TRAVA  —  Global Stylesheet
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+/* ── Colour tokens ────────────────────────────────────────────────────────── */
+/* navy : #1a2a4a  |  coral : #ef5a3a  |  white : #ffffff */
+
+/* ── Root ─────────────────────────────────────────────────────────────────── */
+.root {
+    -fx-font-family: "Arial";
+}
+
+/* ══════════════════════════════════════════════════════════════════════════
+   NAVBAR
+   ══════════════════════════════════════════════════════════════════════════ */
+.navbar {
+    -fx-background-color: #1a2a4a;
+    -fx-padding: 13 30 13 30;
+}
+
+/* Logo */
+.logo-box { }
+
+.logo-triangle {
+    -fx-fill: #ef5a3a;
+}
+
+.logo-text {
+    -fx-text-fill: white;
+    -fx-font-size:10px;
+    -fx-font-weight: bold;
+    -fx-letter-spacing: 2px;
+}
+
+/* Nav links */
+.nav-link {
+    -fx-text-fill: white;
+    -fx-font-size: 13px;
+    -fx-cursor: hand;
+}
+
+.nav-link:hover,
+.nav-link-hover {
+    -fx-text-fill: #ef5a3a;
+}
+
+.nav-arrow {
+    -fx-text-fill: white;
+    -fx-font-size: 10px;
+}
+
+/* Login button */
+.btn-login {
+    -fx-background-color: #ef5a3a;
+    -fx-text-fill: white;
+    -fx-font-size: 13px;
+    -fx-font-weight: bold;
+    -fx-background-radius: 20px;
+    -fx-padding: 7 22 7 22;
+    -fx-cursor: hand;
+    -fx-border-radius: 20px;
+}
+
+.btn-login:hover {
+    -fx-background-color: #d94e30;
+}
+
+/* ══════════════════════════════════════════════════════════════════════════
+   HERO
+   ══════════════════════════════════════════════════════════════════════════ */
+.hero {
+    -fx-background-image: url("/img/bg_1.jpg");
+    -fx-background-size: cover;
+    -fx-background-position: center;
+    -fx-min-height: 460px;
+}
+
+/* ── Scenery shapes ─────────────────────────────────────────────────────── */
+.cloud {
+    -fx-fill: rgba(240, 248, 255, 0.78);
+}
+
+.island-dark {
+    -fx-fill: #256025;
+}
+
+.island-mid {
+    -fx-fill: #2d7a2d;
+}
+
+.island-light {
+    -fx-fill: #3a8f3a;
+}
+
+.beach {
+    -fx-fill: #e8d5a3;
+}
+
+.water {
+    -fx-fill:
+            linear-gradient(
+                    to bottom,
+                    rgba(64,180,224,0.65) 0%,
+                    rgba(13,128,176,0.85) 100%
+            );
+}
+
+.sail {
+    -fx-fill: white;
+}
+
+.hull {
+    -fx-fill: #cccccc;
+}
+
+/* Dark left gradient overlay for readability */
+.hero-overlay {
+    -fx-background-color:
+            linear-gradient(
+                    to right,
+                    rgba(13,32,64,0.55) 0%,
+                    rgba(13,32,64,0.12) 70%,
+                    transparent 100%
+            );
+}
+
+/* ── Hero content ───────────────────────────────────────────────────────── */
+.hero-content {
+    -fx-padding: 46 0 0 58;
+    -fx-max-width: 660px;
+}
+
+.hero-title-bold {
+    -fx-font-family: "Georgia";
+    -fx-font-size: 62px;
+    -fx-font-weight: bold;
+    -fx-text-fill: white;
+    -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.45), 4, 0, 1, 1);
+}
+
+.hero-title-regular {
+    -fx-font-family: "Georgia";
+    -fx-font-size: 44px;
+    -fx-font-weight: normal;
+    -fx-text-fill: white;
+    -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.45), 4, 0, 1, 1);
+}
+
+.hero-tagline {
+    -fx-font-size: 13px;
+    -fx-text-fill: rgba(255,255,255,0.88);
+}
+
+/* ── Search bar ─────────────────────────────────────────────────────────── */
+.search-bar {
+    -fx-background-color: white;
+    -fx-background-radius: 4px;
+    -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.28), 10, 0, 0, 3);
+    -fx-max-width: 650px;
+}
+
+.search-field {
+    -fx-background-color: transparent;
+    -fx-border-color: transparent;
+    -fx-font-size: 13px;
+    -fx-text-fill: #444;
+    -fx-padding: 14 16 14 16;
+    -fx-prompt-text-fill: #aaa;
+}
+
+.search-sep {
+    -fx-padding: 8 0 8 0;
+}
+
+.search-combo {
+    -fx-background-color: transparent;
+    -fx-border-color: transparent;
+    -fx-font-size: 13px;
+    -fx-padding: 0 8 0 8;
+}
+
+.search-combo .combo-box-base {
+    -fx-background-color: transparent;
+    -fx-border-color: transparent;
+}
+
+.btn-search {
+    -fx-background-color: #ef5a3a;
+    -fx-text-fill: white;
+    -fx-font-size: 15px;
+    -fx-font-weight: bold;
+    -fx-background-radius: 0 4 4 0;
+    -fx-padding: 14 30 14 30;
+    -fx-cursor: hand;
+}
+
+.btn-search:hover {
+    -fx-background-color: #d94e30;
+}
+
+/* ── Browse highlights ──────────────────────────────────────────────────── */
+.browse-label {
+    -fx-font-size: 13px;
+    -fx-text-fill: rgba(255,255,255,0.88);
+}
+
+.highlight-btn {
+    -fx-background-color: white;
+    -fx-text-fill: #333;
+    -fx-font-size: 13px;
+    -fx-background-radius: 4px;
+    -fx-border-radius: 4px;
+    -fx-padding: 10 18 10 18;
+    -fx-cursor: hand;
+    -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.14), 4, 0, 0, 2);
+}
+
+.highlight-btn:hover {
+    -fx-background-color: #f5f5f5;
+    -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.24), 6, 0, 0, 3);
+}

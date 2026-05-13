@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.geometry.*?>
+
+<BorderPane xmlns="http://javafx.com/javafx/21"
+            xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="tn.esprit.controllers.UserFormController"
+            stylesheets="@styles/styles.css"
+            style="-fx-background-color: #f8fafc;">
+
+    <center>
+        <VBox spacing="16" style="-fx-padding: 24; -fx-alignment: TOP_CENTER;">
+            <Label fx:id="headerLabel" text="Nouvel utilisateur"
+                   style="-fx-font-size: 20px; -fx-font-weight: bold; -fx-text-fill: #111827;"/>
+            <HBox fx:id="errorBox" spacing="10" style="-fx-background-color: #fee2e2; -fx-padding: 10; -fx-background-radius: 10;"
+                  visible="false" managed="false">
+                <Label text="❌" style="-fx-font-size: 14px;"/>
+                <Label fx:id="errorLabel" wrapText="true" style="-fx-text-fill: #991b1b; -fx-font-size: 13px;"/>
+            </HBox>
+
+            <VBox spacing="14" style="-fx-background-color: white; -fx-background-radius: 16;
+                          -fx-border-color: #e5e7eb; -fx-border-radius: 16;
+                          -fx-padding: 24; -fx-effect: dropshadow(gaussian,rgba(0,0,0,0.05),8,0,0,2);"
+                  maxWidth="520">
+                <GridPane hgap="16" vgap="14">
+                    <columnConstraints>
+                        <ColumnConstraints halignment="RIGHT" minWidth="110"/>
+                        <ColumnConstraints hgrow="ALWAYS"/>
+                    </columnConstraints>
+
+                    <Label text="Email *" GridPane.rowIndex="0" GridPane.columnIndex="0"/>
+                    <TextField fx:id="emailField" promptText="email@exemple.com"
+                               GridPane.rowIndex="0" GridPane.columnIndex="1"/>
+
+                    <Label text="Mot de passe" GridPane.rowIndex="1" GridPane.columnIndex="0"/>
+                    <PasswordField fx:id="passwordField" promptText="Laisser vide pour conserver"
+                                   GridPane.rowIndex="1" GridPane.columnIndex="1"/>
+
+                    <Label text="Nom *" GridPane.rowIndex="2" GridPane.columnIndex="0"/>
+                    <TextField fx:id="nomField" promptText="Nom" GridPane.rowIndex="2" GridPane.columnIndex="1"/>
+
+                    <Label text="Prénom *" GridPane.rowIndex="3" GridPane.columnIndex="0"/>
+                    <TextField fx:id="prenomField" promptText="Prénom" GridPane.rowIndex="3" GridPane.columnIndex="1"/>
+
+                    <Label text="Téléphone" GridPane.rowIndex="4" GridPane.columnIndex="0"/>
+                    <TextField fx:id="telField" promptText="+216 99 999 999"
+                               GridPane.rowIndex="4" GridPane.columnIndex="1"/>
+
+                    <Label text="Rôle *" GridPane.rowIndex="5" GridPane.columnIndex="0"/>
+                    <ComboBox fx:id="roleCombo" promptText="Selectionner un role"
+                              GridPane.rowIndex="5" GridPane.columnIndex="1"/>
+                </GridPane>
+            </VBox>
+
+            <HBox spacing="12" alignment="CENTER_RIGHT" style="-fx-padding: 0 0 0 0;">
+                <Button fx:id="btnCancel" text="Annuler" styleClass="btn-secondary" onAction="#handleCancel"/>
+                <Button fx:id="btnSave" text="💾  Enregistrer" styleClass="btn-primary" onAction="#handleSave"/>
+            </HBox>
+        </VBox>
+    </center>
+</BorderPane>

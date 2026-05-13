@@ -1,0 +1,148 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.*?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.image.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.text.*?>
+
+<VBox prefHeight="650.0" prefWidth="500.0" spacing="0" style="-fx-background-color: #f4f6f9;" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="tn.esprit.controllers.AccommodationFormController">
+
+    <!-- Card Header -->
+    <VBox style="-fx-background-color: #007bff; -fx-background-radius: 4px 4px 0 0;">
+        <padding>
+            <Insets bottom="15.0" left="20.0" right="20.0" top="15.0" />
+        </padding>
+        <children>
+            <Label fx:id="titleLabel" text="Add Accommodation" textFill="white">
+                <font>
+                    <Font name="System Bold" size="20.0" />
+                </font>
+            </Label>
+        </children>
+    </VBox>
+
+    <!-- FIXED: Wrapped in ScrollPane so buttons don't vanish when AI banner appears -->
+    <ScrollPane fitToWidth="true" fitToHeight="true" style="-fx-background-color: white;">
+        <content>
+            <VBox spacing="12.0" style="-fx-background-color: white;">
+                <padding>
+                    <Insets bottom="20.0" left="20.0" right="20.0" top="20.0" />
+                </padding>
+                <children>
+                    <VBox spacing="5.0">
+                        <children>
+                            <Label text="Accommodation Name *" textFill="#dc3545">
+                                <font><Font name="System Bold" size="13.0" /></font>
+                            </Label>
+                            <TextField fx:id="nameField" promptText="Enter accommodation name" />
+                        </children>
+                    </VBox>
+
+                    <HBox spacing="15.0">
+                        <children>
+                            <VBox spacing="5.0" HBox.hgrow="ALWAYS">
+                                <children>
+                                    <Label text="Type *" textFill="#dc3545">
+                                        <font><Font name="System Bold" size="13.0" /></font>
+                                    </Label>
+                                    <ComboBox fx:id="typeCombo" prefWidth="220.0" promptText="Select type..." />
+                                </children>
+                            </VBox>
+                            <VBox spacing="5.0" HBox.hgrow="ALWAYS">
+                                <children>
+                                    <Label text="Destination *" textFill="#dc3545">
+                                        <font><Font name="System Bold" size="13.0" /></font>
+                                    </Label>
+                                    <ComboBox fx:id="destinationCombo" prefWidth="220.0" promptText="Select destination..." />
+                                </children>
+                            </VBox>
+                        </children>
+                    </HBox>
+
+                    <VBox spacing="5.0">
+                        <children>
+                            <Label text="Address *" textFill="#dc3545">
+                                <font><Font name="System Bold" size="13.0" /></font>
+                            </Label>
+                            <TextField fx:id="addressField" promptText="Enter full address" />
+                        </children>
+                    </VBox>
+
+                    <HBox fx:id="priceHintBox" alignment="CENTER_LEFT" spacing="10" visible="false" managed="false" style="-fx-background-color: #fff8e1; -fx-background-radius: 8; -fx-border-color: #ffc107; -fx-border-radius: 8; -fx-border-width: 1; -fx-padding: 10 14;">
+                        <Label text="💡" style="-fx-font-size: 18px;"/>
+                        <VBox spacing="2">
+                            <Label fx:id="priceHintTitle" text="Market Price Intelligence" style="-fx-font-weight: bold; -fx-font-size: 13px; -fx-text-fill: #856404;"/>
+                            <Label fx:id="priceHintText" text="" wrapText="true" style="-fx-font-size: 12px; -fx-text-fill: #6d4c00;"/>
+                        </VBox>
+                    </HBox>
+
+                    <HBox spacing="15.0" alignment="BOTTOM_LEFT">
+                        <children>
+                            <VBox spacing="5.0" HBox.hgrow="ALWAYS">
+                                <children>
+                                    <Label text="Latitude"><font><Font name="System Bold" size="13.0" /></font></Label>
+                                    <TextField fx:id="latitudeField" promptText="e.g., 48.8566" />
+                                </children>
+                            </VBox>
+                            <VBox spacing="5.0" HBox.hgrow="ALWAYS">
+                                <children>
+                                    <Label text="Longitude"><font><Font name="System Bold" size="13.0" /></font></Label>
+                                    <TextField fx:id="longitudeField" promptText="e.g., 2.3522" />
+                                </children>
+                            </VBox>
+                            <Button fx:id="btnPickMap" text="📍 Pick from Map" onAction="#handlePickFromMap" style="-fx-background-color: #0f3460; -fx-text-fill: #4fc3f7; -fx-border-color: rgba(79,195,247,0.5); -fx-border-radius: 6; -fx-background-radius: 6; -fx-cursor: hand; -fx-font-size: 12px; -fx-font-weight: bold; -fx-padding: 8 12; -fx-pref-height: 32;" prefWidth="140"/>
+                        </children>
+                    </HBox>
+
+                    <VBox spacing="5.0">
+                        <children>
+                            <Label text="Amenities"><font><Font name="System Bold" size="13.0" /></font></Label>
+                            <ScrollPane prefHeight="80.0" fitToWidth="true" style="-fx-background-color: transparent;">
+                                <content>
+                                    <FlowPane fx:id="amenitiesFlowPane" hgap="10.0" vgap="10.0" />
+                                </content>
+                            </ScrollPane>
+                        </children>
+                    </VBox>
+
+                    <VBox spacing="8.0">
+                        <children>
+                            <Label text="Accommodation Image"><font><Font name="System Bold" size="13.0" /></font></Label>
+                            <StackPane style="-fx-border-color: #007bff; -fx-border-style: dashed; -fx-border-radius: 4px; -fx-border-width: 2px; -fx-background-color: #f8f9fa;">
+                                <children>
+                                    <VBox alignment="CENTER" spacing="10.0">
+                                        <padding>
+                                            <Insets bottom="15.0" left="15.0" right="15.0" top="15.0" />
+                                        </padding>
+                                        <children>
+                                            <ImageView fx:id="imagePreview" fitHeight="120.0" fitWidth="200.0" pickOnBounds="true" preserveRatio="true" />
+                                            <Label text="📷 Drop image here or click Browse" textFill="#6c757d" />
+                                        </children>
+                                    </VBox>
+                                </children>
+                            </StackPane>
+                            <HBox alignment="CENTER_LEFT" spacing="10.0">
+                                <children>
+                                    <Label fx:id="imageLabel" text="No file selected" textFill="#6c757d" />
+                                    <Region HBox.hgrow="ALWAYS" />
+                                    <Button fx:id="browseButton" text="📁 Browse" />
+                                </children>
+                            </HBox>
+                        </children>
+                    </VBox>
+
+                    <Label fx:id="errorLabel" visible="false" wrapText="true" textFill="#dc3545" />
+
+                    <HBox alignment="CENTER_RIGHT" spacing="10.0">
+                        <children>
+                            <Button fx:id="cancelButton" prefWidth="100.0" text="❌ Cancel" />
+                            <Button fx:id="saveButton" prefWidth="100.0" text="💾 Save" />
+                        </children>
+                    </HBox>
+                </children>
+            </VBox>
+        </content>
+    </ScrollPane>
+
+</VBox>

@@ -1,0 +1,269 @@
+/* =============================================
+   VoyagePlatform JavaFX — Shared Design System
+   ============================================= */
+
+/* Root font and background */
+.root {
+    -fx-font-family: "Segoe UI", Arial, sans-serif;
+    -fx-font-size: 13px;
+    -fx-background-color: #f8fafc;
+}
+
+/* ---- Buttons ---- */
+.btn-primary {
+    -fx-background-color: #6366f1;
+    -fx-text-fill: white;
+    -fx-background-radius: 8;
+    -fx-padding: 8 20 8 20;
+    -fx-font-size: 13px;
+    -fx-cursor: hand;
+}
+.btn-primary:hover {
+    -fx-background-color: #4f46e5;
+}
+.btn-primary:pressed {
+    -fx-background-color: #3730a3;
+}
+
+.btn-danger {
+    -fx-background-color: #ef4444;
+    -fx-text-fill: white;
+    -fx-background-radius: 8;
+    -fx-padding: 8 20 8 20;
+    -fx-font-size: 13px;
+    -fx-cursor: hand;
+}
+.btn-danger:hover {
+    -fx-background-color: #dc2626;
+}
+
+.btn-secondary {
+    -fx-background-color: #e5e7eb;
+    -fx-text-fill: #374151;
+    -fx-background-radius: 8;
+    -fx-padding: 8 20 8 20;
+    -fx-font-size: 13px;
+    -fx-cursor: hand;
+}
+.btn-secondary:hover {
+    -fx-background-color: #d1d5db;
+}
+
+/* ---- Form Fields ---- */
+.text-field, .text-area, .combo-box {
+    -fx-background-color: white;
+    -fx-border-color: #d1d5db;
+    -fx-border-radius: 6;
+    -fx-background-radius: 6;
+    -fx-padding: 8;
+    -fx-font-size: 13px;
+}
+.text-field:focused, .text-area:focused, .combo-box:focused {
+    -fx-border-color: #6366f1;
+    -fx-border-width: 2;
+}
+
+/* ---- Table ---- */
+.table-view {
+    -fx-background-color: white;
+    -fx-border-color: #e5e7eb;
+    -fx-border-radius: 8;
+    -fx-background-radius: 8;
+}
+.table-view .column-header {
+    -fx-background-color: #f1f5f9;
+    -fx-font-weight: bold;
+    -fx-text-fill: #374151;
+    -fx-padding: 10;
+}
+.table-row-cell:odd {
+    -fx-background-color: #f8fafc;
+}
+.table-row-cell:even {
+    -fx-background-color: white;
+}
+.table-row-cell:selected {
+    -fx-background-color: #eef2ff;
+    -fx-text-fill: #1e1b4b;
+}
+
+/* Table row hover effect — GUI polish */
+.table-row-cell:hover {
+    -fx-background-color: #f5f3ff;
+    -fx-cursor: hand;
+}
+
+/* ---- Labels ---- */
+.label-title {
+    -fx-font-size: 22px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #1e1b4b;
+}
+.label-subtitle {
+    -fx-font-size: 14px;
+    -fx-text-fill: #6b7280;
+}
+.label-field {
+    -fx-font-size: 13px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #374151;
+}
+
+/* ---- Cards / Panels ---- */
+.card {
+    -fx-background-color: white;
+    -fx-border-color: #e5e7eb;
+    -fx-border-radius: 12;
+    -fx-background-radius: 12;
+    -fx-padding: 20;
+    -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.06), 8, 0, 0, 2);
+}
+
+/* ---- Status badges ---- */
+.badge-scheduled {
+    -fx-background-color: #d1fae5;
+    -fx-text-fill: #065f46;
+    -fx-background-radius: 20;
+    -fx-padding: 4 10 4 10;
+    -fx-font-size: 11px;
+}
+.badge-cancelled {
+    -fx-background-color: #fee2e2;
+    -fx-text-fill: #991b1b;
+    -fx-background-radius: 20;
+    -fx-padding: 4 10 4 10;
+    -fx-font-size: 11px;
+}
+.badge-delayed {
+    -fx-background-color: #fef3c7;
+    -fx-text-fill: #92400e;
+    -fx-background-radius: 20;
+    -fx-padding: 4 10 4 10;
+    -fx-font-size: 11px;
+}
+
+/* Transport status badges (actif / inactif) */
+.badge-actif {
+    -fx-background-color: #d1fae5;
+    -fx-text-fill: #065f46;
+    -fx-background-radius: 12;
+    -fx-padding: 2 8 2 8;
+    -fx-font-weight: bold;
+}
+.badge-inactif {
+    -fx-background-color: #fee2e2;
+    -fx-text-fill: #991b1b;
+    -fx-background-radius: 12;
+    -fx-padding: 2 8 2 8;
+    -fx-font-weight: bold;
+}
+
+/* ---- Sidebar (for future integration) ---- */
+.sidebar {
+    -fx-background-color: #1e1b4b;
+    -fx-padding: 20 0 20 0;
+}
+.sidebar-item {
+    -fx-text-fill: #c7d2fe;
+    -fx-padding: 10 20 10 20;
+    -fx-font-size: 13px;
+    -fx-cursor: hand;
+}
+.sidebar-item:hover {
+    -fx-background-color: #312e81;
+    -fx-text-fill: white;
+}
+.sidebar-item-active {
+    -fx-background-color: #6366f1;
+    -fx-text-fill: white;
+}
+
+/* Fix: labels inside white cards must be dark */
+.card .label {
+    -fx-text-fill: #374151;
+}
+
+.label-section-title {
+    -fx-font-size: 14px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #6366f1;
+}
+
+/* ---- ScrollPane polish ---- */
+.scroll-pane {
+    -fx-background-color: transparent;
+    -fx-background: transparent;
+    -fx-border-color: transparent;
+}
+.scroll-pane > .viewport {
+    -fx-background-color: transparent;
+}
+.scroll-pane > .scroll-bar:vertical {
+    -fx-background-color: transparent;
+    -fx-padding: 4;
+}
+.scroll-pane > .scroll-bar:vertical > .thumb {
+    -fx-background-color: #c7d2fe;
+    -fx-background-radius: 8;
+}
+.scroll-pane > .scroll-bar:vertical > .increment-button,
+.scroll-pane > .scroll-bar:vertical > .decrement-button {
+    -fx-background-color: transparent;
+    -fx-padding: 0;
+}
+
+/* ── Auth Pages (Login / Register / Forgot Password) ───────────────────── */
+.auth-root {
+    -fx-background-color: #f1f5f9;
+}
+
+.auth-side-panel {
+    -fx-background-image: url("/img/bg_5.jpg");
+    -fx-background-size: cover;
+    -fx-background-position: center;
+    -fx-padding: 60 40 60 40;
+    -fx-min-width: 420;
+    -fx-max-width: 520;
+    -fx-alignment: bottom-left;
+}
+
+.auth-side-title {
+    -fx-font-size: 28px;
+    -fx-font-weight: bold;
+    -fx-text-fill: white;
+    -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.5), 6, 0, 1, 1);
+}
+
+.auth-side-subtitle {
+    -fx-font-size: 14px;
+    -fx-text-fill: rgba(255, 255, 255, 0.92);
+    -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.4), 4, 0, 1, 1);
+}
+
+.auth-card {
+    -fx-background-color: white;
+    -fx-background-radius: 16;
+    -fx-padding: 40;
+    -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.08), 12, 0, 0, 4);
+}
+
+.auth-title {
+    -fx-font-size: 24px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #1e1b4b;
+}
+
+.auth-subtitle {
+    -fx-font-size: 13px;
+    -fx-text-fill: #6b7280;
+}
+
+.auth-error {
+    -fx-font-size: 12px;
+    -fx-text-fill: #ef4444;
+}
+
+.auth-success {
+    -fx-font-size: 12px;
+    -fx-text-fill: #10b981;
+}

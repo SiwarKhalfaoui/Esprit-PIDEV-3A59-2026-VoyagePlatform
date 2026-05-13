@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<VBox xmlns:fx="http://javafx.com/fxml"
+      fx:controller="tn.esprit.controllers.GuideBookingsController"
+      maxWidth="Infinity" maxHeight="Infinity"
+      style="-fx-background-color:#F4F6F8; -fx-padding:28 32 28 32;" spacing="24">
+
+    <!-- Header -->
+    <VBox spacing="8">
+        <Label text="All Bookings" style="-fx-font-size:24; -fx-font-weight:bold; -fx-text-fill:#101828;"/>
+        <Label text="Manage and review all your tour reservations." style="-fx-font-size:14; -fx-text-fill:#667085;"/>
+    </VBox>
+
+    <!-- Toolbar -->
+    <HBox alignment="CENTER_LEFT" spacing="16">
+        <TextField fx:id="tfSearch" promptText="🔍 Search traveler or tour..."
+                   prefWidth="300"
+                   style="-fx-background-color:white; -fx-border-color:#D0D5DD; -fx-border-radius:8; -fx-background-radius:8; -fx-padding:8 12 8 12;"/>
+        <ComboBox fx:id="cbStatusFilter" prefWidth="150"
+                  style="-fx-background-color:white; -fx-border-color:#D0D5DD; -fx-border-radius:8; -fx-background-radius:8;"/>
+        <Region HBox.hgrow="ALWAYS"/>
+        <Button text="✓ Confirm" onAction="#handleConfirm"
+                style="-fx-background-color:#12B76A; -fx-text-fill:white; -fx-font-weight:bold; -fx-background-radius:8; -fx-cursor:hand; -fx-padding:8 16 8 16;"/>
+        <Button text="✕ Cancel" onAction="#handleCancel"
+                style="-fx-background-color:#F04438; -fx-text-fill:white; -fx-font-weight:bold; -fx-background-radius:8; -fx-cursor:hand; -fx-padding:8 16 8 16;"/>
+    </HBox>
+
+    <!-- Table -->
+    <TableView fx:id="tableBookings" VBox.vgrow="ALWAYS"
+               style="-fx-background-color:white; -fx-background-radius:12; -fx-border-color:#EAECF0; -fx-border-radius:12; -fx-effect:dropshadow(gaussian,rgba(16,24,40,0.05),10,0,0,3);">
+        <columns>
+            <TableColumn fx:id="colTour" text="Tour" prefWidth="200"/>
+            <TableColumn fx:id="colTraveler" text="Traveler" prefWidth="180"/>
+            <TableColumn fx:id="colContact" text="Contact" prefWidth="250"/>
+            <TableColumn fx:id="colPax" text="Pax" prefWidth="80"/>
+            <TableColumn fx:id="colPrice" text="Total Price" prefWidth="120"/>
+            <TableColumn fx:id="colStatus" text="Status" prefWidth="120"/>
+            <TableColumn fx:id="colDate" text="Date" prefWidth="150"/>
+        </columns>
+        <columnResizePolicy>
+            <TableView fx:constant="CONSTRAINED_RESIZE_POLICY"/>
+        </columnResizePolicy>
+    </TableView>
+
+</VBox>

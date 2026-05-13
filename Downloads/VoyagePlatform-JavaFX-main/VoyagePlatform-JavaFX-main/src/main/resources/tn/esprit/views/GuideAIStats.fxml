@@ -1,0 +1,155 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.chart.*?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.shape.*?>
+
+<VBox xmlns:fx="http://javafx.com/fxml"
+      fx:controller="tn.esprit.controllers.GuideAIStatsController"
+      maxWidth="Infinity" maxHeight="Infinity"
+      style="-fx-background-color:#F4F6F8;" spacing="0">
+
+    <!-- ── Header ── -->
+    <VBox spacing="4" style="-fx-padding:28 32 14 32;">
+        <Label text="🤖 AI Stats &amp; Insights"
+               style="-fx-font-size:24;-fx-font-weight:bold;-fx-text-fill:#101828;"/>
+        <Label text="Detailed analytics and AI-powered recommendations for your tour business."
+               style="-fx-font-size:13;-fx-text-fill:#667085;"/>
+    </VBox>
+
+    <ScrollPane fitToWidth="true" VBox.vgrow="ALWAYS"
+                style="-fx-background-color:transparent;-fx-background:#F4F6F8;
+                       -fx-border-color:transparent;">
+        <VBox spacing="24" style="-fx-padding:14 32 32 32;">
+
+            <!-- ══ STAT CARDS ══ -->
+            <HBox spacing="16">
+                <!-- Total Views -->
+                <VBox HBox.hgrow="ALWAYS" spacing="12"
+                      style="-fx-background-color:white;-fx-background-radius:14;
+                             -fx-border-color:#E4E7EC;-fx-border-radius:14;
+                             -fx-padding:20 24 20 24;
+                             -fx-effect:dropshadow(gaussian,rgba(16,24,40,0.05),10,0,0,3);">
+                    <HBox alignment="CENTER_LEFT" spacing="12">
+                        <StackPane style="-fx-background-color:#EEF2FF;-fx-background-radius:10;
+                                          -fx-min-width:40;-fx-min-height:40;">
+                            <Label text="👁" style="-fx-font-size:18;"/>
+                        </StackPane>
+                        <Label text="Total Views" style="-fx-font-size:14;-fx-text-fill:#667085;-fx-font-weight:bold;"/>
+                    </HBox>
+                    <Label fx:id="lblTotalViews" text="—"
+                           style="-fx-font-size:32;-fx-font-weight:bold;-fx-text-fill:#101828;"/>
+                    <Label text="Lifetime views across all tours" style="-fx-font-size:11;-fx-text-fill:#98A2B3;"/>
+                </VBox>
+
+                <!-- Conversion Rate -->
+                <VBox HBox.hgrow="ALWAYS" spacing="12"
+                      style="-fx-background-color:white;-fx-background-radius:14;
+                             -fx-border-color:#E4E7EC;-fx-border-radius:14;
+                             -fx-padding:20 24 20 24;
+                             -fx-effect:dropshadow(gaussian,rgba(16,24,40,0.05),10,0,0,3);">
+                    <HBox alignment="CENTER_LEFT" spacing="12">
+                        <StackPane style="-fx-background-color:#ECFDF3;-fx-background-radius:10;
+                                          -fx-min-width:40;-fx-min-height:40;">
+                            <Label text="🎯" style="-fx-font-size:18;"/>
+                        </StackPane>
+                        <Label text="Conversion Rate" style="-fx-font-size:14;-fx-text-fill:#667085;-fx-font-weight:bold;"/>
+                    </HBox>
+                    <Label fx:id="lblConversionRate" text="—"
+                           style="-fx-font-size:32;-fx-font-weight:bold;-fx-text-fill:#101828;"/>
+                    <Label text="Views converted to bookings" style="-fx-font-size:11;-fx-text-fill:#98A2B3;"/>
+                </VBox>
+
+                <!-- Avg. Booking Value -->
+                <VBox HBox.hgrow="ALWAYS" spacing="12"
+                      style="-fx-background-color:white;-fx-background-radius:14;
+                             -fx-border-color:#E4E7EC;-fx-border-radius:14;
+                             -fx-padding:20 24 20 24;
+                             -fx-effect:dropshadow(gaussian,rgba(16,24,40,0.05),10,0,0,3);">
+                    <HBox alignment="CENTER_LEFT" spacing="12">
+                        <StackPane style="-fx-background-color:#FDF2F8;-fx-background-radius:10;
+                                          -fx-min-width:40;-fx-min-height:40;">
+                            <Label text="💎" style="-fx-font-size:18;"/>
+                        </StackPane>
+                        <Label text="Avg. Value" style="-fx-font-size:14;-fx-text-fill:#667085;-fx-font-weight:bold;"/>
+                    </HBox>
+                    <Label fx:id="lblAvgValue" text="—"
+                           style="-fx-font-size:32;-fx-font-weight:bold;-fx-text-fill:#101828;"/>
+                    <Label text="Average revenue per booking" style="-fx-font-size:11;-fx-text-fill:#98A2B3;"/>
+                </VBox>
+
+                <!-- Total Revenue -->
+                <VBox HBox.hgrow="ALWAYS" spacing="12"
+                      style="-fx-background-color:white;-fx-background-radius:14;
+                             -fx-border-color:#E4E7EC;-fx-border-radius:14;
+                             -fx-padding:20 24 20 24;
+                             -fx-effect:dropshadow(gaussian,rgba(16,24,40,0.05),10,0,0,3);">
+                    <HBox alignment="CENTER_LEFT" spacing="12">
+                        <StackPane style="-fx-background-color:#FFF7ED;-fx-background-radius:10;
+                                          -fx-min-width:40;-fx-min-height:40;">
+                            <Label text="💰" style="-fx-font-size:18;"/>
+                        </StackPane>
+                        <Label text="Total Revenue" style="-fx-font-size:14;-fx-text-fill:#667085;-fx-font-weight:bold;"/>
+                    </HBox>
+                    <Label fx:id="lblTotalRevenue" text="—"
+                           style="-fx-font-size:32;-fx-font-weight:bold;-fx-text-fill:#101828;"/>
+                    <Label text="Lifetime confirmed revenue" style="-fx-font-size:11;-fx-text-fill:#98A2B3;"/>
+                </VBox>
+            </HBox>
+
+            <!-- ══ CHARTS SECTION ══ -->
+            <HBox spacing="20">
+                <!-- Trend Chart: Views vs Bookings (Last 30 Days) -->
+                <VBox HBox.hgrow="ALWAYS" spacing="0"
+                      style="-fx-background-color:white;-fx-background-radius:14;
+                             -fx-border-color:#E4E7EC;-fx-border-radius:14;
+                             -fx-effect:dropshadow(gaussian,rgba(16,24,40,0.05),10,0,0,3);">
+                    <VBox style="-fx-padding:20 24 12 24; -fx-border-color:#E4E7EC; -fx-border-width:0 0 1 0;">
+                        <Label text="📈 Trend Analysis" style="-fx-font-size:15;-fx-font-weight:bold;-fx-text-fill:#101828;"/>
+                        <Label text="Views vs Bookings (Last 30 Days)" style="-fx-font-size:12;-fx-text-fill:#667085;"/>
+                    </VBox>
+                    <LineChart fx:id="lineChart" prefHeight="300" animated="false"
+                               style="-fx-background-color:transparent;-fx-padding:12;">
+                        <xAxis><CategoryAxis side="BOTTOM" tickLabelRotation="-45"/></xAxis>
+                        <yAxis><NumberAxis side="LEFT"/></yAxis>
+                    </LineChart>
+                </VBox>
+
+                <!-- Pie Chart: Status Distribution -->
+                <VBox prefWidth="320" spacing="0"
+                      style="-fx-background-color:white;-fx-background-radius:14;
+                             -fx-border-color:#E4E7EC;-fx-border-radius:14;
+                             -fx-effect:dropshadow(gaussian,rgba(16,24,40,0.05),10,0,0,3);">
+                    <VBox style="-fx-padding:20 24 12 24; -fx-border-color:#E4E7EC; -fx-border-width:0 0 1 0;">
+                        <Label text="🍕 Booking Status" style="-fx-font-size:15;-fx-font-weight:bold;-fx-text-fill:#101828;"/>
+                        <Label text="Distribution of bookings" style="-fx-font-size:12;-fx-text-fill:#667085;"/>
+                    </VBox>
+                    <PieChart fx:id="pieChart" prefHeight="300" animated="false" legendVisible="true"
+                              style="-fx-background-color:transparent;-fx-padding:12;"/>
+                </VBox>
+            </HBox>
+
+            <!-- ══ AI POWERED INSIGHTS ══ -->
+            <VBox spacing="0"
+                  style="-fx-background-color:white;-fx-background-radius:14;
+                         -fx-border-color:#E4E7EC;-fx-border-radius:14;
+                         -fx-effect:dropshadow(gaussian,rgba(16,24,40,0.05),10,0,0,3);">
+                <VBox style="-fx-padding:20 24 14 24; -fx-border-color:#E4E7EC; -fx-border-width:0 0 1 0;">
+                    <HBox spacing="10" alignment="CENTER_LEFT">
+                        <StackPane style="-fx-background-color:#EEF2FF;-fx-background-radius:8;
+                                          -fx-min-width:34;-fx-min-height:34;">
+                            <Label text="🤖" style="-fx-font-size:18;"/>
+                        </StackPane>
+                        <Label text="AI Performance Insights" style="-fx-font-size:16;-fx-font-weight:bold;-fx-text-fill:#101828;"/>
+                    </HBox>
+                </VBox>
+                <VBox fx:id="vboxInsights" spacing="12" style="-fx-padding:24;">
+                    <!-- Dynamically populated labels -->
+                    <Label text="Analyzing your data..." style="-fx-font-size:13;-fx-text-fill:#667085;"/>
+                </VBox>
+            </VBox>
+
+        </VBox>
+    </ScrollPane>
+</VBox>

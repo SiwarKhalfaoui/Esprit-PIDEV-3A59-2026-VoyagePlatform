@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<HBox xmlns:fx="http://javafx.com/fxml"
+      fx:controller="tn.esprit.controllers.RecommendationListController"
+      styleClass="root-bg" spacing="16" alignment="TOP_LEFT"
+      stylesheets="@styles/Recommendation-List.css">
+    <padding><Insets top="18" right="18" bottom="18" left="18"/></padding>
+
+    <!-- Sidebar -->
+    <VBox spacing="14" minWidth="190" maxWidth="190">
+
+        <!-- Filter box -->
+        <VBox styleClass="sidebar-box" spacing="0">
+            <Label text="FILTER RECOMMENDATIONS" styleClass="sidebar-title"/>
+            <TextField fx:id="searchField" promptText="Search destination..." styleClass="input-field"/>
+            <Label text="Min Score" styleClass="min-label"/>
+            <ComboBox fx:id="scoreFilter" maxWidth="Infinity" styleClass="combo-field"/>
+            <Button text="Filter" styleClass="btn-filter" maxWidth="Infinity" onAction="#handleFilter"/>
+        </VBox>
+
+        <!-- Quick Actions box -->
+        <VBox styleClass="sidebar-box" spacing="0">
+            <Label text="QUICK ACTIONS" styleClass="sidebar-title"/>
+            <Button text="+ Add New Recommendation" styleClass="btn-add"
+                    maxWidth="Infinity" onAction="#handleAdd"/>
+        </VBox>
+    </VBox>
+
+    <!-- Cards scroll area -->
+    <VBox HBox.hgrow="ALWAYS" spacing="12">
+        <ScrollPane fitToWidth="true" styleClass="cards-scroll" VBox.vgrow="ALWAYS">
+            <FlowPane fx:id="container" hgap="16" vgap="16" styleClass="cards-area"/>
+        </ScrollPane>
+
+        <Button text="Open Recommendation Admin" styleClass="btn-filter"
+                maxWidth="220" onAction="#handleOpenRecommendationAdmin"/>
+    </VBox>
+
+</HBox>

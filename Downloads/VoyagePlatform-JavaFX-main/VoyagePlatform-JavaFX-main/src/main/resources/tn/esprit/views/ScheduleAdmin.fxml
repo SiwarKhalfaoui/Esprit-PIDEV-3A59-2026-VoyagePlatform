@@ -1,0 +1,195 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<VBox xmlns:fx="http://javafx.com/fxml"
+      fx:controller="tn.esprit.controllers.ScheduleAdminController"
+      maxWidth="Infinity" maxHeight="Infinity"
+      style="-fx-background-color:#F0F2F8;-fx-font-family:'Segoe UI';">
+
+    <!-- ── Top bar ── -->
+    <HBox alignment="CENTER_LEFT" spacing="12"
+          style="-fx-background-color:white;-fx-padding:14 28 14 28;
+                 -fx-border-color:#E4E7EC;-fx-border-width:0 0 1 0;
+                 -fx-effect:dropshadow(gaussian,rgba(16,24,40,0.04),6,0,0,2);">
+        <VBox spacing="2">
+            <Label text="Tour Schedules"
+                   style="-fx-font-size:18;-fx-font-weight:bold;-fx-text-fill:#101828;"/>
+            <Label text="Create schedules, assign guides, and manage responses"
+                   style="-fx-font-size:12;-fx-text-fill:#667085;"/>
+        </VBox>
+        <Region HBox.hgrow="ALWAYS"/>
+        <Button text="↻  Refresh" onAction="#handleRefresh"
+                style="-fx-background-color:white;-fx-text-fill:#344054;-fx-font-size:12;
+                       -fx-font-weight:bold;-fx-cursor:hand;
+                       -fx-border-color:#D0D5DD;-fx-border-width:1;
+                       -fx-border-radius:7;-fx-background-radius:7;-fx-padding:7 14 7 14;"/>
+        <Button text="＋  New Schedule" onAction="#handleCreate"
+                style="-fx-background-color:#3B6FE8;-fx-text-fill:white;-fx-font-size:12;
+                       -fx-font-weight:bold;-fx-cursor:hand;
+                       -fx-background-radius:7;-fx-border-radius:7;-fx-padding:7 16 7 16;">
+            <HBox.margin><Insets left="8"/></HBox.margin>
+        </Button>
+    </HBox>
+
+    <ScrollPane fitToWidth="true" VBox.vgrow="ALWAYS"
+                style="-fx-background-color:transparent;-fx-background:#F0F2F8;">
+        <VBox spacing="20" style="-fx-padding:24;">
+
+            <!-- ── Admin action cards (pending attention) ── -->
+            <HBox spacing="16">
+                <!-- Needs reassignment -->
+                <VBox HBox.hgrow="ALWAYS" spacing="6"
+                      style="-fx-background-color:white;-fx-background-radius:14;
+                             -fx-border-color:#FDA29B;-fx-border-radius:14;
+                             -fx-padding:20 24 20 24;
+                             -fx-effect:dropshadow(gaussian,rgba(16,24,40,0.06),12,0,0,4);">
+                    <Label text="❌  Needs Reassignment"
+                           style="-fx-font-size:12;-fx-text-fill:#B42318;-fx-font-weight:bold;"/>
+                    <Label fx:id="lblStatRejected" text="—"
+                           style="-fx-font-size:36;-fx-font-weight:bold;-fx-text-fill:#B42318;"/>
+                    <Label text="Guide rejected" style="-fx-font-size:11;-fx-text-fill:#98A2B3;"/>
+                </VBox>
+
+                <!-- Change requests -->
+                <VBox HBox.hgrow="ALWAYS" spacing="6"
+                      style="-fx-background-color:white;-fx-background-radius:14;
+                             -fx-border-color:#B2DDFF;-fx-border-radius:14;
+                             -fx-padding:20 24 20 24;
+                             -fx-effect:dropshadow(gaussian,rgba(16,24,40,0.06),12,0,0,4);">
+                    <Label text="🔁  Change Requests"
+                           style="-fx-font-size:12;-fx-text-fill:#175CD3;-fx-font-weight:bold;"/>
+                    <Label fx:id="lblStatChangeReq" text="—"
+                           style="-fx-font-size:36;-fx-font-weight:bold;-fx-text-fill:#175CD3;"/>
+                    <Label text="Awaiting your decision" style="-fx-font-size:11;-fx-text-fill:#98A2B3;"/>
+                </VBox>
+
+                <!-- Total confirmed -->
+                <VBox HBox.hgrow="ALWAYS" spacing="6"
+                      style="-fx-background-color:white;-fx-background-radius:14;
+                             -fx-border-color:#6CE9A6;-fx-border-radius:14;
+                             -fx-padding:20 24 20 24;
+                             -fx-effect:dropshadow(gaussian,rgba(16,24,40,0.06),12,0,0,4);">
+                    <Label text="✅  Confirmed"
+                           style="-fx-font-size:12;-fx-text-fill:#027A48;-fx-font-weight:bold;"/>
+                    <Label fx:id="lblStatConfirmed" text="—"
+                           style="-fx-font-size:36;-fx-font-weight:bold;-fx-text-fill:#027A48;"/>
+                    <Label text="Active schedules" style="-fx-font-size:11;-fx-text-fill:#98A2B3;"/>
+                </VBox>
+
+                <!-- Total -->
+                <VBox HBox.hgrow="ALWAYS" spacing="6"
+                      style="-fx-background-color:linear-gradient(to bottom right,#1e1b4b,#3B6FE8);
+                             -fx-background-radius:14;-fx-border-radius:14;
+                             -fx-padding:20 24 20 24;
+                             -fx-effect:dropshadow(gaussian,rgba(59,111,232,0.3),12,0,0,4);">
+                    <Label text="📋  Total Schedules"
+                           style="-fx-font-size:12;-fx-text-fill:#bfdbfe;-fx-font-weight:bold;"/>
+                    <Label fx:id="lblStatTotal" text="—"
+                           style="-fx-font-size:36;-fx-font-weight:bold;-fx-text-fill:white;"/>
+                    <Label text="All time" style="-fx-font-size:11;-fx-text-fill:#93c5fd;"/>
+                </VBox>
+            </HBox>
+
+            <!-- ── Schedule table ── -->
+            <VBox spacing="0"
+                  style="-fx-background-color:white;-fx-background-radius:14;
+                         -fx-border-color:#E4E7EC;-fx-border-radius:14;
+                         -fx-effect:dropshadow(gaussian,rgba(16,24,40,0.06),8,0,0,2);">
+
+                <!-- Header bar -->
+                <HBox alignment="CENTER_LEFT" spacing="10"
+                      style="-fx-padding:16 20 16 20;
+                             -fx-border-color:#E4E7EC;-fx-border-width:0 0 1 0;">
+                    <Label text="All Schedules"
+                           style="-fx-font-size:14;-fx-font-weight:bold;-fx-text-fill:#101828;"/>
+                    <Region HBox.hgrow="ALWAYS"/>
+
+                    <ComboBox fx:id="cbFilter" prefWidth="190"
+                              style="-fx-background-radius:8;-fx-border-radius:8;"/>
+                    <TextField fx:id="tfSearch" promptText="🔍 Search tour, guide..."
+                               prefWidth="210"
+                               style="-fx-background-radius:8;-fx-border-color:#D0D5DD;
+                                      -fx-border-width:1;-fx-border-radius:8;-fx-padding:8;"/>
+                </HBox>
+
+                <!-- Table -->
+                <TableView fx:id="tableSchedules"
+                           fixedCellSize="52" prefHeight="400"
+                           style="-fx-border-color:transparent;-fx-background-color:transparent;">
+                    <columns>
+                        <TableColumn fx:id="colTour"     text="Tour"          prefWidth="190"/>
+                        <TableColumn fx:id="colGuide"    text="Guide"         prefWidth="150"/>
+                        <TableColumn fx:id="colDate"     text="Date"          prefWidth="100"/>
+                        <TableColumn fx:id="colStart"    text="Start"         prefWidth="75"/>
+                        <TableColumn fx:id="colEnd"      text="End"           prefWidth="75"/>
+                        <TableColumn fx:id="colStatus"   text="Status"        prefWidth="160"/>
+                        <TableColumn fx:id="colProposed" text="Proposed"      prefWidth="140"/>
+                        <TableColumn fx:id="colNotes"    text="Guide Notes"   prefWidth="180"/>
+                    </columns>
+                    <placeholder>
+                        <Label text="No schedules yet."
+                               style="-fx-text-fill:#aaa;-fx-font-size:13;"/>
+                    </placeholder>
+                </TableView>
+
+                <!-- Admin action bar -->
+                <HBox fx:id="actionBar" alignment="CENTER_LEFT" spacing="10"
+                      style="-fx-padding:14 20 14 20;
+                             -fx-border-color:#E4E7EC;-fx-border-width:1 0 0 0;
+                             -fx-background-color:#F9FAFB;-fx-background-radius:0 0 14 14;">
+                    <Label text="Admin actions:"
+                           style="-fx-font-size:12;-fx-text-fill:#667085;"/>
+                    <Region HBox.hgrow="ALWAYS"/>
+
+                    <!-- Edit -->
+                    <Button text="✏️  Edit" onAction="#handleEdit"
+                            style="-fx-background-color:#F9FAFB;-fx-text-fill:#344054;
+                                   -fx-font-weight:bold;-fx-background-radius:8;
+                                   -fx-border-color:#D0D5DD;-fx-border-width:1;
+                                   -fx-cursor:hand;-fx-padding:8 14 8 14;"/>
+
+                    <!-- Reassign (for REJECTED) -->
+                    <Button text="👤  Reassign" onAction="#handleReassign"
+                            style="-fx-background-color:#FEF6EE;-fx-text-fill:#B54708;
+                                   -fx-font-weight:bold;-fx-background-radius:8;
+                                   -fx-border-color:#FEDF89;-fx-border-width:1;
+                                   -fx-cursor:hand;-fx-padding:8 14 8 14;"/>
+
+                    <!-- Accept proposal -->
+                    <Button text="✅  Accept Proposal" onAction="#handleAcceptProposal"
+                            style="-fx-background-color:#027A48;-fx-text-fill:white;
+                                   -fx-font-weight:bold;-fx-background-radius:8;
+                                   -fx-cursor:hand;-fx-padding:8 14 8 14;"/>
+
+                    <!-- Reject proposal -->
+                    <Button text="❌  Reject Proposal" onAction="#handleRejectProposal"
+                            style="-fx-background-color:#B42318;-fx-text-fill:white;
+                                    -fx-font-weight:bold;-fx-background-radius:8;
+                                    -fx-cursor:hand;-fx-padding:8 14 8 14;"/>
+
+                    <!-- Approve Cancellation -->
+                    <Button text="✅  Approve Cancel" onAction="#handleApproveCancel"
+                            style="-fx-background-color:#027A48;-fx-text-fill:white;
+                                   -fx-font-weight:bold;-fx-background-radius:8;
+                                   -fx-cursor:hand;-fx-padding:8 14 8 14;"/>
+
+                    <!-- Reject Cancellation -->
+                    <Button text="❌  Reject Cancel" onAction="#handleRejectCancel"
+                            style="-fx-background-color:#B42318;-fx-text-fill:white;
+                                   -fx-font-weight:bold;-fx-background-radius:8;
+                                   -fx-cursor:hand;-fx-padding:8 14 8 14;"/>
+
+                    <!-- Delete -->
+                    <Button text="🗑  Delete" onAction="#handleDelete"
+                            style="-fx-background-color:#FEF3F2;-fx-text-fill:#B42318;
+                                   -fx-font-weight:bold;-fx-background-radius:8;
+                                   -fx-border-color:#FECDCA;-fx-border-width:1;
+                                   -fx-cursor:hand;-fx-padding:8 14 8 14;"/>
+                </HBox>
+            </VBox>
+
+        </VBox>
+    </ScrollPane>
+</VBox>

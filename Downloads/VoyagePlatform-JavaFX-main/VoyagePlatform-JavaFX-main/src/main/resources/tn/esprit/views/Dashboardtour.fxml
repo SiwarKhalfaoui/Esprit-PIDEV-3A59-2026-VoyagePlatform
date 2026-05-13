@@ -1,0 +1,427 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.web.*?>
+<?import javafx.geometry.Insets?>
+
+<?import java.lang.String?>
+<VBox xmlns:fx="http://javafx.com/fxml"
+      fx:controller="tn.esprit.controllers.DashboardTourController"
+      prefWidth="1200" prefHeight="860"
+      maxWidth="Infinity" maxHeight="Infinity"
+      style="-fx-background-color: #F0F2F8; -fx-font-family: 'Segoe UI';">
+
+    <!-- ══════════════════════════════════════════
+         TOP BAR
+    ══════════════════════════════════════════ -->
+    <HBox style="-fx-background-color: white;
+                 -fx-border-color: #E4E7EC;
+                 -fx-border-width: 0 0 1 0;
+                 -fx-padding: 14 28 14 28;
+                 -fx-effect: dropshadow(gaussian,rgba(16,24,40,0.04),6,0,0,2);"
+          alignment="CENTER_LEFT" spacing="0">
+
+        <!-- Logo + Title -->
+        <HBox alignment="CENTER_LEFT" spacing="10">
+            <StackPane prefWidth="32" prefHeight="32"
+                       style="-fx-background-color: #3B6FE8; -fx-background-radius: 8;">
+                <Label text="T" style="-fx-font-size: 16; -fx-font-weight: bold; -fx-text-fill: white;"/>
+            </StackPane>
+            <VBox spacing="0">
+                <Label text="Tour"
+                       style="-fx-font-size: 14; -fx-font-weight: bold; -fx-text-fill: #101828;"/>
+                <Label text="Management Console"
+                       style="-fx-font-size: 10; -fx-text-fill: #98A2B3;"/>
+            </VBox>
+        </HBox>
+
+        <Region HBox.hgrow="ALWAYS"/>
+
+        <!-- Refresh button -->
+        <Button text="↻  Refresh"
+                onAction="#refreshDashboard"
+                style="-fx-background-color: white;
+                       -fx-text-fill: #344054; -fx-font-size: 12;
+                       -fx-font-weight: bold; -fx-cursor: hand;
+                       -fx-border-color: #D0D5DD; -fx-border-width: 1;
+                        -fx-border-radius: 7; -fx-background-radius: 7;
+                        -fx-padding: 7 14 7 14;"/>
+
+        <!-- Guide Requests / Notifications -->
+        <HBox alignment="CENTER" spacing="0">
+            <Button text="🔔 Guide Requests"
+                    onAction="#goToSchedules"
+                    style="-fx-background-color: #FEF3F2;
+                           -fx-text-fill: #B42318; -fx-font-size: 12;
+                           -fx-font-weight: bold; -fx-cursor: hand;
+                           -fx-border-color: #FECDCA; -fx-border-width: 1;
+                           -fx-border-radius: 7; -fx-background-radius: 7;
+                           -fx-padding: 7 14 7 14;">
+                <HBox.margin><Insets left="8"/></HBox.margin>
+            </Button>
+            <Label fx:id="lblRequestBadge" text="0"
+                   style="-fx-background-color: #D92D20; -fx-text-fill: white;
+                          -fx-font-size: 10; -fx-font-weight: bold;
+                          -fx-padding: 2 6 2 6; -fx-background-radius: 10;
+                          -fx-translate-x: -12; -fx-translate-y: -10;"/>
+        </HBox>
+        <!-- New Tour (primary CTA) -->
+        <Button text="＋  New Tour"
+                onAction="#goToTours"
+                style="-fx-background-color: #3B6FE8;
+                       -fx-text-fill: white; -fx-font-size: 12;
+                       -fx-font-weight: bold; -fx-cursor: hand;
+                       -fx-background-radius: 7; -fx-border-radius: 7;
+                       -fx-padding: 7 16 7 16;
+                       -fx-effect: dropshadow(gaussian,rgba(59,111,232,0.35),8,0,0,2);">
+            <HBox.margin><Insets left="8"/></HBox.margin>
+        </Button>
+
+        <!-- New Guide -->
+        <Button text="👤  New Guide"
+                onAction="#goToGuides"
+                style="-fx-background-color: #F9FAFB;
+                       -fx-text-fill: #344054; -fx-font-size: 12;
+                       -fx-font-weight: bold; -fx-cursor: hand;
+                       -fx-border-color: #D0D5DD; -fx-border-width: 1;
+                       -fx-border-radius: 7; -fx-background-radius: 7;
+                       -fx-padding: 7 14 7 14;">
+            <HBox.margin><Insets left="8"/></HBox.margin>
+        </Button>
+        <!-- New Category -->
+        <Button text="⊞  New Category"
+                onAction="#goToCategories"
+                style="-fx-background-color: #F9FAFB;
+                       -fx-text-fill: #344054; -fx-font-size: 12;
+                       -fx-font-weight: bold; -fx-cursor: hand;
+                       -fx-border-color: #D0D5DD; -fx-border-width: 1;
+                       -fx-border-radius: 7; -fx-background-radius: 7;
+                       -fx-padding: 7 14 7 14;">
+            <HBox.margin><Insets left="10"/></HBox.margin>
+        </Button>
+
+
+
+
+    </HBox>
+
+    <!-- ══════════════════════════════════════════
+         SCROLLABLE BODY
+    ══════════════════════════════════════════ -->
+    <ScrollPane fitToWidth="true" VBox.vgrow="ALWAYS"
+                style="-fx-background-color: transparent; -fx-background: #F0F2F8;
+                       -fx-border-color: transparent;">
+        <VBox spacing="20" style="-fx-padding: 24 28 32 28;">
+
+            <!-- ── PAGE HEADING ── -->
+            <HBox alignment="CENTER_LEFT" spacing="0">
+                <VBox spacing="3">
+                    <Label text=" Overview"
+                           style="-fx-font-size: 22; -fx-font-weight: bold; -fx-text-fill: #101828;"/>
+                    <Label text="Track your tours, guides and booking activity at a glance."
+                           style="-fx-font-size: 13; -fx-text-fill: #667085;"/>
+                </VBox>
+                <Region HBox.hgrow="ALWAYS"/>
+
+            </HBox>
+
+            <!-- ══════════════════════════════════════════
+                 OVERVIEW — 4 stat cards (inline emoji icons, no WebView)
+            ══════════════════════════════════════════ -->
+            <HBox spacing="14">
+
+                <!-- Total Tours — Blue gradient -->
+                <VBox HBox.hgrow="ALWAYS" spacing="10"
+                      style="-fx-background-color: white;
+                             -fx-background-radius: 14;
+                             -fx-border-color: #E4E7EC; -fx-border-radius: 14;
+                             -fx-border-width: 1; -fx-padding: 20;
+                             -fx-effect: dropshadow(gaussian,rgba(59,111,232,0.10),12,0,0,3);">
+                    <HBox alignment="CENTER_LEFT" spacing="10">
+                        <!-- Icon box — emoji, no WebView dependency -->
+                        <StackPane prefWidth="44" prefHeight="44"
+                                   style="-fx-background-color: linear-gradient(to bottom right, #3B6FE8, #6B9FFF);
+                                          -fx-background-radius: 12;
+                                          -fx-effect: dropshadow(gaussian,rgba(59,111,232,0.30),8,0,0,2);">
+                            <Label text="🗺" style="-fx-font-size: 20;"/>
+                        </StackPane>
+                        <Region HBox.hgrow="ALWAYS"/>
+                        <Label fx:id="lblToursTrend" text=""
+                               style="-fx-font-size: 11; -fx-text-fill: #3B6FE8;
+                                      -fx-font-weight: bold; -fx-background-color: #EEF4FF;
+                                      -fx-background-radius: 20; -fx-padding: 3 8 3 8;"/>
+                    </HBox>
+                    <Label fx:id="lblTotalTours" text="—"
+                           style="-fx-font-size: 34; -fx-font-weight: bold; -fx-text-fill: #101828;"/>
+                    <HBox alignment="CENTER_LEFT" spacing="6">
+                        <Label text="Total Tours"
+                               style="-fx-font-size: 12; -fx-text-fill: #667085;"/>
+                    </HBox>
+                </VBox>
+
+                <!-- Active Tours — Green gradient -->
+                <VBox HBox.hgrow="ALWAYS" spacing="10"
+                      style="-fx-background-color: white;
+                             -fx-background-radius: 14;
+                             -fx-border-color: #E4E7EC; -fx-border-radius: 14;
+                             -fx-border-width: 1; -fx-padding: 20;
+                             -fx-effect: dropshadow(gaussian,rgba(18,183,106,0.10),12,0,0,3);">
+                    <HBox alignment="CENTER_LEFT" spacing="10">
+                        <StackPane prefWidth="44" prefHeight="44"
+                                   style="-fx-background-color: linear-gradient(to bottom right, #12B76A, #3ECF8E);
+                                          -fx-background-radius: 12;
+                                          -fx-effect: dropshadow(gaussian,rgba(18,183,106,0.30),8,0,0,2);">
+                            <Label text="✅" style="-fx-font-size: 18;"/>
+                        </StackPane>
+                        <Region HBox.hgrow="ALWAYS"/>
+                        <Label fx:id="lblActivePct" text=""
+                               style="-fx-font-size: 11; -fx-text-fill: #027A48;
+                                      -fx-font-weight: bold; -fx-background-color: #ECFDF3;
+                                      -fx-background-radius: 20; -fx-padding: 3 8 3 8;"/>
+                    </HBox>
+                    <Label fx:id="lblActiveTours" text="—"
+                           style="-fx-font-size: 34; -fx-font-weight: bold; -fx-text-fill: #101828;"/>
+                    <HBox alignment="CENTER_LEFT" spacing="6">
+                        <Label text="Active Tours"
+                               style="-fx-font-size: 12; -fx-text-fill: #667085;"/>
+                    </HBox>
+                </VBox>
+
+                <!-- Total Guides — Orange gradient -->
+                <VBox HBox.hgrow="ALWAYS" spacing="10"
+                      style="-fx-background-color: white;
+                             -fx-background-radius: 14;
+                             -fx-border-color: #E4E7EC; -fx-border-radius: 14;
+                             -fx-border-width: 1; -fx-padding: 20;
+                             -fx-effect: dropshadow(gaussian,rgba(247,144,9,0.10),12,0,0,3);">
+                    <HBox alignment="CENTER_LEFT" spacing="10">
+                        <StackPane prefWidth="44" prefHeight="44"
+                                   style="-fx-background-color: linear-gradient(to bottom right, #F79009, #FDB022);
+                                          -fx-background-radius: 12;
+                                          -fx-effect: dropshadow(gaussian,rgba(247,144,9,0.30),8,0,0,2);">
+                            <Label text="👥" style="-fx-font-size: 18;"/>
+                        </StackPane>
+                        <Region HBox.hgrow="ALWAYS"/>
+                        <Label text="Guides"
+                               style="-fx-font-size: 11; -fx-text-fill: #B54708;
+                                      -fx-font-weight: bold; -fx-background-color: #FEF6EE;
+                                      -fx-background-radius: 20; -fx-padding: 3 8 3 8;"/>
+                    </HBox>
+                    <Label fx:id="lblTotalGuides" text="—"
+                           style="-fx-font-size: 34; -fx-font-weight: bold; -fx-text-fill: #101828;"/>
+                    <HBox alignment="CENTER_LEFT" spacing="6">
+                        <Label text="Total Guides"
+                               style="-fx-font-size: 12; -fx-text-fill: #667085;"/>
+                    </HBox>
+                </VBox>
+
+                <!-- Avg Price — Dark card -->
+                <VBox HBox.hgrow="ALWAYS" spacing="10"
+                      style="-fx-background-color: linear-gradient(to bottom right, #00fde0, #044acc);
+                             -fx-background-radius: 14;
+                             -fx-padding: 20;
+                             -fx-effect: dropshadow(gaussian,rgba(16,24,40,0.20),12,0,0,3);">
+                    <HBox alignment="CENTER_LEFT" spacing="10">
+                        <StackPane prefWidth="44" prefHeight="44"
+                                   style="-fx-background-color: rgba(186,201,223,0.85);
+                                          -fx-background-radius: 12;">
+                            <Label text="💰" style="-fx-font-size: 20;"/>
+                        </StackPane>
+                        <Region HBox.hgrow="ALWAYS"/>
+                        <Label text="TND"
+                               style="-fx-font-size: 11; -fx-text-fill: rgba(255,255,255,0.6);
+                                      -fx-font-weight: bold; -fx-background-color: rgba(255,255,255,0.12);
+                                      -fx-background-radius: 20; -fx-padding: 3 8 3 8;"/>
+                    </HBox>
+                    <Label fx:id="lblAvgPrice" text="—"
+                           style="-fx-font-size: 34; -fx-font-weight: bold; -fx-text-fill: white;"/>
+                    <HBox alignment="CENTER_LEFT" spacing="6">
+                        <Label text="Avg Price (TND)"
+                               style="-fx-font-size: 12; -fx-text-fill: rgba(255,255,255,0.55);"/>
+                    </HBox>
+                </VBox>
+
+            </HBox>
+
+            <!-- ══════════════════════════════════════════
+                 CHARTS ROW — 3 equal-width charts
+            ══════════════════════════════════════════ -->
+            <HBox spacing="14">
+
+                <!-- Chart 1: Tours by Category — horizontal bar -->
+                <VBox HBox.hgrow="ALWAYS" spacing="12"
+                      style="-fx-background-color: white;
+                             -fx-background-radius: 14;
+                             -fx-border-color: #E4E7EC; -fx-border-radius: 14;
+                             -fx-border-width: 1; -fx-padding: 20;
+                             -fx-effect: dropshadow(gaussian,rgba(16,24,40,0.06),8,0,0,2);">
+                    <HBox alignment="CENTER_LEFT" spacing="0">
+                        <VBox spacing="2">
+                            <Label text="Tours by Category"
+                                   style="-fx-font-size: 14; -fx-font-weight: bold; -fx-text-fill: #101828;"/>
+                            <Label text="Top categories by volume"
+                                   style="-fx-font-size: 11; -fx-text-fill: #667085;"/>
+                        </VBox>
+                        <Region HBox.hgrow="ALWAYS"/>
+
+                    </HBox>
+                    <WebView fx:id="chartCategories" prefHeight="240" VBox.vgrow="ALWAYS"/>
+                </VBox>
+
+                <!-- Chart 2: Tour Status — doughnut (equal width now) -->
+                <VBox HBox.hgrow="ALWAYS" spacing="12"
+                      style="-fx-background-color: white;
+                             -fx-background-radius: 14;
+                             -fx-border-color: #E4E7EC; -fx-border-radius: 14;
+                             -fx-border-width: 1; -fx-padding: 20;
+                             -fx-effect: dropshadow(gaussian,rgba(16,24,40,0.06),8,0,0,2);">
+                    <HBox alignment="CENTER_LEFT" spacing="0">
+                        <VBox spacing="2">
+                            <Label text="Tour Status"
+                                   style="-fx-font-size: 14; -fx-font-weight: bold; -fx-text-fill: #101828;"/>
+                            <Label text="Active vs Inactive"
+                                   style="-fx-font-size: 11; -fx-text-fill: #667085;"/>
+                        </VBox>
+                        <Region HBox.hgrow="ALWAYS"/>
+
+                    </HBox>
+                    <WebView fx:id="chartActiveStatus" prefHeight="200" VBox.vgrow="ALWAYS"/>
+                    <!-- Legend -->
+                    <HBox spacing="20" alignment="CENTER">
+                        <HBox spacing="6" alignment="CENTER_LEFT">
+                            <StackPane prefWidth="10" prefHeight="10"
+                                       style="-fx-background-color: #12B76A; -fx-background-radius: 3;"/>
+                            <Label fx:id="legendActive" text="Active"
+                                   style="-fx-font-size: 11; -fx-text-fill: #667085;"/>
+                        </HBox>
+                        <HBox spacing="6" alignment="CENTER_LEFT">
+                            <StackPane prefWidth="10" prefHeight="10"
+                                       style="-fx-background-color: #D0D5DD; -fx-background-radius: 3;"/>
+                            <Label fx:id="legendInactive" text="Inactive"
+                                   style="-fx-font-size: 11; -fx-text-fill: #667085;"/>
+                        </HBox>
+                    </HBox>
+                </VBox>
+
+                <!-- Chart 3: Price Ranges — vertical bar (equal width now) -->
+                <VBox HBox.hgrow="ALWAYS" spacing="12"
+                      style="-fx-background-color: white;
+                             -fx-background-radius: 14;
+                             -fx-border-color: #E4E7EC; -fx-border-radius: 14;
+                             -fx-border-width: 1; -fx-padding: 20;
+                             -fx-effect: dropshadow(gaussian,rgba(16,24,40,0.06),8,0,0,2);">
+                    <HBox alignment="CENTER_LEFT" spacing="0">
+                        <VBox spacing="2">
+                            <Label text="Price Ranges"
+                                   style="-fx-font-size: 14; -fx-font-weight: bold; -fx-text-fill: #101828;"/>
+                            <Label text="Tour distribution by price"
+                                   style="-fx-font-size: 11; -fx-text-fill: #667085;"/>
+                        </VBox>
+                        <Region HBox.hgrow="ALWAYS"/>
+
+                    </HBox>
+                    <WebView fx:id="chartPriceRange" prefHeight="220" VBox.vgrow="ALWAYS"/>
+                </VBox>
+
+            </HBox>
+
+            <!-- ══════════════════════════════════════════
+                 TOURS TABLE with filters
+            ══════════════════════════════════════════ -->
+            <VBox spacing="0"
+                  style="-fx-background-color: white;
+                         -fx-background-radius: 14;
+                         -fx-border-color: #E4E7EC; -fx-border-radius: 14;
+                         -fx-border-width: 1;
+                         -fx-effect: dropshadow(gaussian,rgba(16,24,40,0.06),8,0,0,2);">
+
+                <!-- Table header bar -->
+                <HBox style="-fx-padding: 18 20 14 20;
+                             -fx-border-color: transparent transparent #E4E7EC transparent;
+                             -fx-border-width: 0 0 1 0;"
+                      alignment="CENTER_LEFT" spacing="10">
+
+                    <VBox spacing="3">
+                        <Label text="All Tours"
+                               style="-fx-font-size: 14; -fx-font-weight: bold; -fx-text-fill: #101828;"/>
+                        <Label fx:id="lblTableCount" text=""
+                               style="-fx-font-size: 11; -fx-text-fill: #667085;"/>
+                    </VBox>
+
+                    <Region HBox.hgrow="ALWAYS"/>
+
+                    <!-- Search box -->
+                    <HBox style="-fx-background-color: #F9FAFB;
+                                 -fx-background-radius: 8;
+                                 -fx-border-color: #D0D5DD; -fx-border-radius: 8;
+                                 -fx-border-width: 1; -fx-padding: 0 0 0 10;"
+                          alignment="CENTER_LEFT" prefWidth="220">
+                        <Label text="⌕" style="-fx-font-size: 14; -fx-text-fill: #98A2B3;"/>
+                        <TextField fx:id="searchKeyword" promptText="Search tours…"
+                                   HBox.hgrow="ALWAYS"
+                                   style="-fx-background-color: transparent;
+                                          -fx-border-width: 0; -fx-padding: 7 10 7 7;
+                                          -fx-font-size: 12; -fx-text-fill: #101828;"/>
+                    </HBox>
+
+                    <ComboBox fx:id="searchCategory" promptText="Category" prefWidth="150"
+                              style="-fx-background-color: #F9FAFB;
+                                     -fx-background-radius: 8; -fx-border-radius: 8;
+                                     -fx-border-color: #D0D5DD; -fx-border-width: 1; -fx-font-size: 12;"/>
+
+                    <ComboBox fx:id="searchStatus" prefWidth="130"
+                              style="-fx-background-color: #F9FAFB;
+                                     -fx-background-radius: 8; -fx-border-radius: 8;
+                                     -fx-border-color: #D0D5DD; -fx-border-width: 1; -fx-font-size: 12;"/>
+
+                    <ComboBox fx:id="searchGuide" promptText="Guide" prefWidth="150"
+                              style="-fx-background-color: #F9FAFB;
+                                     -fx-background-radius: 8; -fx-border-radius: 8;
+                                     -fx-border-color: #D0D5DD; -fx-border-width: 1; -fx-font-size: 12;"/>
+
+                    <Button text="Clear" onAction="#clearSearch"
+                            style="-fx-background-color: #FEF3F2;
+                                   -fx-text-fill: #B42318; -fx-font-size: 12;
+                                   -fx-font-weight: bold; -fx-cursor: hand;
+                                   -fx-border-color: #FECDCA; -fx-border-width: 1;
+                                   -fx-border-radius: 7; -fx-background-radius: 7;
+                                   -fx-padding: 7 14 7 14;"/>
+
+                    <Button text="Apply" onAction="#runSearch"
+                            style="-fx-background-color: #3B6FE8;
+                                   -fx-text-fill: white; -fx-font-weight: bold;
+                                   -fx-font-size: 12; -fx-background-radius: 7;
+                                   -fx-cursor: hand; -fx-padding: 7 18 7 18;
+                                   -fx-effect: dropshadow(gaussian,rgba(59,111,232,0.25),4,0,0,1);"/>
+                </HBox>
+
+
+
+                <!-- TableView — CSS loaded from classpath file, no data:text/css -->
+                <TableView fx:id="searchTable" prefHeight="340" maxHeight="340">
+                    <stylesheets>
+                        <String fx:value="/tn/esprit/styles/DashboardTour.css"/>
+                    </stylesheets>
+                    <columns>
+                        <TableColumn fx:id="colTitle"    text="TITLE"    prefWidth="200"/>
+                        <TableColumn fx:id="colLocation" text="LOCATION" prefWidth="150"/>
+                        <TableColumn fx:id="colPrice"    text="PRICE"    prefWidth="95"/>
+                        <TableColumn fx:id="colDuration" text="DAYS"     prefWidth="65"/>
+                        <TableColumn fx:id="colGuide"    text="GUIDE"    prefWidth="160"/>
+                        <TableColumn fx:id="colCategory" text="CATEGORY" prefWidth="145"/>
+                        <TableColumn fx:id="colStatus"   text="STATUS"   prefWidth="100"/>
+                    </columns>
+                    <placeholder>
+                        <Label text="No tours found — try adjusting your filters."
+                               style="-fx-text-fill: #98A2B3; -fx-font-size: 13;"/>
+                    </placeholder>
+                </TableView>
+
+            </VBox>
+
+            <Region prefHeight="8"/>
+        </VBox>
+    </ScrollPane>
+
+</VBox>

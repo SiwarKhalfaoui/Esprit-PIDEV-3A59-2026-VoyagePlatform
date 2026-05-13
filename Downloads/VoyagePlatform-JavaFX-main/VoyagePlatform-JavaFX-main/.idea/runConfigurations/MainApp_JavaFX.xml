@@ -1,0 +1,11 @@
+<component name="ProjectRunConfigurationManager">
+  <configuration default="false" name="MainApp JavaFX" type="Application" factoryName="Application">
+    <option name="MAIN_CLASS_NAME" value="tn.esprit.MainApp" />
+    <module name="voyageplatform" />
+    <shortenClasspath name="MANIFEST" />
+    <option name="VM_PARAMETERS" value="--module-path &quot;C:\Users\Jemaa\.m2\repository\org\openjfx\javafx-base\21\javafx-base-21-win.jar;C:\Users\Jemaa\.m2\repository\org\openjfx\javafx-graphics\21\javafx-graphics-21-win.jar;C:\Users\Jemaa\.m2\repository\org\openjfx\javafx-controls\21\javafx-controls-21-win.jar;C:\Users\Jemaa\.m2\repository\org\openjfx\javafx-fxml\21\javafx-fxml-21-win.jar&quot; --add-modules javafx.controls,javafx.fxml" />
+    <method v="2">
+      <option name="Make" enabled="true" />
+    </method>
+  </configuration>
+</component>

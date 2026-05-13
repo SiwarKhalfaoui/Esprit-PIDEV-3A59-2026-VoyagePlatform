@@ -1,0 +1,136 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<VBox xmlns="http://javafx.com/javafx/21"
+      xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="tn.esprit.controllers.RecomAdminController"
+      spacing="18"
+      stylesheets="@../styles/recom-admin.css"
+      styleClass="admin-root">
+
+    <padding><Insets top="24" right="24" bottom="24" left="24"/></padding>
+
+    <HBox styleClass="hero-banner" alignment="CENTER_LEFT" spacing="20">
+        <VBox spacing="8" HBox.hgrow="ALWAYS">
+            <Label text="Recommendation Command Center" styleClass="hero-title"/>
+            <Label text="Create, refine, and monitor destination recommendations from one focused workspace with live performance metrics."
+                   styleClass="hero-subtitle" wrapText="true"/>
+        </VBox>
+
+    </HBox>
+
+    <GridPane hgap="16" vgap="16">
+        <columnConstraints>
+            <ColumnConstraints hgrow="ALWAYS"/>
+            <ColumnConstraints hgrow="ALWAYS"/>
+            <ColumnConstraints hgrow="ALWAYS"/>
+            <ColumnConstraints hgrow="ALWAYS"/>
+        </columnConstraints>
+
+        <VBox GridPane.columnIndex="0" styleClass="stat-card stat-card-total">
+            <Label text="Total Recommendations" styleClass="stat-title"/>
+            <Label fx:id="totalRecommendationsLabel" text="0" styleClass="stat-value"/>
+            <Label text="All recommendation records currently available" styleClass="stat-caption"/>
+        </VBox>
+
+        <VBox GridPane.columnIndex="1" styleClass="stat-card stat-card-score">
+            <Label text="Average Score" styleClass="stat-title"/>
+            <Label fx:id="averageScoreLabel" text="0.0" styleClass="stat-value"/>
+            <Label text="Mean match quality across all destinations" styleClass="stat-caption"/>
+        </VBox>
+
+        <VBox GridPane.columnIndex="2" styleClass="stat-card stat-card-highlight">
+            <Label text="Top Destination" styleClass="stat-title"/>
+            <Label fx:id="topDestinationLabel" text="No data" styleClass="stat-value stat-value-small"/>
+            <Label text="Most frequently recommended destination" styleClass="stat-caption"/>
+        </VBox>
+
+        <VBox GridPane.columnIndex="3" styleClass="stat-card stat-card-liked">
+            <Label text="Highest Score" styleClass="stat-title"/>
+            <Label fx:id="highestScoreLabel" text="0.0" styleClass="stat-value"/>
+            <Label text="Best performing recommendation score" styleClass="stat-caption"/>
+        </VBox>
+    </GridPane>
+
+    <SplitPane dividerPositions="0.65" VBox.vgrow="ALWAYS" styleClass="admin-split-pane">
+        <items>
+            <VBox spacing="14" styleClass="panel-card feedback-panel">
+                <HBox alignment="CENTER_LEFT" spacing="12">
+                    <VBox HBox.hgrow="ALWAYS" spacing="4">
+                        <Label text="All Recommendations" styleClass="section-title"/>
+                        <Label text="Browse all saved recommendations, inspect destination quality, and manage entries row by row."
+                               styleClass="section-subtitle" wrapText="true"/>
+                    </VBox>
+                    <Label text="Live dataset" styleClass="panel-badge"/>
+                    <Button text="+ New Recommendation" onAction="#handleNewRecommendation" styleClass="btn-primary"/>
+                </HBox>
+
+                <StackPane styleClass="table-shell" VBox.vgrow="ALWAYS">
+                    <TableView fx:id="recommendationTable" VBox.vgrow="ALWAYS" styleClass="recommendation-table">
+                        <columns>
+                            <TableColumn fx:id="idColumn" text="ID" prefWidth="60"/>
+                            <TableColumn fx:id="destinationColumn" text="Destination" prefWidth="150"/>
+                            <TableColumn fx:id="countryColumn" text="Country" prefWidth="120"/>
+                            <TableColumn fx:id="scoreColumn" text="Score" prefWidth="80"/>
+                            <TableColumn fx:id="reasonColumn" text="Reason" prefWidth="250"/>
+                            <TableColumn fx:id="actionsColumn" text="Actions" prefWidth="170"/>
+                        </columns>
+                        <columnResizePolicy>
+                            <TableView fx:constant="CONSTRAINED_RESIZE_POLICY"/>
+                        </columnResizePolicy>
+                    </TableView>
+                </StackPane>
+            </VBox>
+
+            <VBox spacing="16" styleClass="panel-card recommendation-form-panel" minWidth="320" prefWidth="360">
+                <VBox spacing="6">
+                    <Label fx:id="formTitleLabel" text="Add Recommendation" styleClass="section-title"/>
+                    <Label text="Create a new recommendation or select an existing row to update its destination, score, or reason."
+                           styleClass="section-subtitle" wrapText="true"/>
+                </VBox>
+
+                <Separator/>
+
+                <VBox spacing="6" styleClass="form-block">
+                    <HBox spacing="3">
+                        <Label text="Destination" styleClass="field-label"/>
+                        <Label text="*" styleClass="required"/>
+                    </HBox>
+                    <ComboBox fx:id="destinationBox" promptText="Select destination"
+                              maxWidth="Infinity" styleClass="field-control"/>
+                    <Label text="Choose the destination that best matches the user profile." styleClass="field-hint"/>
+                </VBox>
+
+                <VBox spacing="6" styleClass="form-block">
+                    <HBox spacing="3">
+                        <Label text="Score" styleClass="field-label"/>
+                        <Label text="*" styleClass="required"/>
+                    </HBox>
+                    <TextField fx:id="scoreField" promptText="Enter a score between 0 and 100"
+                               styleClass="field-control"/>
+                    <Label text="Use a value between 0 and 100 to reflect recommendation confidence." styleClass="field-hint"/>
+                </VBox>
+
+                <VBox spacing="6" VBox.vgrow="ALWAYS" styleClass="form-block">
+                    <HBox spacing="3">
+                        <Label text="Reason" styleClass="field-label"/>
+                        <Label text="*" styleClass="required"/>
+                    </HBox>
+                    <TextArea fx:id="reasonArea" promptText="Explain why this destination is recommended"
+                              wrapText="true" prefHeight="180" styleClass="field-area"/>
+                    <Label text="Keep the explanation clear and specific enough for admin review." styleClass="field-hint"/>
+                </VBox>
+
+                <HBox spacing="10">
+                    <Button fx:id="saveButton" text="Save Recommendation"
+                            onAction="#handleSaveRecommendation" styleClass="btn-primary"
+                            HBox.hgrow="ALWAYS" maxWidth="Infinity"/>
+                    <Button text="Cancel" onAction="#handleCancelEdit" styleClass="btn-secondary"
+                            HBox.hgrow="ALWAYS" maxWidth="Infinity"/>
+                </HBox>
+            </VBox>
+        </items>
+    </SplitPane>
+</VBox>

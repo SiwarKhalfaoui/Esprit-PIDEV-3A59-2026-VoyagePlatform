@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.control.*?>
+
+<BorderPane xmlns="http://javafx.com/javafx/21"
+            xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="tn.esprit.controllers.TransportClientController"
+            stylesheets="@styles/styles.css"
+            style="-fx-background-color: #f0fdf4;">
+
+    <center>
+        <VBox spacing="16" style="-fx-padding: 24;">
+
+            <!-- Page title -->
+            <VBox spacing="4">
+                <Label text="Transports disponibles"
+                       style="-fx-font-size: 22px; -fx-font-weight: bold; -fx-text-fill: #134e4a;"/>
+                <Label fx:id="countLabel" text=""
+                       style="-fx-text-fill: #6b7280; -fx-font-size: 13px;"/>
+            </VBox>
+
+            <!-- Search and filter bar -->
+            <VBox style="-fx-background-color: white; -fx-background-radius: 12;
+                         -fx-border-color: #d1fae5; -fx-border-radius: 12; -fx-padding: 16;
+                         -fx-effect: dropshadow(gaussian,rgba(0,0,0,0.05),8,0,0,2);">
+                <Label text="🔍  Rechercher un transport"
+                       style="-fx-font-weight: bold; -fx-text-fill: #065f46;
+                              -fx-font-size: 13px; -fx-padding: 0 0 10 0;"/>
+                <!-- Row 1: keyword + type + search/reset -->
+                <HBox spacing="10" alignment="CENTER_LEFT" style="-fx-padding: 0 0 10 0;">
+                    <TextField fx:id="searchField"
+                               promptText="Rechercher par compagnie..."
+                               styleClass="text-field" prefWidth="220"
+                               onAction="#handleSearch"/>
+                    <ComboBox fx:id="typeFilter" promptText="Tous les types"
+                              prefWidth="150" onAction="#handleSearch"/>
+                    <TextField fx:id="maxPriceField"
+                               promptText="Budget max (TND)"
+                               styleClass="text-field" prefWidth="120"/>
+                    <Button text="🔍  Rechercher" styleClass="btn-primary"
+                            onAction="#handleSearch"
+                            style="-fx-background-color: #0f766e;"/>
+                    <Button text="✕  Effacer" styleClass="btn-secondary"
+                            onAction="#handleReset"/>
+                </HBox>
+                <!-- Row 2: departure + arrival city dropdowns -->
+                <HBox spacing="10" alignment="CENTER_LEFT">
+                    <Label text="Ville de départ :"
+                           style="-fx-text-fill: #065f46; -fx-font-size: 12px;"/>
+                    <ComboBox fx:id="departureCityFilter" promptText="Toutes les villes"
+                              prefWidth="180" onAction="#handleSearch"/>
+                    <Label text="Ville d'arrivée :"
+                           style="-fx-text-fill: #065f46; -fx-font-size: 12px;"/>
+                    <ComboBox fx:id="arrivalCityFilter" promptText="Toutes les villes"
+                              prefWidth="180" onAction="#handleSearch"/>
+                </HBox>
+            </VBox>
+
+            <!-- Cards area -->
+            <ScrollPane fx:id="cardsScrollPane" VBox.vgrow="ALWAYS"
+                        fitToWidth="true"
+                        style="-fx-background-color: transparent; -fx-background: transparent;
+                               -fx-border-color: transparent;">
+                <VBox fx:id="cardsContainer" spacing="12"
+                      style="-fx-padding: 4 2 4 2;"/>
+            </ScrollPane>
+
+        </VBox>
+    </center>
+
+    <bottom>
+        <HBox style="-fx-background-color: #f0fdf4; -fx-border-color: #d1fae5;
+                     -fx-border-width: 1 0 0 0; -fx-padding: 8 24 8 24;">
+            <Label fx:id="statusLabel" text=""
+                   style="-fx-text-fill: #6b7280; -fx-font-size: 12px;"/>
+            <Region HBox.hgrow="ALWAYS"/>
+            <Label text="VoyagePlatform — Espace Client"
+                   style="-fx-text-fill: #a7f3d0; -fx-font-size: 11px;"/>
+        </HBox>
+    </bottom>
+
+</BorderPane>

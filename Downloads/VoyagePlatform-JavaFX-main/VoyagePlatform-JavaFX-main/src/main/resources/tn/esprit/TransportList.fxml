@@ -1,0 +1,113 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.text.*?>
+<?import javafx.geometry.*?>
+
+<BorderPane xmlns="http://javafx.com/javafx/21"
+            xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="tn.esprit.controllers.TransportController"
+            stylesheets="@styles/styles.css"
+            style="-fx-background-color: #f1f5f9;">
+
+    <!-- top header REMOVED — navigation is now handled by MainDashboard sidebar -->
+
+    <center>
+        <VBox spacing="16" style="-fx-padding: 24;">
+
+            <!-- Page title row -->
+            <HBox alignment="CENTER_LEFT" spacing="12">
+                <VBox spacing="2">
+                    <Label text="Gestion des Transports" styleClass="label-title"/>
+                    <Label fx:id="countLabel" text="Chargement..."
+                           style="-fx-text-fill: #6b7280; -fx-font-size: 13px;"/>
+                </VBox>
+                <Region HBox.hgrow="ALWAYS"/>
+                <Button fx:id="btnNew" text="＋  Nouveau transport"
+                        styleClass="btn-primary"
+                        onAction="#handleNew"/>
+                <Button fx:id="btnRefresh" text="↺  Actualiser"
+                        styleClass="btn-secondary"
+                        onAction="#handleRefresh"/>
+                <Button text="📊  Statistiques"
+                        styleClass="btn-secondary"
+                        onAction="#handleStats"/>
+            </HBox>
+
+            <!-- ── FILTER / SEARCH BAR ── -->
+            <VBox style="-fx-background-color: white; -fx-background-radius: 12;
+                         -fx-border-color: #e5e7eb; -fx-border-radius: 12;
+                         -fx-padding: 16; -fx-effect: dropshadow(gaussian,rgba(0,0,0,0.05),8,0,0,2);">
+                <Label text="🔍  Filtres de recherche"
+                       style="-fx-font-weight: bold; -fx-text-fill: #374151; -fx-font-size: 13px; -fx-padding: 0 0 10 0;"/>
+                <HBox spacing="10" alignment="CENTER_LEFT" style="-fx-padding: 0 0 10 0;">
+                    <TextField fx:id="searchField"
+                               promptText="Compagnie, ville de départ, arrivée..."
+                               styleClass="text-field"
+                               prefWidth="260"
+                               onAction="#handleSearch"/>
+                    <ComboBox fx:id="typeFilter" promptText="Tous les types"
+                              prefWidth="160"
+                              onAction="#handleSearch"/>
+                    <TextField fx:id="minPriceField"
+                               promptText="Prix min (€)"
+                               styleClass="text-field"
+                               prefWidth="100"/>
+                    <TextField fx:id="maxPriceField"
+                               promptText="Prix max (€)"
+                               styleClass="text-field"
+                               prefWidth="100"/>
+                    <Button text="🔍  Filtrer" styleClass="btn-primary"
+                            onAction="#handleSearch"/>
+                    <Button text="✕  Réinitialiser" styleClass="btn-secondary"
+                            onAction="#handleReset"/>
+                </HBox>
+                <HBox spacing="10" alignment="CENTER_LEFT">
+                    <Label text="Trier par :" style="-fx-text-fill: #6b7280; -fx-font-size: 12px;"/>
+                    <ComboBox fx:id="sortField" prefWidth="150" onAction="#handleSearch"/>
+                    <ComboBox fx:id="sortOrder" prefWidth="120" onAction="#handleSearch"/>
+                </HBox>
+            </VBox>
+
+            <!-- ── DATA TABLE ── -->
+            <VBox VBox.vgrow="ALWAYS"
+                  style="-fx-background-color: white; -fx-background-radius: 12;
+                         -fx-border-color: #e5e7eb; -fx-border-radius: 12;
+                         -fx-effect: dropshadow(gaussian,rgba(0,0,0,0.05),8,0,0,2);">
+                <TableView fx:id="transportTable"
+                           VBox.vgrow="ALWAYS"
+                           style="-fx-background-color: transparent; -fx-background-radius: 12;">
+                    <placeholder>
+                        <Label text="Aucun transport trouvé."
+                               style="-fx-text-fill: #9ca3af; -fx-font-size: 14px; -fx-padding: 40;"/>
+                    </placeholder>
+                    <columns>
+                        <TableColumn fx:id="colId"         text="#"            prefWidth="50"/>
+                        <TableColumn fx:id="colType"       text="Type"         prefWidth="120"/>
+                        <TableColumn fx:id="colCompany"    text="Compagnie"    prefWidth="160"/>
+                        <TableColumn fx:id="colRoute"      text="Trajet"       prefWidth="200"/>
+                        <TableColumn fx:id="colPrice"      text="Prix (€)"     prefWidth="90"/>
+                        <TableColumn fx:id="colDuration"   text="Durée"        prefWidth="80"/>
+                        <TableColumn fx:id="colSeats"      text="Places"       prefWidth="70"/>
+                        <TableColumn fx:id="colSchedules"  text="Horaires"     prefWidth="80"/>
+                        <TableColumn fx:id="colCreated"    text="Créé le"      prefWidth="100"/>
+                        <TableColumn fx:id="colActions"    text="Actions"      prefWidth="180"/>
+                    </columns>
+                </TableView>
+            </VBox>
+
+        </VBox>
+    </center>
+
+    <bottom>
+        <HBox style="-fx-background-color: #f8fafc; -fx-border-color: #e5e7eb;
+                     -fx-border-width: 1 0 0 0; -fx-padding: 8 24 8 24;" spacing="16">
+            <Label fx:id="statusLabel" text="Prêt"
+                   style="-fx-text-fill: #6b7280; -fx-font-size: 12px;"/>
+            <Region HBox.hgrow="ALWAYS"/>
+            <Label text="VoyagePlatform JavaFX v1.0"
+                   style="-fx-text-fill: #d1d5db; -fx-font-size: 11px;"/>
+        </HBox>
+    </bottom>
+
+</BorderPane>

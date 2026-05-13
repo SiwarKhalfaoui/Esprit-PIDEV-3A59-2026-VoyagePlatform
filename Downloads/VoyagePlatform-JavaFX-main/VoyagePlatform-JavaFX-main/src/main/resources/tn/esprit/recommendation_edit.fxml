@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.image.*?>
+
+<StackPane xmlns:fx="http://javafx.com/fxml"
+           fx:controller="tn.esprit.controllers.RecommendationEditController"
+           styleClass="root-bg"
+           stylesheets="@styles/recommendation-form.css">
+
+    <VBox styleClass="card" maxWidth="440" StackPane.alignment="CENTER">
+        <padding><Insets top="28" right="28" bottom="22" left="28"/></padding>
+        <spacing>14</spacing>
+
+        <Label text="Edit Recommendation" styleClass="page-title"/>
+        <Label text="Update the recommendation details and save your changes"
+               styleClass="page-subtitle" wrapText="true"/>
+
+        <VBox styleClass="field-group" spacing="5">
+            <HBox spacing="3"><Label text="User" styleClass="field-label"/></HBox>
+            <TextField fx:id="userField" promptText="user@email.com" editable="false" styleClass="input-field"/>
+        </VBox>
+
+        <VBox styleClass="field-group" spacing="5">
+            <HBox spacing="3"><Label text="Selected Destination" styleClass="field-label"/></HBox>
+            <TextField fx:id="destinationField" editable="false" styleClass="input-field"/>
+            <Label text="Destination cannot be changed from this screen" styleClass="hint-label"/>
+        </VBox>
+
+        <VBox styleClass="field-group" spacing="5">
+            <HBox spacing="10" alignment="CENTER_LEFT">
+                <HBox spacing="3"><Label text="Recommendation Reason" styleClass="field-label"/><Label text="*" styleClass="required"/></HBox>
+                <Region HBox.hgrow="ALWAYS" />
+                <Button fx:id="autoCorrectBtn" text="Auto-correct" onAction="#handleAutoCorrect" 
+                        style="-fx-font-size: 10px; -fx-padding: 3 8; -fx-background-color: #f0f0f0; -fx-border-color: #ccc; -fx-border-radius: 3; -fx-background-radius: 3; -fx-cursor: hand;"/>
+            </HBox>
+            <TextArea fx:id="reasonArea"
+                      promptText="Explain why this destination is recommended for this user..."
+                      prefHeight="100" wrapText="true" styleClass="text-area"/>
+            <Label fx:id="previewReason" styleClass="hint-label" wrapText="true"/>
+        </VBox>
+
+        <HBox spacing="10">
+            <Button text="Update Recommendation" styleClass="btn-create"
+                    onAction="#handleUpdate" HBox.hgrow="ALWAYS" maxWidth="Infinity"/>
+            <Button text="x  Cancel" styleClass="btn-cancel"
+                    onAction="#handleCancel" HBox.hgrow="ALWAYS" maxWidth="Infinity"/>
+        </HBox>
+    </VBox>
+</StackPane>

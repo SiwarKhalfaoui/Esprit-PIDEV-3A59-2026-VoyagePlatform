@@ -1,0 +1,79 @@
+=========================================
+       CATALOGUE OFFICIEL DES VOYAGES    
+=========================================
+
+Destination : Maldives
+Prix        : 1800.0 USD
+Départ      : 15/12/2025 06:00
+Description : Séjour all-inclusive dans un resort sur l'eau.
+-----------------------------------------
+Destination : Dubai, Emirates
+Prix        : 1500.0 USD
+Départ      : 01/11/2025 09:00
+Description : Luxuse et détente au cœur du désert.
+-----------------------------------------
+Destination : Paris, France
+Prix        : 980.0 EUR
+Départ      : 20/07/2025 07:00
+Description : Séjour romantique à Paris incluant la Tour Eiffel.
+-----------------------------------------
+Destination : Istanbul, Turquie
+Prix        : 1200.0 EUR
+Départ      : 05/09/2025 10:00
+Description : Voyage culturel avec visite de la Mosquée Bleue.
+-----------------------------------------
+Destination : Djerba, Tunisie
+Prix        : 450.0 TND
+Départ      : 10/08/2025 08:00
+Description : Découvrez les plages paradisiaques de Djerba.
+-----------------------------------------
+Destination : Maldives
+Prix        : 1800.0 USD
+Départ      : 15/12/2025 06:00
+Description : Séjour all-inclusive dans un resort sur l'eau.
+-----------------------------------------
+Destination : Dubai, Emirates
+Prix        : 1500.0 USD
+Départ      : 01/11/2025 09:00
+Description : Luxuse et détente au cœur du désert.
+-----------------------------------------
+Destination : Paris, France
+Prix        : 980.0 EUR
+Départ      : 20/07/2025 07:00
+Description : Séjour romantique à Paris incluant la Tour Eiffel.
+-----------------------------------------
+Destination : Istanbul, Turquie
+Prix        : 1200.0 EUR
+Départ      : 05/09/2025 10:00
+Description : Voyage culturel avec visite de la Mosquée Bleue.
+-----------------------------------------
+Destination : Djerba, Tunisie
+Prix        : 450.0 TND
+Départ      : 10/08/2025 08:00
+Description : Découvrez les plages paradisiaques de Djerba.
+-----------------------------------------
+Destination : Maldives
+Prix        : 1800.0 USD
+Départ      : 15/12/2025 06:00
+Description : Séjour all-inclusive dans un resort sur l'eau.
+-----------------------------------------
+Destination : Dubai, Emirates
+Prix        : 1500.0 USD
+Départ      : 01/11/2025 09:00
+Description : Luxuse et détente au cœur du désert.
+-----------------------------------------
+Destination : Paris, France
+Prix        : 980.0 EUR
+Départ      : 20/07/2025 07:00
+Description : Séjour romantique à Paris incluant la Tour Eiffel.
+-----------------------------------------
+Destination : Istanbul, Turquie
+Prix        : 1200.0 EUR
+Départ      : 05/09/2025 10:00
+Description : Voyage culturel avec visite de la Mosquée Bleue.
+-----------------------------------------
+Destination : Djerba, Tunisie
+Prix        : 450.0 TND
+Départ      : 10/08/2025 08:00
+Description : Découvrez les plages paradisiaques de Djerba.
+-----------------------------------------

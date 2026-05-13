@@ -1,0 +1,194 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.image.*?>
+
+<BorderPane xmlns="http://javafx.com/javafx/21"
+            xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="tn.esprit.controllers.TransportDetailController"
+            stylesheets="@styles/styles.css"
+            style="-fx-background-color: #f0fdf4;">
+
+    <center>
+        <ScrollPane fitToWidth="true"
+                    style="-fx-background-color: transparent; -fx-background: transparent;
+                           -fx-border-color: transparent;">
+            <VBox spacing="16" style="-fx-padding: 24;">
+
+                <!-- Back + Book buttons row -->
+                <HBox spacing="12" alignment="CENTER_LEFT">
+                    <Button fx:id="btnBack" text="←  Retour aux transports"
+                            styleClass="btn-secondary"
+                            onAction="#handleBack"/>
+                    <Region HBox.hgrow="ALWAYS"/>
+                    <Button text="🎫  Réserver ce transport"
+                            style="-fx-background-color: #0f766e; -fx-text-fill: white;
+                                   -fx-background-radius: 8; -fx-padding: 10 24 10 24;
+                                   -fx-cursor: hand; -fx-font-size: 14px; -fx-font-weight: bold;"
+                            onAction="#handleBook"/>
+                </HBox>
+
+                <!-- Transport Image -->
+                <VBox alignment="CENTER" style="-fx-background-color: white; -fx-background-radius: 12;
+                             -fx-border-color: #d1fae5; -fx-border-radius: 12; -fx-padding: 10;
+                             -fx-effect: dropshadow(gaussian,rgba(0,0,0,0.04),4,0,0,1);">
+                    <ImageView fx:id="transportImage" fitWidth="500" preserveRatio="true"
+                               visible="false" managed="false" />
+                </VBox>
+
+                <!-- Transport header card -->
+                <VBox style="-fx-background-color: white; -fx-background-radius: 12;
+                             -fx-border-color: #d1fae5; -fx-border-radius: 12; -fx-padding: 20;
+                             -fx-effect: dropshadow(gaussian,rgba(0,0,0,0.06),8,0,0,2);">
+
+                    <HBox spacing="12" style="-fx-alignment: CENTER_LEFT; -fx-padding: 0 0 12 0;">
+                        <Label fx:id="lblTypeBadge"
+                               style="-fx-background-color: #ecfdf5; -fx-text-fill: #065f46;
+                                      -fx-background-radius: 20; -fx-padding: 4 14 4 14;
+                                      -fx-font-size: 13px;"/>
+                        <Label fx:id="lblCompany"
+                               style="-fx-font-size: 20px; -fx-font-weight: bold; -fx-text-fill: #111827;"/>
+                    </HBox>
+
+                    <Label fx:id="lblRoute"
+                           style="-fx-font-size: 15px; -fx-text-fill: #374151; -fx-padding: 0 0 16 0;"/>
+
+                    <HBox spacing="16">
+                        <VBox fx:id="statPrice" alignment="CENTER"
+                              style="-fx-background-color: #f0fdf4; -fx-background-radius: 8;
+                                     -fx-padding: 14; -fx-min-width: 140;">
+                            <Label text="Prix à partir de"
+                                   style="-fx-text-fill: #6b7280; -fx-font-size: 12px;"/>
+                            <Label fx:id="lblPrice"
+                                   style="-fx-font-size: 24px; -fx-font-weight: bold; -fx-text-fill: #0f766e;"/>
+                        </VBox>
+                        <VBox alignment="CENTER"
+                              style="-fx-background-color: #f0fdf4; -fx-background-radius: 8;
+                                     -fx-padding: 14; -fx-min-width: 140;">
+                            <Label text="Durée du trajet"
+                                   style="-fx-text-fill: #6b7280; -fx-font-size: 12px;"/>
+                            <Label fx:id="lblDuration"
+                                   style="-fx-font-size: 20px; -fx-font-weight: bold; -fx-text-fill: #111827;"/>
+                        </VBox>
+                        <VBox alignment="CENTER"
+                              style="-fx-background-color: #f0fdf4; -fx-background-radius: 8;
+                                     -fx-padding: 14; -fx-min-width: 140;">
+                            <Label text="Capacité"
+                                   style="-fx-text-fill: #6b7280; -fx-font-size: 12px;"/>
+                            <Label fx:id="lblSeats"
+                                   style="-fx-font-size: 20px; -fx-font-weight: bold; -fx-text-fill: #111827;"/>
+                        </VBox>
+                    </HBox>
+                </VBox>
+
+                <!-- Description section -->
+                <VBox fx:id="descSection"
+                      style="-fx-background-color: white; -fx-background-radius: 12;
+                             -fx-border-color: #d1fae5; -fx-border-radius: 12; -fx-padding: 20;">
+                    <Label text="📝  À propos de ce transport"
+                           style="-fx-font-weight: bold; -fx-font-size: 14px;
+                                  -fx-text-fill: #065f46; -fx-padding: 0 0 10 0;"/>
+                    <Label fx:id="lblDescription"
+                           style="-fx-text-fill: #374151; -fx-font-size: 13px;"
+                           wrapText="true"/>
+                </VBox>
+
+                <!-- API Loading -->
+                <VBox fx:id="apiLoadingBox"
+                      alignment="CENTER" spacing="8"
+                      style="-fx-background-color: white; -fx-background-radius: 12;
+                             -fx-border-color: #e5e7eb; -fx-border-radius: 12;
+                             -fx-padding: 30;">
+                    <Label text="⏳" style="-fx-font-size: 28px;"/>
+                    <Label fx:id="apiLoadingLabel" text="Chargement des informations en temps réel..."
+                           style="-fx-text-fill: #6b7280; -fx-font-size: 13px;"/>
+                </VBox>
+
+                <!-- API: Currency -->
+                <VBox fx:id="currencySection" visible="false" managed="false"
+                      style="-fx-background-color: white; -fx-background-radius: 12;
+                             -fx-border-color: #fef3c7; -fx-border-radius: 12; -fx-padding: 20;
+                             -fx-effect: dropshadow(gaussian,rgba(0,0,0,0.04),6,0,0,2);">
+                    <Label text="💱  Conversion de devises"
+                           style="-fx-font-weight: bold; -fx-font-size: 14px;
+                                  -fx-text-fill: #92400e; -fx-padding: 0 0 12 0;"/>
+                    <Label text="Prix converti depuis le Dinar Tunisien (TND)"
+                           style="-fx-text-fill: #9ca3af; -fx-font-size: 12px; -fx-padding: 0 0 10 0;"/>
+                    <HBox spacing="24">
+                        <Label fx:id="currencyEur" style="-fx-font-size: 16px; -fx-font-weight: bold; -fx-text-fill: #1e1b4b;"/>
+                        <Label fx:id="currencyUsd" style="-fx-font-size: 16px; -fx-font-weight: bold; -fx-text-fill: #1e1b4b;"/>
+                        <Label fx:id="currencyGbp" style="-fx-font-size: 16px; -fx-font-weight: bold; -fx-text-fill: #1e1b4b;"/>
+                    </HBox>
+                </VBox>
+
+                <!-- API: Weather -->
+                <VBox fx:id="weatherSection" visible="false" managed="false"
+                      style="-fx-background-color: white; -fx-background-radius: 12;
+                             -fx-border-color: #dbeafe; -fx-border-radius: 12; -fx-padding: 20;
+                             -fx-effect: dropshadow(gaussian,rgba(0,0,0,0.04),6,0,0,2);">
+                    <Label text="🌤  Météo à destination"
+                           style="-fx-font-weight: bold; -fx-font-size: 14px;
+                                  -fx-text-fill: #1e40af; -fx-padding: 0 0 12 0;"/>
+                    <Label fx:id="weatherDesc" style="-fx-font-size: 15px; -fx-font-weight: bold; -fx-text-fill: #111827; -fx-padding: 0 0 10 0;"/>
+                    <HBox spacing="20">
+                        <Label fx:id="weatherTemp" style="-fx-font-size: 13px; -fx-text-fill: #374151;"/>
+                        <Label fx:id="weatherFeels" style="-fx-font-size: 13px; -fx-text-fill: #374151;"/>
+                    </HBox>
+                    <HBox spacing="20" style="-fx-padding: 4 0 0 0;">
+                        <Label fx:id="weatherHumidity" style="-fx-font-size: 13px; -fx-text-fill: #374151;"/>
+                        <Label fx:id="weatherWind" style="-fx-font-size: 13px; -fx-text-fill: #374151;"/>
+                    </HBox>
+                </VBox>
+
+                <!-- API: Country -->
+                <VBox fx:id="countrySection" visible="false" managed="false"
+                      style="-fx-background-color: white; -fx-background-radius: 12;
+                             -fx-border-color: #e0e7ff; -fx-border-radius: 12; -fx-padding: 20;
+                             -fx-effect: dropshadow(gaussian,rgba(0,0,0,0.04),6,0,0,2);">
+                    <HBox spacing="12" style="-fx-alignment: CENTER_LEFT; -fx-padding: 0 0 12 0;">
+                        <Label fx:id="countryName" style="-fx-font-size: 16px; -fx-font-weight: bold; -fx-text-fill: #1e1b4b;"/>
+                        <ImageView fx:id="countryFlag" fitHeight="24" fitWidth="36" preserveRatio="true" visible="false" managed="false"/>
+                    </HBox>
+                    <Label fx:id="countryRegion" style="-fx-font-size: 13px; -fx-text-fill: #374151; -fx-padding: 0 0 4 0;"/>
+                    <Label fx:id="countryPopulation" style="-fx-font-size: 13px; -fx-text-fill: #374151; -fx-padding: 0 0 4 0;"/>
+                    <Label fx:id="countryLanguages" style="-fx-font-size: 13px; -fx-text-fill: #374151;"/>
+                </VBox>
+
+                <!-- Available schedules section -->
+                <VBox style="-fx-background-color: white; -fx-background-radius: 12;
+                             -fx-border-color: #d1fae5; -fx-border-radius: 12; -fx-padding: 20;">
+                    <Label text="📅  Horaires disponibles"
+                           style="-fx-font-weight: bold; -fx-font-size: 14px;
+                                  -fx-text-fill: #065f46; -fx-padding: 0 0 10 0;"/>
+                    <Label text="Sélectionnez un horaire, puis cliquez sur 'Réserver ce transport'."
+                           style="-fx-text-fill: #9ca3af; -fx-font-size: 12px; -fx-padding: 0 0 10 0;"/>
+
+                    <TableView fx:id="schedulesTable" prefHeight="220"
+                               style="-fx-background-color: transparent;">
+                        <placeholder>
+                            <Label text="Aucun horaire disponible pour ce transport."
+                                   style="-fx-text-fill: #9ca3af; -fx-font-size: 13px;"/>
+                        </placeholder>
+                        <columns>
+                            <TableColumn fx:id="schDate"     text="Date départ"   prefWidth="130"/>
+                            <TableColumn fx:id="schDep"      text="Heure départ"  prefWidth="120"/>
+                            <TableColumn fx:id="schArr"      text="Heure arrivée" prefWidth="120"/>
+                            <TableColumn fx:id="schSeats"    text="Places"        prefWidth="120"/>
+                            <TableColumn fx:id="schStatus"   text="Statut"        prefWidth="110"/>
+                        </columns>
+                    </TableView>
+                </VBox>
+
+            </VBox>
+        </ScrollPane>
+    </center>
+
+    <bottom>
+        <HBox style="-fx-background-color: #f0fdf4; -fx-border-color: #d1fae5;
+                     -fx-border-width: 1 0 0 0; -fx-padding: 8 24 8 24;">
+            <Label fx:id="statusLabel" text=""
+                   style="-fx-text-fill: #6b7280; -fx-font-size: 12px;"/>
+        </HBox>
+    </bottom>
+
+</BorderPane>

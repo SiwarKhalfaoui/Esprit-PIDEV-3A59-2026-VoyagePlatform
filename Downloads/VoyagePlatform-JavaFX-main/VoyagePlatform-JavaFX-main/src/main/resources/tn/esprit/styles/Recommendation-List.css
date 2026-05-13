@@ -1,0 +1,155 @@
+
+.sidebar-box {
+    -fx-background-color: white;
+    -fx-border-color: #dde0e8;
+    -fx-border-width: 1px;
+    -fx-border-radius: 8px;
+    -fx-background-radius: 8px;
+    -fx-padding: 14px;
+    -fx-spacing: 0;
+}
+.sidebar-title {
+    -fx-font-size: 11px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #444;
+    -fx-padding: 0 0 10px 0;
+}
+.min-label { -fx-font-size: 12px; -fx-text-fill: #666; -fx-padding: 8px 0 4px 0; }
+.input-field, .combo-field {
+    -fx-background-color: white;
+    -fx-border-color: #cdd0d8;
+    -fx-border-width: 1px;
+    -fx-border-radius: 6px;
+    -fx-background-radius: 6px;
+    -fx-font-size: 13px;
+    -fx-padding: 6px 10px;
+}
+.btn-filter {
+    -fx-background-color: #e05252;
+    -fx-text-fill: white;
+    -fx-font-weight: bold;
+    -fx-font-size: 13px;
+    -fx-background-radius: 6px;
+    -fx-padding: 8px;
+    -fx-cursor: hand;
+    -fx-border-radius: 6px;
+}
+.btn-filter:hover { -fx-background-color: #c94444; }
+.btn-add {
+    -fx-background-color: #22a06b;
+    -fx-text-fill: white;
+    -fx-font-size: 13px;
+    -fx-font-weight: bold;
+    -fx-background-radius: 20px;
+    -fx-border-radius: 20px;
+    -fx-padding: 8px 12px;
+    -fx-cursor: hand;
+}
+.btn-add:hover { -fx-background-color: #1a8a5a; }
+
+.cards-scroll { -fx-background-color: transparent; -fx-border-color: transparent; }
+.cards-area { -fx-background-color: transparent; -fx-padding: 0; }
+
+/* Card */
+.rec-card {
+    -fx-background-color: white;
+    -fx-border-color: #dde0e8;
+    -fx-border-width: 1px;
+    -fx-border-radius: 10px;
+    -fx-background-radius: 10px;
+}
+.card-img { -fx-background-color: #c8c8c8; -fx-pref-height: 110px; }
+.score-badge {
+    -fx-background-color: #e05252;
+    -fx-background-radius: 50%;
+    -fx-pref-width: 46px;
+    -fx-pref-height: 46px;
+    -fx-alignment: CENTER;
+}
+.score-badge-low {
+    -fx-background-color: #e05252;
+}
+.score-badge-medium {
+    -fx-background-color: #eab308;
+}
+.score-badge-high {
+    -fx-background-color: #22a06b;
+}
+.score-num { -fx-font-size: 16px; -fx-font-weight: bold; -fx-text-fill: white; }
+.score-lbl { -fx-font-size: 9px; -fx-text-fill: white; }
+.card-body { -fx-padding: 20px 14px 8px 14px; -fx-spacing: 5; }
+.dest-name { -fx-font-size: 16px; -fx-font-weight: bold; -fx-text-fill: #1a1a2e; }
+.meta-label { -fx-font-size: 12px; -fx-text-fill: #666; }
+.card-sep { -fx-border-color: #eee; -fx-padding: 4px 0; }
+.card-inner-pad { -fx-padding: 0 14px 10px 14px; -fx-spacing: 8; }
+.feedback-box {
+    -fx-background-color: #eef2ff;
+    -fx-background-radius: 8px;
+    -fx-padding: 12px;
+    -fx-spacing: 8;
+}
+.fb-title { -fx-font-size: 12px; -fx-font-weight: bold; -fx-text-fill: #444; -fx-alignment: CENTER; -fx-max-width: Infinity; }
+.btn-like {
+    -fx-background-color: white;
+    -fx-border-color: #dde0e8;
+    -fx-border-width: 1px;
+    -fx-border-radius: 6px;
+    -fx-background-radius: 6px;
+    -fx-text-fill: #22a06b;
+    -fx-font-size: 12px;
+    -fx-font-weight: bold;
+    -fx-padding: 6px 0;
+    -fx-cursor: hand;
+}
+.btn-dislike {
+    -fx-background-color: white;
+    -fx-border-color: #dde0e8;
+    -fx-border-width: 1px;
+    -fx-border-radius: 6px;
+    -fx-background-radius: 6px;
+    -fx-text-fill: #e05252;
+    -fx-font-size: 12px;
+    -fx-font-weight: bold;
+    -fx-padding: 6px 0;
+    -fx-cursor: hand;
+}
+.thoughts-label { -fx-font-size: 12px; -fx-font-weight: bold; -fx-text-fill: #444; }
+.feedback-textarea {
+    -fx-border-color: #cdd0d8;
+    -fx-border-width: 1px;
+    -fx-border-radius: 6px;
+    -fx-background-radius: 6px;
+    -fx-font-size: 12px;
+    -fx-pref-height: 65px;
+}
+.btn-send {
+    -fx-background-color: #e05252;
+    -fx-text-fill: white;
+    -fx-font-size: 13px;
+    -fx-font-weight: bold;
+    -fx-background-radius: 6px;
+    -fx-padding: 8px;
+    -fx-cursor: hand;
+}
+.btn-send:hover { -fx-background-color: #c94444; }
+.action-row { -fx-padding: 8px 14px 14px 14px; -fx-spacing: 8; }
+.btn-edit {
+    -fx-background-color: #4a90d9;
+    -fx-text-fill: white;
+    -fx-font-size: 12px;
+    -fx-font-weight: bold;
+    -fx-background-radius: 6px;
+    -fx-padding: 7px;
+    -fx-cursor: hand;
+}
+.btn-edit:hover { -fx-background-color: #3578c0; }
+.btn-delete {
+    -fx-background-color: #e05252;
+    -fx-text-fill: white;
+    -fx-font-size: 12px;
+    -fx-font-weight: bold;
+    -fx-background-radius: 6px;
+    -fx-padding: 7px;
+    -fx-cursor: hand;
+}
+.btn-delete:hover { -fx-background-color: #c94444; }

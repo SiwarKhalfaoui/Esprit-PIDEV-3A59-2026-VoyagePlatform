@@ -1,0 +1,433 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.web.*?>
+<?import javafx.geometry.Insets?>
+<?import java.lang.String?>
+
+<VBox xmlns:fx="http://javafx.com/fxml"
+      fx:controller="tn.esprit.controllers.TourController"
+      prefWidth="1200" prefHeight="860"
+      maxWidth="Infinity" maxHeight="Infinity"
+      style="-fx-background-color: #F0F2F8; -fx-font-family: 'Segoe UI';">
+
+    <!-- ══════════════════════════════════════════
+         TOP BAR
+    ══════════════════════════════════════════ -->
+    <HBox style="-fx-background-color: white;
+                 -fx-border-color: #E4E7EC;
+                 -fx-border-width: 0 0 1 0;
+                 -fx-padding: 14 28 14 28;
+                 -fx-effect: dropshadow(gaussian,rgba(16,24,40,0.04),6,0,0,2);"
+          alignment="CENTER_LEFT" spacing="0">
+
+        <!-- Logo + Title -->
+        <HBox alignment="CENTER_LEFT" spacing="10">
+            <StackPane prefWidth="32" prefHeight="32"
+                       style="-fx-background-color: #3B6FE8; -fx-background-radius: 8;">
+                <Label text="T"
+                       style="-fx-font-size: 16; -fx-font-weight: bold; -fx-text-fill: white;"/>
+            </StackPane>
+            <VBox spacing="0">
+                <Label text="Tour"
+                       style="-fx-font-size: 14; -fx-font-weight: bold; -fx-text-fill: #101828;"/>
+                <Label text="Management Console"
+                       style="-fx-font-size: 10; -fx-text-fill: #98A2B3;"/>
+            </VBox>
+        </HBox>
+
+        <Region HBox.hgrow="ALWAYS"/>
+
+        <!-- ★ NEW TOUR BUTTON — Primary action, always visible -->
+        <Button text="＋  New Tour"
+                onAction="#handleNewTour"
+                style="-fx-background-color: #12B76A;
+                       -fx-text-fill: white; -fx-font-size: 12;
+                       -fx-font-weight: bold; -fx-cursor: hand;
+                       -fx-background-radius: 7; -fx-border-radius: 7;
+                       -fx-padding: 7 18 7 18;
+                       -fx-effect: dropshadow(gaussian,rgba(18,183,106,0.4),8,0,0,2);">
+            <HBox.margin><Insets right="8"/></HBox.margin>
+        </Button>
+
+        <!-- Refresh -->
+        <Button text="↻  Refresh"
+                onAction="#refreshDashboard"
+                style="-fx-background-color: white;
+                       -fx-text-fill: #344054; -fx-font-size: 12;
+                       -fx-font-weight: bold; -fx-cursor: hand;
+                       -fx-border-color: #D0D5DD; -fx-border-width: 1;
+                       -fx-border-radius: 7; -fx-background-radius: 7;
+                       -fx-padding: 7 14 7 14;"/>
+
+        <!-- ← Dashboard (primary blue) -->
+        <Button text="⬅  Dashboard"
+                onAction="#goToDashboard"
+                style="-fx-background-color: #3B6FE8;
+                       -fx-text-fill: white; -fx-font-size: 12;
+                       -fx-font-weight: bold; -fx-cursor: hand;
+                       -fx-background-radius: 7; -fx-border-radius: 7;
+                       -fx-padding: 7 16 7 16;
+                       -fx-effect: dropshadow(gaussian,rgba(59,111,232,0.35),8,0,0,2);">
+            <HBox.margin><Insets left="8"/></HBox.margin>
+        </Button>
+
+        <!-- Guides -->
+        <Button text="👥  Guides"
+                onAction="#goToGuides"
+                style="-fx-background-color: #F9FAFB;
+                       -fx-text-fill: #344054; -fx-font-size: 12;
+                       -fx-font-weight: bold; -fx-cursor: hand;
+                       -fx-border-color: #D0D5DD; -fx-border-width: 1;
+                       -fx-border-radius: 7; -fx-background-radius: 7;
+                       -fx-padding: 7 14 7 14;">
+            <HBox.margin><Insets left="8"/></HBox.margin>
+        </Button>
+
+        <!-- Categories -->
+        <Button text="🏷  Categories"
+                onAction="#goToCategories"
+                style="-fx-background-color: #F9FAFB;
+                       -fx-text-fill: #344054; -fx-font-size: 12;
+                       -fx-font-weight: bold; -fx-cursor: hand;
+                       -fx-border-color: #D0D5DD; -fx-border-width: 1;
+                       -fx-border-radius: 7; -fx-background-radius: 7;
+                       -fx-padding: 7 14 7 14;">
+            <HBox.margin><Insets left="8"/></HBox.margin>
+        </Button>
+
+    </HBox>
+
+    <!-- ══════════════════════════════════════════
+         SCROLLABLE BODY
+    ══════════════════════════════════════════ -->
+    <ScrollPane fx:id="mainScrollPane" fitToWidth="true" VBox.vgrow="ALWAYS"
+                style="-fx-background-color: transparent; -fx-background: #F0F2F8;
+                       -fx-border-color: transparent;">
+        <VBox spacing="20" style="-fx-padding: 24 28 32 28;">
+
+            <!-- ── PAGE HEADING ── -->
+            <HBox alignment="CENTER_LEFT" spacing="0">
+                <VBox spacing="3">
+                    <Label text="📍  Tours"
+                           style="-fx-font-size: 22; -fx-font-weight: bold; -fx-text-fill: #101828;"/>
+                    <Label text="Add, update or remove tours and manage their photos."
+                           style="-fx-font-size: 13; -fx-text-fill: #667085;"/>
+                </VBox>
+                <Region HBox.hgrow="ALWAYS"/>
+            </HBox>
+
+            <!-- ══════════════════════════════════════════
+                 TABLE  +  MAP  (side-by-side)
+                 FIXED: Removed VBox.vgrow="ALWAYS" so it
+                 doesn't push the form off-screen
+            ══════════════════════════════════════════ -->
+            <SplitPane dividerPositions="0.65" prefHeight="400">
+                <items>
+
+                    <!-- ── Table panel ── -->
+                    <VBox spacing="8"
+                          style="-fx-background-color: white; -fx-background-radius: 12;
+                                 -fx-border-color: #E4E7EC; -fx-border-radius: 12;
+                                 -fx-border-width: 1; -fx-padding: 14;"
+                          minWidth="520">
+
+                        <!-- Search bar -->
+                        <HBox alignment="CENTER_LEFT" spacing="10">
+                            <Label text="All Tours"
+                                   style="-fx-font-size: 14; -fx-font-weight: bold; -fx-text-fill: #101828;"/>
+                            <Region HBox.hgrow="ALWAYS"/>
+
+                            <HBox style="-fx-background-color: #F9FAFB;
+                                         -fx-background-radius: 8;
+                                         -fx-border-color: #D0D5DD; -fx-border-radius: 8;
+                                         -fx-border-width: 1; -fx-padding: 0 0 0 10;"
+                                  alignment="CENTER_LEFT" prefWidth="210">
+                                <Label text="⌕" style="-fx-font-size: 14; -fx-text-fill: #98A2B3;"/>
+                                <TextField fx:id="tfSearch" promptText="Search tours…"
+                                           HBox.hgrow="ALWAYS"
+                                           style="-fx-background-color: transparent;
+                                                  -fx-border-width: 0; -fx-padding: 7 10 7 7;
+                                                  -fx-font-size: 12; -fx-text-fill: #101828;"/>
+                            </HBox>
+
+                            <ComboBox fx:id="cbSearchFilter" prefWidth="130"
+                                      style="-fx-background-color: #F9FAFB;
+                                             -fx-background-radius: 8; -fx-border-radius: 8;
+                                             -fx-border-color: #D0D5DD; -fx-border-width: 1;
+                                             -fx-font-size: 12;"/>
+                        </HBox>
+
+                        <TableView fx:id="tableView"
+                                   VBox.vgrow="ALWAYS"
+                                   fixedCellSize="68"
+                                   prefHeight="10000">
+                            <stylesheets>
+                                <String fx:value="/tn/esprit/styles/Tour.css"/>
+                            </stylesheets>
+                            <columns>
+                                <TableColumn fx:id="colId"       text="ID"       prefWidth="40"  minWidth="36"/>
+                                <TableColumn fx:id="colPhoto"    text="Photo"    prefWidth="82"  minWidth="72"/>
+                                <TableColumn fx:id="colTitle"    text="Title"    prefWidth="150" minWidth="100"/>
+                                <TableColumn fx:id="colLocation" text="Location" prefWidth="120" minWidth="90"/>
+                                <TableColumn fx:id="colPrice"    text="TND"      prefWidth="75"  minWidth="60"/>
+                                <TableColumn fx:id="colDuration" text="Days"     prefWidth="50"  minWidth="44"/>
+                                <TableColumn fx:id="colCategory" text="Category" prefWidth="110" minWidth="80"/>
+                                <TableColumn fx:id="colGuide"    text="Guide"    prefWidth="120" minWidth="90"/>
+                                <TableColumn fx:id="colActive"   text="Active"   prefWidth="55"  minWidth="44"/>
+                            </columns>
+                            <placeholder>
+                                <Label text="No tours yet."
+                                       style="-fx-text-fill: #98A2B3; -fx-font-size: 13;"/>
+                            </placeholder>
+                        </TableView>
+
+                    </VBox>
+
+                    <!-- ── Map panel ── -->
+                    <VBox spacing="8"
+                          style="-fx-background-color: white; -fx-background-radius: 12;
+                                 -fx-border-color: #E4E7EC; -fx-border-radius: 12;
+                                 -fx-border-width: 1; -fx-padding: 14;"
+                          minWidth="280">
+
+                        <HBox alignment="CENTER_LEFT" spacing="8">
+                            <StackPane prefWidth="28" prefHeight="28"
+                                       style="-fx-background-color: #EEF4FF; -fx-background-radius: 7;">
+                                <Label text="🗺" style="-fx-font-size: 14;"/>
+                            </StackPane>
+                            <Label text="Location Map"
+                                   style="-fx-font-size: 13; -fx-font-weight: bold; -fx-text-fill: #101828;"/>
+                        </HBox>
+
+                        <WebView fx:id="mapView" VBox.vgrow="ALWAYS" minHeight="280" prefHeight="380"/>
+
+                        <Label text="Select a row or type a location in the form."
+                               style="-fx-font-size: 10; -fx-text-fill: #98A2B3;"
+                               wrapText="true"/>
+                    </VBox>
+
+                </items>
+            </SplitPane>
+
+            <!-- ══════════════════════════════════════════
+                 FORM
+                 FIXED: Added fx:id for controller reference
+            ══════════════════════════════════════════ -->
+            <VBox fx:id="formContainer" spacing="10"
+                  style="-fx-background-color: white; -fx-background-radius: 12;
+                         -fx-border-color: #E4E7EC; -fx-border-radius: 12;
+                         -fx-border-width: 1; -fx-padding: 16 20 18 20;">
+
+                <!-- Form heading -->
+                <HBox alignment="CENTER_LEFT" spacing="8">
+                    <StackPane prefWidth="28" prefHeight="28"
+                               style="-fx-background-color: #EEF4FF; -fx-background-radius: 7;">
+                        <Label text="✏" style="-fx-font-size: 13;"/>
+                    </StackPane>
+                    <Label fx:id="formTitleLabel" text="Tour Details"
+                           style="-fx-font-size: 13; -fx-font-weight: bold; -fx-text-fill: #101828;"/>
+                </HBox>
+
+                <!-- ── FIELDS (label ABOVE input, stacked in 3 columns) ── -->
+                <GridPane hgap="16" vgap="4">
+                    <columnConstraints>
+                        <ColumnConstraints hgrow="ALWAYS" fillWidth="true"/>
+                        <ColumnConstraints hgrow="ALWAYS" fillWidth="true"/>
+                        <ColumnConstraints hgrow="ALWAYS" fillWidth="true"/>
+                    </columnConstraints>
+                    <rowConstraints>
+                        <RowConstraints/>
+                        <RowConstraints/>
+                        <RowConstraints/>
+                        <RowConstraints/>
+                    </rowConstraints>
+
+                    <!-- Row 0 -->
+                    <VBox spacing="3" GridPane.columnIndex="0" GridPane.rowIndex="0">
+                        <Label text="Title *" style="-fx-font-size: 11; -fx-font-weight: bold; -fx-text-fill: #344054;"/>
+                        <TextField fx:id="tfTitle" maxWidth="Infinity" promptText="e.g. Sahara Trek"
+                                   style="-fx-background-radius: 7; -fx-border-color: #D0D5DD;
+                                          -fx-border-width: 1; -fx-border-radius: 7; -fx-padding: 8 10 8 10;"/>
+                        <Label fx:id="errTitle" text="" style="-fx-text-fill: #B42318; -fx-font-size: 10;"/>
+                    </VBox>
+
+                    <VBox spacing="3" GridPane.columnIndex="1" GridPane.rowIndex="0">
+                        <Label text="Location *" style="-fx-font-size: 11; -fx-font-weight: bold; -fx-text-fill: #344054;"/>
+                        <TextField fx:id="tfLocation" maxWidth="Infinity" promptText="e.g. Douz, Tunisia"
+                                   style="-fx-background-radius: 7; -fx-border-color: #D0D5DD;
+                                          -fx-border-width: 1; -fx-border-radius: 7; -fx-padding: 8 10 8 10;"/>
+                        <Label fx:id="errLocation" text="" style="-fx-text-fill: #B42318; -fx-font-size: 10;"/>
+                    </VBox>
+
+                    <VBox spacing="3" GridPane.columnIndex="2" GridPane.rowIndex="0">
+                        <Label text="Price (TND) *" style="-fx-font-size: 11; -fx-font-weight: bold; -fx-text-fill: #344054;"/>
+                        <TextField fx:id="tfPrice" maxWidth="Infinity" promptText="e.g. 250"
+                                   style="-fx-background-radius: 7; -fx-border-color: #D0D5DD;
+                                          -fx-border-width: 1; -fx-border-radius: 7; -fx-padding: 8 10 8 10;"/>
+                        <Label fx:id="errPrice" text="" style="-fx-text-fill: #B42318; -fx-font-size: 10;"/>
+                    </VBox>
+
+                    <!-- Row 1 -->
+                    <VBox spacing="3" GridPane.columnIndex="0" GridPane.rowIndex="1">
+                        <Label text="Duration (days) *" style="-fx-font-size: 11; -fx-font-weight: bold; -fx-text-fill: #344054;"/>
+                        <TextField fx:id="tfDuration" maxWidth="Infinity" promptText="e.g. 3"
+                                   style="-fx-background-radius: 7; -fx-border-color: #D0D5DD;
+                                          -fx-border-width: 1; -fx-border-radius: 7; -fx-padding: 8 10 8 10;"/>
+                        <Label fx:id="errDuration" text="" style="-fx-text-fill: #B42318; -fx-font-size: 10;"/>
+                    </VBox>
+
+                    <VBox spacing="3" GridPane.columnIndex="1" GridPane.rowIndex="1">
+                        <Label text="Category *" style="-fx-font-size: 11; -fx-font-weight: bold; -fx-text-fill: #344054;"/>
+                        <ComboBox fx:id="cbCategory" maxWidth="Infinity"
+                                  style="-fx-background-radius: 7; -fx-border-color: #D0D5DD;
+                                         -fx-border-width: 1; -fx-border-radius: 7;"/>
+                        <Label fx:id="errCategory" text="" style="-fx-text-fill: #B42318; -fx-font-size: 10;"/>
+                    </VBox>
+
+                    <VBox spacing="3" GridPane.columnIndex="2" GridPane.rowIndex="1">
+                        <Label text="Guide *" style="-fx-font-size: 11; -fx-font-weight: bold; -fx-text-fill: #344054;"/>
+                        <ComboBox fx:id="cbGuide" maxWidth="Infinity"
+                                  style="-fx-background-radius: 7; -fx-border-color: #D0D5DD;
+                                         -fx-border-width: 1; -fx-border-radius: 7;"/>
+                        <Label fx:id="errGuide" text="" style="-fx-text-fill: #B42318; -fx-font-size: 10;"/>
+                    </VBox>
+
+                    <!-- Row 2 — Description spans all 3 cols -->
+                    <VBox spacing="3" GridPane.columnIndex="0" GridPane.rowIndex="2"
+                          GridPane.columnSpan="3">
+                        <Label text="Description *" style="-fx-font-size: 11; -fx-font-weight: bold; -fx-text-fill: #344054;"/>
+                        <TextArea fx:id="taDescription"
+                                  prefHeight="72" wrapText="true" maxWidth="Infinity"
+                                  promptText="Describe the tour…"
+                                  style="-fx-background-radius: 7; -fx-border-color: #D0D5DD;
+                                         -fx-border-width: 1; -fx-border-radius: 7; -fx-padding: 8 10 8 10;"/>
+                        <Label fx:id="errDescription" text="" style="-fx-text-fill: #B42318; -fx-font-size: 10;"/>
+                    </VBox>
+
+                    <!-- Row 3 — Active checkbox -->
+                    <CheckBox fx:id="chkActive" text="Active"
+                              GridPane.columnIndex="0" GridPane.rowIndex="3"
+                              selected="true"/>
+                </GridPane>
+
+                <!-- ── SCHEDULE SECTION ── -->
+                <VBox spacing="8"
+                      style="-fx-background-color:#F8F7FF;
+                             -fx-background-radius:10;
+                             -fx-border-color:#D6BBFB;-fx-border-width:1;-fx-border-radius:10;
+                             -fx-padding:14 16 14 16;">
+                    <HBox alignment="CENTER_LEFT" spacing="8">
+                        <StackPane prefWidth="26" prefHeight="26"
+                                   style="-fx-background-color:#6941C6;-fx-background-radius:7;">
+                            <Label text="📅" style="-fx-font-size:13;"/>
+                        </StackPane>
+                        <Label text="Schedule &amp; Availability *"
+                               style="-fx-font-size:13;-fx-font-weight:bold;-fx-text-fill:#6941C6;"/>
+                        <Label text="Required — Set the date and time when this guide will be available for this tour."
+                               style="-fx-font-size:11;-fx-text-fill:#8c6ec7;"/>
+                    </HBox>
+                    <HBox spacing="16" alignment="CENTER_LEFT">
+                        <VBox spacing="3" HBox.hgrow="ALWAYS">
+                            <Label text="Schedule Date"
+                                   style="-fx-font-size:11;-fx-font-weight:bold;-fx-text-fill:#344054;"/>
+                            <DatePicker fx:id="dpScheduleDate" maxWidth="Infinity"
+                                        promptText="Pick a date"
+                                        style="-fx-background-radius:7;-fx-border-color:#D0D5DD;
+                                               -fx-border-width:1;-fx-border-radius:7;"/>
+                            <Label fx:id="errScheduleDate" text="" style="-fx-text-fill: #B42318; -fx-font-size: 10;"/>
+                        </VBox>
+                        <VBox spacing="3">
+                            <Label text="Time (HH:mm)"
+                                   style="-fx-font-size:11;-fx-font-weight:bold;-fx-text-fill:#344054;"/>
+                            <TextField fx:id="tfScheduleTime" promptText="e.g. 09:00" prefWidth="110"
+                                       style="-fx-background-radius:7;-fx-border-color:#D0D5DD;
+                                              -fx-border-width:1;-fx-border-radius:7;-fx-padding:8;"/>
+                            <Label fx:id="errScheduleTime" text="" style="-fx-text-fill: #B42318; -fx-font-size: 10;"/>
+                        </VBox>
+                        <VBox spacing="3" HBox.hgrow="ALWAYS">
+                            <Label text="Meeting Point"
+                                   style="-fx-font-size:11;-fx-font-weight:bold;-fx-text-fill:#344054;"/>
+                            <TextField fx:id="tfScheduleLocation" promptText="e.g. Hotel lobby, Gate 3…"
+                                       maxWidth="Infinity"
+                                       style="-fx-background-radius:7;-fx-border-color:#D0D5DD;
+                                              -fx-border-width:1;-fx-border-radius:7;-fx-padding:8;"/>
+                            <Label fx:id="errScheduleLocation" text="" style="-fx-text-fill: #B42318; -fx-font-size: 10;"/>
+                        </VBox>
+                        <VBox spacing="3" HBox.hgrow="ALWAYS">
+                            <Label text="Notes for Guide"
+                                   style="-fx-font-size:11;-fx-font-weight:bold;-fx-text-fill:#344054;"/>
+                            <TextField fx:id="tfScheduleNotes" promptText="Optional instructions…"
+                                       maxWidth="Infinity"
+                                       style="-fx-background-radius:7;-fx-border-color:#D0D5DD;
+                                              -fx-border-width:1;-fx-border-radius:7;-fx-padding:8;"/>
+                        </VBox>
+                    </HBox>
+                </VBox>
+
+                <!-- Photos strip -->
+                <HBox spacing="10" alignment="CENTER_LEFT">
+                    <Label text="Photos"
+                           style="-fx-font-weight: bold; -fx-font-size: 12; -fx-text-fill: #475467;"/>
+                    <ScrollPane fitToHeight="true" fitToWidth="true"
+                                prefHeight="96" HBox.hgrow="ALWAYS"
+                                style="-fx-border-color: #E4E7EC; -fx-border-radius: 8;
+                                       -fx-background: #F9FAFB; -fx-background-color: #F9FAFB;">
+                        <HBox fx:id="photoStrip" spacing="8"
+                              style="-fx-padding: 8; -fx-background-color: #F9FAFB;"
+                              alignment="CENTER_LEFT"/>
+                    </ScrollPane>
+                    <Button text="+ Add Photos"
+                            onAction="#handleAddPhotos"
+                            style="-fx-background-color: #F9FAFB;
+                                   -fx-text-fill: #344054; -fx-font-size: 12;
+                                   -fx-font-weight: bold; -fx-cursor: hand;
+                                   -fx-border-color: #D0D5DD; -fx-border-width: 1;
+                                   -fx-border-radius: 7; -fx-background-radius: 7;
+                                   -fx-padding: 7 14 7 14;"/>
+                </HBox>
+
+                <!-- Action buttons -->
+                <HBox spacing="10">
+                    <Button text="＋  Add Tour"
+                            onAction="#handleAdd"
+                            style="-fx-background-color: #3B6FE8;
+                                   -fx-text-fill: white; -fx-font-size: 12;
+                                   -fx-font-weight: bold; -fx-cursor: hand;
+                                   -fx-background-radius: 7; -fx-border-radius: 7;
+                                   -fx-padding: 7 16 7 16;
+                                   -fx-effect: dropshadow(gaussian,rgba(59,111,232,0.35),6,0,0,2);"/>
+                    <Button text="✎  Update"
+                            onAction="#handleUpdate"
+                            style="-fx-background-color: #F9FAFB;
+                                   -fx-text-fill: #344054; -fx-font-size: 12;
+                                   -fx-font-weight: bold; -fx-cursor: hand;
+                                   -fx-border-color: #D0D5DD; -fx-border-width: 1;
+                                   -fx-border-radius: 7; -fx-background-radius: 7;
+                                   -fx-padding: 7 14 7 14;"/>
+                    <Button text="🗑  Delete"
+                            onAction="#handleDelete"
+                            style="-fx-background-color: #FEF3F2;
+                                   -fx-text-fill: #B42318; -fx-font-size: 12;
+                                   -fx-font-weight: bold; -fx-cursor: hand;
+                                   -fx-border-color: #FECDCA; -fx-border-width: 1;
+                                   -fx-border-radius: 7; -fx-background-radius: 7;
+                                   -fx-padding: 7 14 7 14;"/>
+                    <Button text="✕  Clear"
+                            onAction="#handleClear"
+                            style="-fx-background-color: #F2F4F7;
+                                   -fx-text-fill: #667085; -fx-font-size: 12;
+                                   -fx-cursor: hand;
+                                   -fx-border-color: #D0D5DD; -fx-border-width: 1;
+                                   -fx-border-radius: 7; -fx-background-radius: 7;
+                                   -fx-padding: 7 14 7 14;"/>
+                </HBox>
+
+            </VBox>
+
+            <Region prefHeight="8"/>
+        </VBox>
+    </ScrollPane>
+
+</VBox>

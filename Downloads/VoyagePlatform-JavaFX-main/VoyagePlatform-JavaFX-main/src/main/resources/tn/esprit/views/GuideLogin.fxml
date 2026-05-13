@@ -1,0 +1,178 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.image.*?>
+
+<!--
+  GuideLogin.fxml
+  Loads inside the shared MainDashboard shell (centerPane / StackPane).
+  Design: dark left panel + white right form card — matches TourApp palette.
+-->
+<HBox xmlns:fx="http://javafx.com/fxml"
+      fx:controller="tn.esprit.controllers.GuideLoginController"
+      maxWidth="Infinity" maxHeight="Infinity"
+      style="-fx-background-color: #F4F6F8;">
+
+    <!-- ── LEFT PANEL (dark brand side) ─────────────────────────────────── -->
+    <VBox prefWidth="340" minWidth="280"
+          alignment="CENTER"
+          style="-fx-background-color: #0D0D1A; -fx-padding: 60 40 60 40;"
+          spacing="0">
+
+        <!-- Logo mark -->
+        <StackPane alignment="CENTER"
+                   style="-fx-background-color: #00C9A7; -fx-background-radius: 20;
+                          -fx-min-width: 72; -fx-min-height: 72;
+                          -fx-max-width: 72; -fx-max-height: 72;">
+            <Label text="🌍"
+                   style="-fx-font-size: 32;"/>
+        </StackPane>
+
+        <VBox.margin><Insets top="28"/></VBox.margin>
+
+        <Label text="TourApp"
+               style="-fx-font-size: 28; -fx-font-weight: bold;
+                      -fx-text-fill: white; -fx-font-family: 'Segoe UI';"/>
+        <Label text="Guide Portal"
+               style="-fx-font-size: 14; -fx-text-fill: #00C9A7;
+                      -fx-font-weight: bold; -fx-letter-spacing: 1;">
+            <VBox.margin><Insets top="6"/></VBox.margin>
+        </Label>
+
+        <Region VBox.vgrow="ALWAYS" minHeight="40"/>
+
+        <!-- Feature bullets -->
+        <VBox spacing="14">
+            <HBox spacing="12" alignment="CENTER_LEFT">
+                <Label text="📅" style="-fx-font-size: 18;"/>
+                <VBox spacing="2">
+                    <Label text="Manage Bookings"
+                           style="-fx-text-fill: white; -fx-font-size: 13; -fx-font-weight: bold;"/>
+                    <Label text="Confirm, cancel and track your tours"
+                           style="-fx-text-fill: #8892b0; -fx-font-size: 11;"/>
+                </VBox>
+            </HBox>
+            <HBox spacing="12" alignment="CENTER_LEFT">
+                <Label text="💬" style="-fx-font-size: 18;"/>
+                <VBox spacing="2">
+                    <Label text="Chat with Travelers"
+                           style="-fx-text-fill: white; -fx-font-size: 13; -fx-font-weight: bold;"/>
+                    <Label text="Real-time messaging with your clients"
+                           style="-fx-text-fill: #8892b0; -fx-font-size: 11;"/>
+                </VBox>
+            </HBox>
+            <HBox spacing="12" alignment="CENTER_LEFT">
+                <Label text="🤖" style="-fx-font-size: 18;"/>
+                <VBox spacing="2">
+                    <Label text="AI Insights"
+                           style="-fx-text-fill: white; -fx-font-size: 13; -fx-font-weight: bold;"/>
+                    <Label text="Smart suggestions for your schedule"
+                           style="-fx-text-fill: #8892b0; -fx-font-size: 11;"/>
+                </VBox>
+            </HBox>
+        </VBox>
+
+        <Region VBox.vgrow="ALWAYS" minHeight="40"/>
+
+        <Label text="© 2026 VoyagePlatform · ESPRIT"
+               style="-fx-text-fill: #3d3d5c; -fx-font-size: 11;"/>
+    </VBox>
+
+    <!-- ── RIGHT PANEL (login form) ─────────────────────────────────────── -->
+    <VBox HBox.hgrow="ALWAYS" alignment="CENTER"
+          style="-fx-background-color: #F4F6F8; -fx-padding: 60 80 60 80;"
+          spacing="0">
+
+        <!-- Card -->
+        <VBox maxWidth="400" spacing="0"
+              style="-fx-background-color: white; -fx-background-radius: 20;
+                     -fx-border-color: #E4E7EC; -fx-border-radius: 20;
+                     -fx-effect: dropshadow(gaussian,rgba(16,24,40,0.08),24,0,0,8);
+                     -fx-padding: 40 44 40 44;">
+
+            <!-- Header -->
+            <Label text="Welcome back 👋"
+                   style="-fx-font-size: 22; -fx-font-weight: bold;
+                          -fx-text-fill: #101828; -fx-font-family: 'Segoe UI';"/>
+            <Label text="Sign in to access your guide dashboard"
+                   style="-fx-font-size: 13; -fx-text-fill: #667085;">
+                <VBox.margin><Insets top="6" bottom="32"/></VBox.margin>
+            </Label>
+
+            <!-- Error message -->
+            <Label fx:id="lblError" text=""
+                   wrapText="true" maxWidth="320"
+                   style="-fx-text-fill: #c0392b; -fx-font-size: 12;
+                          -fx-background-color: #fdf2f2; -fx-background-radius: 8;
+                          -fx-border-color: #f5c6cb; -fx-border-radius: 8;
+                          -fx-padding: 10 14 10 14;"
+                   visible="false" managed="false">
+                <VBox.margin><Insets bottom="16"/></VBox.margin>
+            </Label>
+
+            <!-- Email -->
+            <Label text="Email address"
+                   style="-fx-font-size: 12; -fx-font-weight: bold; -fx-text-fill: #344054;"/>
+            <TextField fx:id="tfEmail"
+                       promptText="guide@tourapp.tn"
+                       style="-fx-background-radius: 10; -fx-border-color: #E4E7EC;
+                              -fx-border-width: 1; -fx-border-radius: 10;
+                              -fx-font-size: 13; -fx-padding: 12;">
+                <VBox.margin><Insets top="6" bottom="20"/></VBox.margin>
+            </TextField>
+
+            <!-- Password -->
+            <Label text="Password"
+                   style="-fx-font-size: 12; -fx-font-weight: bold; -fx-text-fill: #344054;"/>
+            <PasswordField fx:id="pfPassword"
+                           promptText="Your password"
+                           style="-fx-background-radius: 10; -fx-border-color: #E4E7EC;
+                                  -fx-border-width: 1; -fx-border-radius: 10;
+                                  -fx-font-size: 13; -fx-padding: 12;">
+                <VBox.margin><Insets top="6" bottom="28"/></VBox.margin>
+            </PasswordField>
+
+            <!-- Login button -->
+            <Button fx:id="btnLogin"
+                    text="Sign In"
+                    onAction="#handleLogin"
+                    maxWidth="Infinity"
+                    style="-fx-background-color: #0D0D1A; -fx-text-fill: white;
+                           -fx-font-size: 14; -fx-font-weight: bold;
+                           -fx-background-radius: 10; -fx-cursor: hand;
+                           -fx-padding: 13 0 13 0;
+                           -fx-effect: dropshadow(gaussian,rgba(13,13,26,0.3),10,0,0,4);"/>
+
+            <!-- Divider -->
+            <HBox alignment="CENTER" spacing="12"
+                  style="-fx-padding: 20 0 20 0;">
+                <Region HBox.hgrow="ALWAYS"
+                        style="-fx-background-color: #E4E7EC; -fx-min-height: 1; -fx-max-height: 1;"/>
+                <Label text="or" style="-fx-text-fill: #98A2B3; -fx-font-size: 12;"/>
+                <Region HBox.hgrow="ALWAYS"
+                        style="-fx-background-color: #E4E7EC; -fx-min-height: 1; -fx-max-height: 1;"/>
+            </HBox>
+
+            <!-- Back button -->
+            <Button text="← Back to Main Dashboard"
+                    onAction="#handleCancel"
+                    maxWidth="Infinity"
+                    style="-fx-background-color: white; -fx-text-fill: #344054;
+                           -fx-font-size: 13; -fx-font-weight: bold;
+                           -fx-border-color: #D0D5DD; -fx-border-width: 1;
+                           -fx-border-radius: 10; -fx-background-radius: 10;
+                           -fx-cursor: hand; -fx-padding: 11 0 11 0;"/>
+
+            <!-- Help note -->
+            <Label text="🔑 Credentials were sent to your email when your account was created."
+                   wrapText="true" maxWidth="320"
+                   style="-fx-text-fill: #98A2B3; -fx-font-size: 11; -fx-text-alignment: center;">
+                <VBox.margin><Insets top="20"/></VBox.margin>
+            </Label>
+
+        </VBox>
+    </VBox>
+
+</HBox>

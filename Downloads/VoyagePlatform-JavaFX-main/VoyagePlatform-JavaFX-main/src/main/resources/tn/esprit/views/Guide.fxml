@@ -1,0 +1,149 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.*?>
+<?import javafx.scene.image.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.geometry.Insets?>
+
+<BorderPane xmlns:fx="http://javafx.com/fxml"
+            fx:controller="tn.esprit.controllers.GuideController"
+            style="-fx-background-color: #FAF8F3;"
+            maxWidth="Infinity" maxHeight="Infinity">
+
+    <top>
+        <HBox style="-fx-background-color: white;
+                     -fx-border-color: #E4E7EC; -fx-border-width: 0 0 1 0;
+                     -fx-padding: 14 28 14 28;
+                     -fx-effect: dropshadow(gaussian,rgba(16,24,40,0.04),6,0,0,2);"
+              alignment="CENTER_LEFT" spacing="0">
+
+            <!-- Logo + Title -->
+            <HBox alignment="CENTER_LEFT" spacing="10">
+                <StackPane prefWidth="32" prefHeight="32"
+                           style="-fx-background-color: #00C9A7; -fx-background-radius: 8;">
+                    <Label text="G"
+                           style="-fx-font-size: 16; -fx-font-weight: bold; -fx-text-fill: white;"/>
+                </StackPane>
+                <VBox spacing="0">
+                    <Label text="Guide"
+                           style="-fx-font-size: 14; -fx-font-weight: bold; -fx-text-fill: #101828;"/>
+                    <Label text="Management Console"
+                           style="-fx-font-size: 10; -fx-text-fill: #98A2B3;"/>
+                </VBox>
+            </HBox>
+
+            <Region HBox.hgrow="ALWAYS"/>
+
+            <!-- Refresh -->
+            <Button text="↻  Refresh" onAction="#handleRefresh"
+                    style="-fx-background-color: white; -fx-text-fill: #344054; -fx-font-size: 12;
+                           -fx-font-weight: bold; -fx-cursor: hand;
+                           -fx-border-color: #D0D5DD; -fx-border-width: 1;
+                           -fx-border-radius: 7; -fx-background-radius: 7;
+                           -fx-padding: 7 14 7 14;"/>
+
+            <!-- Dashboard (primary blue CTA) -->
+            <Button text="⬅  Dashboard" onAction="#goToDashboard"
+                    style="-fx-background-color: #3B6FE8; -fx-text-fill: white; -fx-font-size: 12;
+                           -fx-font-weight: bold; -fx-cursor: hand;
+                           -fx-background-radius: 7; -fx-border-radius: 7;
+                           -fx-padding: 7 16 7 16;
+                           -fx-effect: dropshadow(gaussian,rgba(59,111,232,0.35),8,0,0,2);">
+                <HBox.margin><Insets left="8"/></HBox.margin>
+            </Button>
+
+            <!-- Tours -->
+            <Button text="🗺  Tours" onAction="#goToTours"
+                    style="-fx-background-color: #F9FAFB; -fx-text-fill: #344054; -fx-font-size: 12;
+                           -fx-font-weight: bold; -fx-cursor: hand;
+                           -fx-border-color: #D0D5DD; -fx-border-width: 1;
+                           -fx-border-radius: 7; -fx-background-radius: 7;
+                           -fx-padding: 7 14 7 14;">
+                <HBox.margin><Insets left="8"/></HBox.margin>
+            </Button>
+
+            <!-- Categories -->
+            <Button text="🏷  Categories" onAction="#goToCategories"
+                    style="-fx-background-color: #F9FAFB; -fx-text-fill: #344054; -fx-font-size: 12;
+                           -fx-font-weight: bold; -fx-cursor: hand;
+                           -fx-border-color: #D0D5DD; -fx-border-width: 1;
+                           -fx-border-radius: 7; -fx-background-radius: 7;
+                           -fx-padding: 7 14 7 14;">
+                <HBox.margin><Insets left="8"/></HBox.margin>
+            </Button>
+
+        </HBox>
+    </top>
+
+    <center>
+        <VBox style="-fx-padding: 16 16 0 16;">
+            <TableView fx:id="tableView" VBox.vgrow="ALWAYS"
+                       fixedCellSize="65"
+                       style="-fx-border-color: #E8E4DC;">
+                <columns>
+                    <TableColumn fx:id="colPhoto" text="Photo"     prefWidth="90"/>
+                    <TableColumn fx:id="colId"    text="ID"        prefWidth="55"/>
+                    <TableColumn fx:id="colName"  text="Full Name" prefWidth="200"/>
+                    <TableColumn fx:id="colEmail" text="Email"     prefWidth="230"/>
+                    <TableColumn fx:id="colPhone" text="Phone"     prefWidth="170"/>
+                </columns>
+                <placeholder>
+                    <Label text="No guides yet." style="-fx-text-fill: #aaa;"/>
+                </placeholder>
+            </TableView>
+        </VBox>
+    </center>
+
+    <bottom>
+        <VBox style="-fx-background-color: white; -fx-border-color: #E8E4DC;
+                     -fx-border-width: 1 0 0 0; -fx-padding: 16;" spacing="8">
+            <HBox spacing="24">
+                <VBox HBox.hgrow="ALWAYS" spacing="4">
+
+                    <Label text="Full Name *" style="-fx-font-weight: bold; -fx-font-size: 12;"/>
+                    <TextField fx:id="tfFullName" promptText="e.g. Ali Ben Salem"
+                               style="-fx-background-radius: 7; -fx-border-color: #ddd; -fx-padding: 8;"/>
+                    <Label fx:id="errFullName" text="" style="-fx-text-fill: #e74c3c; -fx-font-size: 11;"/>
+
+                    <Label text="Email *" style="-fx-font-weight: bold; -fx-font-size: 12;"/>
+                    <TextField fx:id="tfEmail" promptText="e.g. ali@tourapp.tn"
+                               style="-fx-background-radius: 7; -fx-border-color: #ddd; -fx-padding: 8;"/>
+                    <Label fx:id="errEmail" text="" style="-fx-text-fill: #e74c3c; -fx-font-size: 11;"/>
+
+                    <Label text="Phone *" style="-fx-font-weight: bold; -fx-font-size: 12;"/>
+                    <HBox spacing="6" alignment="CENTER_LEFT">
+                        <ComboBox fx:id="cbCountryCode" prefWidth="185"/>
+                        <TextField fx:id="tfPhone" HBox.hgrow="ALWAYS" promptText="20 000 001"
+                                   style="-fx-background-radius: 7; -fx-border-color: #ddd; -fx-padding: 8;"/>
+                    </HBox>
+                    <Label fx:id="errPhone" text="" style="-fx-text-fill: #e74c3c; -fx-font-size: 11;"/>
+
+                    <HBox spacing="10" style="-fx-padding: 8 0 0 0;">
+                        <Button text="Add"    onAction="#handleAdd"    prefWidth="120"
+                                style="-fx-background-color: #27ae60; -fx-text-fill: white; -fx-font-weight: bold; -fx-background-radius: 8; -fx-cursor: hand;"/>
+                        <Button text="Update" onAction="#handleUpdate" prefWidth="120"
+                                style="-fx-background-color: #00C9A7; -fx-text-fill: white; -fx-font-weight: bold; -fx-background-radius: 8; -fx-cursor: hand;"/>
+                        <Button text="Delete" onAction="#handleDelete" prefWidth="120"
+                                style="-fx-background-color: #e74c3c; -fx-text-fill: white; -fx-font-weight: bold; -fx-background-radius: 8; -fx-cursor: hand;"/>
+                        <Button text="Clear"  onAction="#handleClear"  prefWidth="120"
+                                style="-fx-background-color: #95a5a6; -fx-text-fill: white; -fx-font-weight: bold; -fx-background-radius: 8; -fx-cursor: hand;"/>
+                    </HBox>
+                </VBox>
+
+                <VBox spacing="10" alignment="CENTER"
+                      style="-fx-background-color: #f9f9f9; -fx-border-color: #E8E4DC;
+                             -fx-border-radius: 12; -fx-background-radius: 12;
+                             -fx-padding: 16; -fx-min-width: 180;">
+                    <Label text="Guide Photo" style="-fx-font-weight: bold; -fx-font-size: 12;"/>
+                    <ImageView fx:id="imgPreview" fitWidth="140" fitHeight="130" preserveRatio="true"/>
+                    <Label fx:id="lblImagePath" text="No image selected"
+                           style="-fx-text-fill: #999; -fx-font-size: 11;" wrapText="true" maxWidth="150"/>
+                    <Button text="Choose Photo" onAction="#handleChooseImage" maxWidth="Infinity"
+                            style="-fx-background-color: #0D0D1A; -fx-text-fill: white;
+                                   -fx-cursor: hand; -fx-background-radius: 8; -fx-padding: 8 0 8 0;"/>
+                </VBox>
+            </HBox>
+        </VBox>
+    </bottom>
+
+</BorderPane>

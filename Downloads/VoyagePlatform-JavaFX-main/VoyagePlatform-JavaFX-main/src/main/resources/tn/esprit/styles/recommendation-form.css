@@ -1,0 +1,132 @@
+.root-bg {
+    -fx-background-color: #eef0f5;
+    -fx-padding: 32px;
+}
+
+.card {
+    -fx-background-color: white;
+    -fx-background-radius: 12px;
+    -fx-border-radius: 12px;
+    -fx-border-color: #dde0e8;
+    -fx-border-width: 1px;
+}
+
+.page-title {
+    -fx-font-size: 18px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #1a1a2e;
+    -fx-alignment: CENTER;
+    -fx-max-width: Infinity;
+}
+
+.page-subtitle {
+    -fx-font-size: 12px;
+    -fx-text-fill: #888;
+    -fx-alignment: CENTER;
+    -fx-text-alignment: CENTER;
+    -fx-max-width: Infinity;
+}
+
+.field-label {
+    -fx-font-size: 13px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #1a1a2e;
+}
+
+.required {
+    -fx-font-size: 13px;
+    -fx-text-fill: #e05252;
+}
+
+.hint-label {
+    -fx-font-size: 11px;
+    -fx-text-fill: #999;
+}
+
+.input-field, .text-area {
+    -fx-background-color: white;
+    -fx-border-color: #cdd0d8;
+    -fx-border-width: 1px;
+    -fx-border-radius: 6px;
+    -fx-background-radius: 6px;
+    -fx-font-size: 14px;
+    -fx-text-fill: #1a1a2e;
+    -fx-padding: 8px 12px;
+}
+
+.input-field:focused, .text-area:focused, .combo-field:focused {
+    -fx-border-color: #4a90d9;
+    -fx-effect: dropshadow(gaussian, rgba(74,144,217,0.18), 6, 0, 0, 0);
+}
+
+.combo-field {
+    -fx-background-color: white;
+    -fx-border-color: #cdd0d8;
+    -fx-border-width: 1px;
+    -fx-border-radius: 6px;
+    -fx-background-radius: 6px;
+    -fx-font-size: 14px;
+    -fx-padding: 4px 8px;
+}
+
+.score-slider .track {
+    -fx-background-color: #f0c0c0;
+    -fx-pref-height: 5px;
+    -fx-background-radius: 3px;
+}
+
+.score-slider .thumb {
+    -fx-background-color: #e05252;
+    -fx-pref-width: 18px;
+    -fx-pref-height: 18px;
+    -fx-background-radius: 50%;
+}
+
+.score-slider .thumb:pressed {
+    -fx-background-color: #c94444;
+}
+
+.score-slider .axis {
+    -fx-tick-label-fill: #999;
+    -fx-font-size: 11px;
+}
+
+.btn-create {
+    -fx-background-color: #e05252;
+    -fx-text-fill: white;
+    -fx-font-size: 13px;
+    -fx-font-weight: bold;
+    -fx-background-radius: 6px;
+    -fx-border-radius: 6px;
+    -fx-padding: 10px 14px;
+    -fx-cursor: hand;
+}
+
+.btn-create:hover {
+    -fx-background-color: #c94444;
+}
+
+.btn-create:pressed {
+    -fx-scale-x: 0.98;
+    -fx-scale-y: 0.98;
+}
+
+.btn-cancel {
+    -fx-background-color: #6b7280;
+    -fx-text-fill: white;
+    -fx-font-size: 13px;
+    -fx-font-weight: bold;
+    -fx-background-radius: 6px;
+    -fx-border-radius: 6px;
+    -fx-padding: 10px 14px;
+    -fx-cursor: hand;
+}
+
+.btn-cancel:hover {
+    -fx-background-color: #555d6a;
+}
+
+.btn-cancel:pressed {
+    -fx-scale-x: 0.98;
+    -fx-scale-y: 0.98;
+}

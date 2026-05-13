@@ -1,0 +1,107 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.shape.*?>
+<?import javafx.scene.text.*?>
+
+<BorderPane xmlns="http://javafx.com/javafx"
+            xmlns:fx="http://javafx.com/fxml"
+            fx:controller="tn.esprit.controllers.MainController"
+            stylesheets="@styles/mainstyle.css"
+            prefWidth="1210" prefHeight="520">
+
+    <!-- ═══════════════════════════════════════════════════════════════════════
+         TOP  —  Navigation Bar
+         ═══════════════════════════════════════════════════════════════════════ -->
+    <top>
+        <HBox styleClass="navbar" alignment="CENTER_LEFT" spacing="0">
+
+            <!-- Logo -->
+            <HBox styleClass="logo-box" alignment="CENTER_LEFT" spacing="6">
+                <Polygon styleClass="logo-triangle"
+                         points="0,14, 7,0, 14,14"/>
+                <Label text="TRAVA" styleClass="logo-text"/>
+            </HBox>
+
+            <!-- Spacer -->
+            <Region HBox.hgrow="ALWAYS"/>
+
+            <!-- Nav links -->
+            <HBox alignment="CENTER" spacing="28">
+                <Label fx:id="lblHome"            text="Home"            styleClass="nav-link" onMouseClicked="#handleHome"/>
+                <Label fx:id="lblRecommandations" text="Recommandations" styleClass="nav-link" onMouseClicked="#handleRecommandations"/>
+                <Label fx:id="lblTour"            text="Tour"            styleClass="nav-link" onMouseClicked="#handleTour"/>
+                <Label fx:id="lblDestinations"    text="Destinations"    styleClass="nav-link" onMouseClicked="#handleDestinations"/>
+
+                <!-- Transports + dropdown arrow -->
+                <HBox alignment="CENTER" spacing="3">
+                    <Label fx:id="lblTransports" text="Transports" styleClass="nav-link" onMouseClicked="#handleTransports"/>
+                    <Label text="▾" styleClass="nav-arrow"/>
+                </HBox>
+
+                <Label fx:id="lblContact" text="Contact" styleClass="nav-link" onMouseClicked="#handleContact"/>
+            </HBox>
+
+            <!-- Login button -->
+            <Button fx:id="btnLogin" text="Login" styleClass="btn-login"
+                    onAction="#handleLogin">
+                <HBox.margin>
+                    <Insets left="30"/>
+                </HBox.margin>
+            </Button>
+
+        </HBox>
+    </top>
+
+    <!-- ═══════════════════════════════════════════════════════════════════════
+         CENTER  —  Hero Section
+         ═══════════════════════════════════════════════════════════════════════ -->
+    <center>
+        <StackPane styleClass="hero">
+
+            <!-- Dark left overlay for text legibility -->
+            <Pane styleClass="hero-overlay" StackPane.alignment="CENTER_LEFT"
+                  prefWidth="600" maxHeight="1.7976931348623157E308"/>
+
+            <!-- ── Content ─────────────────────────────────────────────── -->
+            <VBox styleClass="hero-content" alignment="TOP_LEFT" spacing="14"
+                  StackPane.alignment="TOP_LEFT">
+
+                <!-- Heading -->
+                <Label text="Explore"          styleClass="hero-title-bold"/>
+                <Label text="your amazing city" styleClass="hero-title-regular"/>
+
+                <!-- Tagline -->
+                <Label text="Find great places to stay, eat, shop, or visit from local experts"
+                       styleClass="hero-tagline"/>
+
+                <!-- Search bar -->
+                <HBox styleClass="search-bar" alignment="CENTER_LEFT" spacing="0">
+                    <TextField fx:id="tfSearchLocation"
+                               promptText="Search location (Tunis, Zaghouan, Sahar..."
+                               styleClass="search-field"
+                               prefWidth="330"/>
+                    <Separator orientation="VERTICAL" styleClass="search-sep"/>
+                    <ComboBox fx:id="cbWhere" styleClass="search-combo" prefWidth="215"/>
+                    <Button fx:id="btnSearch" text="Search" styleClass="btn-search"
+                            onAction="#handleSearch"/>
+                </HBox>
+
+                <!-- Browse highlights -->
+                <Label text="Or browse the highlights" styleClass="browse-label"/>
+
+                <HBox spacing="10" alignment="CENTER_LEFT">
+                    <Button fx:id="btnDestination"   text="👤  Destination"   styleClass="highlight-btn" onAction="#handleDestination"/>
+                    <Button fx:id="btnAccommodation" text="🏛  Accommodation" styleClass="highlight-btn" onAction="#handleAccommodation"/>
+                    <Button fx:id="btnTransport"     text="🚌  Transport"     styleClass="highlight-btn" onAction="#handleTransportHighlight"/>
+                    <Button fx:id="btnTourHighlight" text="✂  Tour"          styleClass="highlight-btn" onAction="#handleTourHighlight"/>
+                </HBox>
+
+            </VBox>
+
+        </StackPane>
+    </center>
+
+</BorderPane>

@@ -1,0 +1,198 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<BorderPane xmlns="http://javafx.com/javafx/21"
+            xmlns:fx="http://javafx.com/fxml/1"
+            fx:id="rootPane"
+            fx:controller="tn.esprit.controllers.MainDashboardController"
+            stylesheets="@styles/styles.css">
+
+    <top>
+        <HBox style="-fx-background-color: #1e1b4b; -fx-padding: 14 24 14 24;
+                     -fx-alignment: CENTER_LEFT; -fx-spacing: 12;">
+            <Label text="V" style="-fx-text-fill: #a5b4fc; -fx-font-size: 22px;"/>
+            <Label text="VoyagePlatform"
+                   style="-fx-text-fill: white; -fx-font-size: 18px; -fx-font-weight: bold;"/>
+            <Label text="Back Office"
+                   style="-fx-text-fill: #a5b4fc; -fx-font-size: 13px; -fx-padding: 2 0 0 4;"/>
+            <Region HBox.hgrow="ALWAYS"/>
+            <Button text="Client View"
+                    onAction="#switchToClient"
+                    style="-fx-background-color: rgba(255,255,255,0.15);
+                           -fx-text-fill: white; -fx-background-radius: 6;
+                           -fx-cursor: hand; -fx-padding: 6 14 6 14; -fx-font-size: 12px;"/>
+            <Label fx:id="activeModuleLabel"
+                   style="-fx-text-fill: #c7d2fe; -fx-font-size: 12px;"/>
+        </HBox>
+    </top>
+
+    <left>
+        <VBox style="-fx-background-color: #1e1b4b; -fx-pref-width: 220;
+                     -fx-padding: 16 0 16 0; -fx-spacing: 4;"
+              prefWidth="220">
+
+            <Label text="NAVIGATION"
+                   style="-fx-text-fill: #6366f1; -fx-font-size: 10px;
+                          -fx-font-weight: bold; -fx-padding: 8 20 8 20;"/>
+
+            <VBox fx:id="navTransport" onMouseClicked="#loadTransport"
+                  style="-fx-padding: 12 20 12 20; -fx-cursor: hand;
+                         -fx-background-color: #6366f1; -fx-background-radius: 8;">
+                <HBox spacing="10" style="-fx-alignment: CENTER_LEFT;">
+                    <Label text="T" style="-fx-text-fill: white; -fx-font-size: 15px;"/>
+                    <Label text="Transport" style="-fx-text-fill: white; -fx-font-size: 13px;"/>
+                </HBox>
+            </VBox>
+
+            <VBox fx:id="navVoyages" onMouseClicked="#loadVoyages"
+                  style="-fx-padding: 12 20 12 20; -fx-cursor: hand;">
+                <HBox spacing="10" style="-fx-alignment: CENTER_LEFT;">
+                    <Label text="V" style="-fx-text-fill: #c7d2fe; -fx-font-size: 15px;"/>
+                    <Label text="Voyages" style="-fx-text-fill: #c7d2fe; -fx-font-size: 13px;"/>
+                </HBox>
+            </VBox>
+
+            <VBox fx:id="navTours" onMouseClicked="#loadTours"
+                  style="-fx-padding: 12 20 12 20; -fx-cursor: hand;">
+                <HBox spacing="10" style="-fx-alignment: CENTER_LEFT;">
+                    <Label text="G" style="-fx-text-fill: #c7d2fe; -fx-font-size: 15px;"/>
+                    <Label text="Tours" style="-fx-text-fill: #c7d2fe; -fx-font-size: 13px;"/>
+                </HBox>
+            </VBox>
+
+            <VBox fx:id="navDestinations" onMouseClicked="#loadDestinations"
+                  style="-fx-padding: 12 20 12 20; -fx-cursor: hand;">
+                <HBox spacing="10" style="-fx-alignment: CENTER_LEFT;">
+                    <Label text="🌍" style="-fx-text-fill: #c7d2fe; -fx-font-size: 15px;"/>
+                    <Label text="Destinations" style="-fx-text-fill: #c7d2fe; -fx-font-size: 13px;"/>
+                </HBox>
+            </VBox>
+
+            <VBox fx:id="navAccommodations" onMouseClicked="#loadAccommodations"
+                  style="-fx-padding: 12 20 12 20; -fx-cursor: hand;">
+                <HBox spacing="10" style="-fx-alignment: CENTER_LEFT;">
+                    <Label text="🏨" style="-fx-text-fill: #c7d2fe; -fx-font-size: 15px;"/>
+                    <Label text="Accommodations" style="-fx-text-fill: #c7d2fe; -fx-font-size: 13px;"/>
+                </HBox>
+            </VBox>
+
+            <VBox fx:id="navRooms" onMouseClicked="#loadRooms"
+                  style="-fx-padding: 12 20 12 20; -fx-cursor: hand;">
+                <HBox spacing="10" style="-fx-alignment: CENTER_LEFT;">
+                    <Label text="🛏️" style="-fx-text-fill: #c7d2fe; -fx-font-size: 15px;"/>
+                    <Label text="Rooms" style="-fx-text-fill: #c7d2fe; -fx-font-size: 13px;"/>
+                </HBox>
+            </VBox>
+
+            <VBox fx:id="navVouchers" onMouseClicked="#loadVouchers"
+                  style="-fx-padding: 12 20 12 20; -fx-cursor: hand;">
+                <HBox spacing="10" style="-fx-alignment: CENTER_LEFT;">
+                    <Label text="🎟️" style="-fx-text-fill: #c7d2fe; -fx-font-size: 15px;"/>
+                    <Label text="Vouchers" style="-fx-text-fill: #c7d2fe; -fx-font-size: 13px;"/>
+                </HBox>
+            </VBox>
+
+            <VBox fx:id="navStatistics" onMouseClicked="#loadStatistics"
+                  style="-fx-padding: 12 20 12 20; -fx-cursor: hand;">
+                <HBox spacing="10" style="-fx-alignment: CENTER_LEFT;">
+                    <Label text="📊" style="-fx-text-fill: #c7d2fe; -fx-font-size: 15px;"/>
+                    <Label text="Statistics" style="-fx-text-fill: #c7d2fe; -fx-font-size: 13px;"/>
+                </HBox>
+            </VBox>
+
+            <!-- AI CHAT BUTTON HAS BEEN COMPLETELY REMOVED FROM THIS FILE -->
+
+            <VBox fx:id="navGuides" onMouseClicked="#loadGuides"
+                  style="-fx-padding: 12 20 12 20; -fx-cursor: hand;">
+                <HBox spacing="10" style="-fx-alignment: CENTER_LEFT;">
+                    <Label text="G" style="-fx-text-fill: #c7d2fe; -fx-font-size: 15px;"/>
+                    <Label text="Guides" style="-fx-text-fill: #c7d2fe; -fx-font-size: 13px;"/>
+                </HBox>
+            </VBox>
+
+            <VBox fx:id="navUsers" onMouseClicked="#loadUsers"
+                  style="-fx-padding: 12 20 12 20; -fx-cursor: hand;">
+                <HBox spacing="10" style="-fx-alignment: CENTER_LEFT;">
+                    <Label text="U" style="-fx-text-fill: #c7d2fe; -fx-font-size: 15px;"/>
+                    <Label text="Users" style="-fx-text-fill: #c7d2fe; -fx-font-size: 13px;"/>
+                </HBox>
+            </VBox>
+
+            <VBox fx:id="navReservations" onMouseClicked="#loadReservations"
+                  style="-fx-padding: 12 20 12 20; -fx-cursor: hand;">
+                <HBox spacing="10" style="-fx-alignment: CENTER_LEFT;">
+                    <Label text="R" style="-fx-text-fill: #c7d2fe; -fx-font-size: 15px;"/>
+                    <Label text="Reservations" style="-fx-text-fill: #c7d2fe; -fx-font-size: 13px;"/>
+                </HBox>
+            </VBox>
+
+            <VBox fx:id="navRecommendations" onMouseClicked="#loadRecommendations"
+                  style="-fx-padding: 12 20 12 20; -fx-cursor: hand;">
+                <HBox spacing="10" style="-fx-alignment: CENTER_LEFT;">
+                    <Label text="*" style="-fx-text-fill: #c7d2fe; -fx-font-size: 15px;"/>
+                    <Label text="Recommendations" style="-fx-text-fill: #c7d2fe; -fx-font-size: 13px;"/>
+                </HBox>
+            </VBox>
+
+            <VBox fx:id="navFeedbacks" onMouseClicked="#loadFeedbacks"
+                  style="-fx-padding: 12 20 12 20; -fx-cursor: hand;">
+                <HBox spacing="10" style="-fx-alignment: CENTER_LEFT;">
+                    <Label text="F" style="-fx-text-fill: #c7d2fe; -fx-font-size: 15px;"/>
+                    <Label text="Feedbacks" style="-fx-text-fill: #c7d2fe; -fx-font-size: 13px;"/>
+                </HBox>
+            </VBox>
+
+            <VBox onMouseClicked="#switchToGuidePortal"
+                  style="-fx-padding: 12 20 12 20; -fx-cursor: hand;
+                         -fx-background-color: rgba(59,130,246,0.15);
+                         -fx-background-radius: 8;">
+                <HBox spacing="10" style="-fx-alignment: CENTER_LEFT;">
+                    <Label text="👨‍💼" style="-fx-text-fill: #3b82f6; -fx-font-size: 15px;"/>
+                    <Label text="Guide Portal"
+                           style="-fx-text-fill: #3b82f6; -fx-font-size: 13px; -fx-font-weight: bold;"/>
+                </HBox>
+            </VBox>
+
+            <Region VBox.vgrow="ALWAYS"/>
+
+            <VBox onMouseClicked="#handleSignOut"
+                  style="-fx-padding: 12 20 12 20; -fx-cursor: hand;
+                         -fx-background-color: rgba(239,68,68,0.15);
+                         -fx-background-radius: 8;">
+                <HBox spacing="10" style="-fx-alignment: CENTER_LEFT;">
+                    <Label text="🚪" style="-fx-text-fill: #ef4444; -fx-font-size: 15px;"/>
+                    <Label text="Se déconnecter"
+                           style="-fx-text-fill: #ef4444; -fx-font-size: 13px; -fx-font-weight: bold;"/>
+                </HBox>
+            </VBox>
+
+            <Label text="v1.0 - VoyagePlatform"
+                   style="-fx-text-fill: #4338ca; -fx-font-size: 10px; -fx-padding: 8 20 0 20;"/>
+        </VBox>
+    </left>
+
+    <!-- ═════════════════════════════ CENTER (FIXED) ═══════════════════════════════ -->
+    <center>
+        <ScrollPane
+                fitToWidth="true"
+                fitToHeight="false"
+                hbarPolicy="NEVER"
+                vbarPolicy="AS_NEEDED"
+                style="-fx-background-color: transparent;
+                       -fx-border-color: transparent;
+                       -fx-background: transparent;">
+            <StackPane fx:id="centerPane" style="-fx-background-color: #f8fafc;">
+                <VBox style="-fx-alignment: CENTER; -fx-padding: 80;">
+                    <Label text="V" style="-fx-font-size: 48px;"/>
+                    <Label text="Welcome to VoyagePlatform"
+                           style="-fx-font-size: 20px; -fx-font-weight: bold; -fx-text-fill: #1e1b4b;"/>
+                    <Label text="Select a module from the sidebar."
+                           style="-fx-font-size: 13px; -fx-text-fill: #9ca3af; -fx-padding: 8 0 0 0;"/>
+                </VBox>
+            </StackPane>
+        </ScrollPane>
+    </center>
+
+</BorderPane>

@@ -1,0 +1,98 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.control.*?>
+<?import javafx.geometry.*?>
+
+<BorderPane xmlns="http://javafx.com/javafx/21"
+            xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="tn.esprit.controllers.VoyageFormController"
+            stylesheets="@styles/styles.css"
+            prefWidth="600"
+            style="-fx-background-color: #f1f5f9;">
+
+    <!-- HEADER -->
+    <top>
+        <HBox style="-fx-background-color: #1e1b4b; -fx-padding: 14 24 14 24;
+                     -fx-alignment: CENTER_LEFT; -fx-spacing: 12;">
+            <Label text="✈" style="-fx-text-fill: #a5b4fc; -fx-font-size: 20px;"/>
+            <Label text="VoyagePlatform"
+                   style="-fx-text-fill: white; -fx-font-size: 16px; -fx-font-weight: bold;"/>
+            <Region HBox.hgrow="ALWAYS"/>
+            <Label fx:id="headerLabel" text="Nouveau voyage"
+                   style="-fx-text-fill: #c7d2fe; -fx-font-size: 12px;"/>
+        </HBox>
+    </top>
+
+    <!-- FORM BODY -->
+    <center>
+        <ScrollPane fitToWidth="true" style="-fx-background-color: transparent;">
+            <VBox spacing="20" style="-fx-padding: 24;">
+
+                <!-- Error alert box -->
+                <HBox fx:id="errorBox"
+                      style="-fx-background-color: #fee2e2; -fx-background-radius: 8;
+                             -fx-border-color: #fca5a5; -fx-border-radius: 8;
+                             -fx-padding: 12;"
+                      visible="false" managed="false">
+                    <Label fx:id="errorLabel"
+                           style="-fx-text-fill: #991b1b; -fx-font-size: 13px;"
+                           wrapText="true" maxWidth="540"/>
+                </HBox>
+
+                <!-- Main Card -->
+                <VBox styleClass="card" spacing="16">
+
+                    <!-- Destination -->
+                    <Label text="📍 Destination *" styleClass="label-field"/>
+                    <TextField fx:id="destinationField" promptText="Ex: Paris, Istanbul..."
+                               styleClass="text-field"/>
+
+                    <!-- Price & Devise -->
+                    <GridPane hgap="12" vgap="6">
+                        <columnConstraints>
+                            <ColumnConstraints percentWidth="60"/>
+                            <ColumnConstraints percentWidth="40"/>
+                        </columnConstraints>
+                        <Label text="💰 Prix (DT) *" styleClass="label-field" GridPane.columnIndex="0" GridPane.rowIndex="0"/>
+                        <TextField fx:id="priceField" promptText="0.00" styleClass="text-field" GridPane.columnIndex="0" GridPane.rowIndex="1"/>
+
+                        <Label text="💱 Devise Cible *" styleClass="label-field" GridPane.columnIndex="1" GridPane.rowIndex="0"/>
+                        <ComboBox fx:id="deviseField" promptText="Devise" styleClass="combo-box"
+                                  GridPane.columnIndex="1" GridPane.rowIndex="1" prefWidth="9999"/>
+                    </GridPane>
+
+                    <!-- Dates -->
+                    <GridPane hgap="12" vgap="6">
+                        <columnConstraints>
+                            <ColumnConstraints percentWidth="50"/>
+                            <ColumnConstraints percentWidth="50"/>
+                        </columnConstraints>
+                        <Label text="📅 Date de début *" styleClass="label-field" GridPane.columnIndex="0" GridPane.rowIndex="0"/>
+                        <DatePicker fx:id="startDatePicker" styleClass="combo-box" GridPane.columnIndex="0" GridPane.rowIndex="1" prefWidth="9999"/>
+
+                        <Label text="📅 Date de fin *" styleClass="label-field" GridPane.columnIndex="1" GridPane.rowIndex="0"/>
+                        <DatePicker fx:id="endDatePicker" styleClass="combo-box" GridPane.columnIndex="1" GridPane.rowIndex="1" prefWidth="9999"/>
+                    </GridPane>
+
+                    <!-- Description -->
+                    <Label text="📝 Description *" styleClass="label-field"/>
+                    <TextArea fx:id="descriptionField" promptText="Détails du voyage..."
+                              styleClass="text-field" prefHeight="100" wrapText="true"/>
+
+                </VBox>
+
+                <!-- Buttons -->
+                <HBox spacing="12" alignment="CENTER_RIGHT" style="-fx-padding: 0 0 12 0;">
+                    <Button fx:id="btnCancel" text="✕  Annuler"
+                            styleClass="btn-secondary"
+                            onAction="#handleCancel"/>
+                    <Button fx:id="btnSave" text="💾  Valider"
+                            styleClass="btn-primary"
+                            onAction="#handleSave"/>
+                </HBox>
+
+            </VBox>
+        </ScrollPane>
+    </center>
+
+</BorderPane>

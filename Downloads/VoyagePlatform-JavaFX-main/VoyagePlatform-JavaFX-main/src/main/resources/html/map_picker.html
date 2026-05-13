@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <title>Map Picker</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body, html { width: 100%; height: 100%; overflow: hidden; background: #1a1a2e; }
+        #map { width: 100%; height: 100%; }
+        #status {
+            position: absolute; top: 10px; left: 50%; transform: translateX(-50%);
+            background: rgba(22,33,62,0.9); color: #4fc3f7; padding: 6px 14px;
+            border-radius: 6px; font-family: sans-serif; font-size: 12px;
+            border: 1px solid rgba(79,195,247,0.3); z-index: 1000; pointer-events: none;
+        }
+    </style>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.7.1/dist/leaflet.css" />
+    <script src="https://unpkg.com/leaflet@1.7.1/dist/leaflet.js"></script>
+</head>
+<body>
+<div id="status">Click on map to select location</div>
+<div id="map"></div>
+
+<script>
+    // Global object that Java polls
+    window.mapPicker = {
+        map: null,
+        marker: null,
+        selectedLat: null,
+        selectedLon: null
+    };
+
+    function initMap() {
+        window.mapPicker.map = L.map('map', {
+            center: [20.0, 0.0],
+            zoom: 2,
+            zoomControl: true,
+            attributionControl: false
+        });
+
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            maxZoom: 19,
+            minZoom: 1,
+            subdomains: ['a','b','c']
+        }).addTo(window.mapPicker.map);
+
+        window.mapPicker.map.on('click', function(e) {
+            setMarker(e.latlng.lat, e.latlng.lng);
+        });
+
+        setTimeout(function() {
+            window.mapPicker.map.invalidateSize();
+        }, 300);
+    }
+
+    function setMarker(lat, lng) {
+        if (window.mapPicker.marker) {
+            window.mapPicker.marker.setLatLng([lat, lng]);
+        } else {
+            window.mapPicker.marker = L.marker([lat, lng], { draggable: true }).addTo(window.mapPicker.map);
+            window.mapPicker.marker.on('dragend', function(e) {
+                var pos = e.target.getLatLng();
+                updateSelection(pos.lat, pos.lng);
+            });
+        }
+        window.mapPicker.map.panTo([lat, lng]);
+        updateSelection(lat, lng);
+    }
+
+    function updateSelection(lat, lng) {
+        window.mapPicker.selectedLat = lat;
+        window.mapPicker.selectedLon = lng;
+        document.getElementById('status').textContent =
+            'Selected: ' + lat.toFixed(6) + ', ' + lng.toFixed(6);
+    }
+
+    window.setInitialCoords = function(lat, lon) {
+        if (!window.mapPicker.map) {
+            setTimeout(function() { setInitialCoords(lat, lon); }, 300);
+            return;
+        }
+        window.mapPicker.map.setView([lat, lon], 15);
+        setMarker(lat, lon);
+    };
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initMap);
+    } else {
+        initMap();
+    }
+</script>
+</body>
+</html>

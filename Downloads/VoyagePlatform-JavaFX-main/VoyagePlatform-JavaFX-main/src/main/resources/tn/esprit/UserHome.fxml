@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Hyperlink?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.PasswordField?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.VBox?>
+<?import javafx.scene.text.Font?>
+
+<VBox alignment="TOP_CENTER" prefHeight="700.0" prefWidth="960.0" spacing="0.0"
+      style="-fx-background-color: #f4f6f9;"
+      xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="tn.esprit.controllers.UserHomeController">
+   <children>
+
+      <!-- Header -->
+      <HBox alignment="CENTER_LEFT" prefHeight="70.0" spacing="15.0"
+            style="-fx-background-color: white; -fx-padding: 0 30; -fx-effect: dropshadow(three-pass-box, rgba(0,0,0,0.06), 8, 0, 0, 2);">
+         <children>
+            <VBox>
+               <children>
+                  <Label text="Mon Profil" textFill="#2c3e50">
+                     <font><Font name="System Bold" size="22.0" /></font>
+                  </Label>
+                  <Label text="Gérer vos informations de compte" textFill="#6c757d">
+                     <font><Font size="13.0" /></font>
+                  </Label>
+               </children>
+            </VBox>
+         </children>
+         <padding><Insets bottom="10" top="10" /></padding>
+      </HBox>
+
+      <!-- Content -->
+      <HBox alignment="TOP_CENTER" spacing="30.0">
+         <children>
+
+            <!-- Profile Avatar Card -->
+            <VBox alignment="CENTER" prefWidth="260.0" spacing="15.0"
+                  style="-fx-background-color: white; -fx-background-radius: 12; -fx-effect: dropshadow(three-pass-box, rgba(0,0,0,0.07), 10, 0, 0, 4); -fx-padding: 40;">
+               <children>
+                  <Label text="👤" style="-fx-font-size: 64px;" />
+                  <Label fx:id="avatarUsername" text="Utilisateur" textFill="#2c3e50">
+                     <font><Font name="System Bold" size="20.0" /></font>
+                  </Label>
+                  <Label fx:id="avatarRole" text="USER"
+                         style="-fx-background-color: #007bff; -fx-text-fill: white; -fx-background-radius: 15; -fx-padding: 4 15;">
+                     <font><Font name="System Bold" size="12.0" /></font>
+                  </Label>
+                  <Label fx:id="avatarEmail" text="email@exemple.com" textFill="#6c757d">
+                     <font><Font size="14.0" /></font>
+                  </Label>
+                  <Label fx:id="avatarJoined" text="Membre depuis: Aujourd'hui" textFill="#adb5bd">
+                     <font><Font size="12.0" /></font>
+                  </Label>
+                  <Button fx:id="logoutButton" text="🚪 Déconnexion" style="-fx-background-color: #dc3545; -fx-text-fill: white; -fx-background-radius: 8; -fx-cursor: hand;" onAction="#handleLogout"/>
+               </children>
+            </VBox>
+
+            <VBox prefWidth="540.0" spacing="18.0"
+                  style="-fx-background-color: white; -fx-background-radius: 12; -fx-effect: dropshadow(three-pass-box, rgba(0,0,0,0.07), 10, 0, 0, 4); -fx-padding: 35;">
+               <children>
+                  <Label text="Bienvenue dans votre espace utilisateur" textFill="#2c3e50">
+                     <font><Font name="System Bold" size="18.0" /></font>
+                  </Label>
+
+                  <Label fx:id="welcomeMessage" text="Vous êtes connecté. Utilisez cet espace pour consulter vos informations et vous déconnecter." wrapText="true" textFill="#6c757d">
+                     <font><Font size="13.0" /></font>
+                  </Label>
+
+                  <HBox spacing="6">
+                     <children>
+                        <Label text="Pour modifier votre profil," textFill="#6c757d">
+                           <font><Font size="13.0" /></font>
+                        </Label>
+                        <Hyperlink fx:id="editProfileLink" text="cliquez ici" onAction="#handleEditProfile" />
+                        <Label text="." textFill="#6c757d">
+                           <font><Font size="13.0" /></font>
+                        </Label>
+                     </children>
+                  </HBox>
+
+                  <VBox spacing="12.0" style="-fx-padding: 10 0 0 0;">
+                     <children>
+                        <Label text="Informations de compte" textFill="#495057">
+                           <font><Font name="System Bold" size="15.0" /></font>
+                        </Label>
+                        <Label fx:id="infoEmail" text="Email: -" wrapText="true" />
+                        <Label fx:id="infoRole" text="Rôle: -" wrapText="true" />
+                     </children>
+                  </VBox>
+               </children>
+            </VBox>
+
+         </children>
+         <padding><Insets bottom="30" left="30" right="30" top="25" /></padding>
+      </HBox>
+
+   </children>
+</VBox>

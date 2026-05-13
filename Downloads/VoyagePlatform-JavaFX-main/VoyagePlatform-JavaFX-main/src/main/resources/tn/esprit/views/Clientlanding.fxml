@@ -1,0 +1,314 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.image.*?>
+
+<!--
+    RESPONSIVE FIX EXPLANATION
+    ──────────────────────────
+    The hero ImageView uses minWidth/minHeight="0" so it NEVER forces the
+    layout to be wider than the window. Its fitWidth/fitHeight are bound to
+    the StackPane (heroPane) in the controller at runtime, making it fill
+    exactly the available space like a CSS cover background.
+
+    The StackPane naturally takes the width given to it by the VBox (which
+    fills the ScrollPane via fitToWidth="true"). It does NOT compute its
+    own preferred width from the ImageView because the ImageView's minWidth=0.
+-->
+<BorderPane xmlns:fx="http://javafx.com/fxml"
+            fx:controller="tn.esprit.controllers.ClientLandingController"
+            style="-fx-background-color: #FAF8F3;">
+
+    <!-- ══ TOP NAVBAR ══ -->
+    <top>
+        <HBox style="-fx-background-color: white;
+                     -fx-border-color: #E8E4DC;
+                     -fx-border-width: 0 0 1 0;
+                     -fx-padding: 10 40 10 40;"
+              alignment="CENTER_LEFT" spacing="32">
+
+            <ImageView fitHeight="42" preserveRatio="true" pickOnBounds="true">
+                <image><Image url="@../images/logoTrava.png"/></image>
+            </ImageView>
+
+            <Region HBox.hgrow="ALWAYS"/>
+
+            <HBox spacing="16" alignment="CENTER_RIGHT">
+                <Button text="Explore Tours" onAction="#goToTourList"
+                        style="-fx-background-color: #5B23FF;
+                               -fx-text-fill: white; -fx-font-size: 13;
+                               -fx-font-weight: bold; -fx-cursor: hand;
+                               -fx-background-radius: 8; -fx-padding: 10 24 10 24;"/>
+            </HBox>
+        </HBox>
+    </top>
+
+    <!-- ══ MAIN CONTENT ══ -->
+    <center>
+        <ScrollPane fitToWidth="true"
+                    hbarPolicy="NEVER"
+                    vbarPolicy="AS_NEEDED"
+                    style="-fx-background-color: transparent;
+                           -fx-background: transparent;
+                           -fx-border-color: transparent;">
+            <VBox spacing="0" fillWidth="true">
+
+                <!-- ── HERO SECTION ─────────────────────────────────────────
+                     StackPane: preferred size comes from prefHeight only.
+                     The ImageView inside has minWidth/minHeight=0 so it
+                     contributes ZERO to layout min-size calculations.
+                     Its actual fitWidth/fitHeight are bound to the StackPane
+                     in the controller via Platform.runLater.
+                -->
+                <StackPane fx:id="heroPane"
+                           prefHeight="580" minHeight="480"
+                           style="-fx-background-color: #0D0D2A;">
+
+                    <!-- Background photo — minWidth/minHeight=0 critical!
+                         This prevents the image's natural width from polluting layout. -->
+                    <ImageView fx:id="heroImage"
+                               preserveRatio="false"
+                               pickOnBounds="true"
+                               fitWidth="1" fitHeight="1">
+                        <image>
+                            <Image url="@../images/bg_1.jpg" backgroundLoading="true"/>
+                        </image>
+                    </ImageView>
+
+                    <!-- Dark gradient overlay -->
+                    <Region style="-fx-background-color: linear-gradient(
+                                       to bottom,
+                                       rgba(5,5,20,0.50) 0%,
+                                       rgba(5,5,20,0.65) 60%,
+                                       rgba(5,5,20,0.80) 100%);"/>
+
+                    <!-- Hero content -->
+                    <VBox spacing="22" alignment="CENTER"
+                          style="-fx-padding: 60 80 60 80;">
+
+                        <HBox alignment="CENTER">
+                            <Label text="✈  BEACHES  ·  DESERTS  ·  CITIES  ·  MOUNTAINS  ·  ISLANDS"
+                                   style="-fx-text-fill: rgba(255,255,255,0.70);
+                                          -fx-font-size: 11; -fx-font-weight: bold;
+                                          -fx-background-color: rgba(255,255,255,0.08);
+                                          -fx-background-radius: 20;
+                                          -fx-border-color: rgba(255,255,255,0.20);
+                                          -fx-border-radius: 20; -fx-border-width: 1;
+                                          -fx-padding: 6 18 6 18;"/>
+                        </HBox>
+
+                        <Label text="Your World, Every Corner of It."
+                               style="-fx-text-fill: white; -fx-font-size: 48;
+                                      -fx-font-weight: bold; -fx-font-family: Georgia;"
+                               wrapText="true" maxWidth="760" alignment="CENTER"/>
+
+                        <Label text="From the golden dunes of the Sahara to the peaks of the Alps, turquoise island lagoons to ancient medinas — expert local guides take you everywhere your wanderlust leads."
+                               style="-fx-text-fill: rgba(255,255,255,0.65); -fx-font-size: 15;"
+                               wrapText="true" maxWidth="620" alignment="CENTER"/>
+
+                        <!-- Hero search bar -->
+                        <HBox spacing="0" alignment="CENTER" maxWidth="600"
+                              style="-fx-background-color: white;
+                                     -fx-background-radius: 12;
+                                     -fx-padding: 6 6 6 20;
+                                     -fx-effect: dropshadow(gaussian,rgba(0,0,0,0.28),20,0,0,6);">
+                            <Label text="🌍" style="-fx-font-size: 16;"/>
+                            <TextField fx:id="tfHeroSearch"
+                                       promptText="Where do you want to go?"
+                                       onAction="#handleHeroSearch"
+                                       HBox.hgrow="ALWAYS"
+                                       style="-fx-background-color: transparent;
+                                              -fx-border-width: 0; -fx-font-size: 15;
+                                              -fx-padding: 10 12 10 12;"/>
+                            <Button text="Search Tours" onAction="#handleHeroSearch"
+                                    style="-fx-background-color: #5B23FF;
+                                           -fx-text-fill: white; -fx-font-size: 14;
+                                           -fx-font-weight: bold; -fx-cursor: hand;
+                                           -fx-background-radius: 8;
+                                           -fx-padding: 12 28 12 28;"/>
+                        </HBox>
+
+                        <!-- Stats row -->
+                        <HBox spacing="48" alignment="CENTER" style="-fx-padding: 14 0 0 0;">
+                            <VBox alignment="CENTER" spacing="2">
+                                <Label fx:id="heroStatTours" text="—"
+                                       style="-fx-text-fill: white; -fx-font-size: 28;
+                                              -fx-font-weight: bold; -fx-font-family: Georgia;"/>
+                                <Label text="Tours available"
+                                       style="-fx-text-fill: rgba(255,255,255,0.5); -fx-font-size: 12;"/>
+                            </VBox>
+                            <Label text="|" style="-fx-text-fill: rgba(255,255,255,0.15); -fx-font-size: 28;"/>
+                            <VBox alignment="CENTER" spacing="2">
+                                <Label fx:id="heroStatTransports" text="—"
+                                       style="-fx-text-fill: white; -fx-font-size: 28;
+                                              -fx-font-weight: bold; -fx-font-family: Georgia;"/>
+                                <Label text="Transports"
+                                       style="-fx-text-fill: rgba(255,255,255,0.5); -fx-font-size: 12;"/>
+                            </VBox>
+                            <Label text="|" style="-fx-text-fill: rgba(255,255,255,0.15); -fx-font-size: 28;"/>
+                            <VBox alignment="CENTER" spacing="2">
+                                <Label fx:id="heroStatGuides" text="—"
+                                       style="-fx-text-fill: white; -fx-font-size: 28;
+                                              -fx-font-weight: bold; -fx-font-family: Georgia;"/>
+                                <Label text="Expert guides"
+                                       style="-fx-text-fill: rgba(255,255,255,0.5); -fx-font-size: 12;"/>
+                            </VBox>
+                            <Label text="|" style="-fx-text-fill: rgba(255,255,255,0.15); -fx-font-size: 28;"/>
+                            <VBox alignment="CENTER" spacing="2">
+                                <Label fx:id="heroStatCategories" text="—"
+                                       style="-fx-text-fill: white; -fx-font-size: 28;
+                                              -fx-font-weight: bold; -fx-font-family: Georgia;"/>
+                                <Label text="Categories"
+                                       style="-fx-text-fill: rgba(255,255,255,0.5); -fx-font-size: 12;"/>
+                            </VBox>
+                        </HBox>
+
+                    </VBox>
+                </StackPane>
+
+                <!-- ── CATEGORY CHIPS ── -->
+                <VBox style="-fx-background-color: #FAF8F3; -fx-padding: 36 80 0 80;" spacing="16">
+                    <Label text="EXPLORE BY CATEGORY"
+                           style="-fx-text-fill: #999; -fx-font-size: 10;
+                                  -fx-font-weight: bold; -fx-letter-spacing: 2;"/>
+                    <HBox fx:id="categoryChips" spacing="10"/>
+                </VBox>
+
+                <!-- ── AI INSIGHT BANNER ── -->
+                <HBox fx:id="aiInsightBanner" visible="false" managed="false" alignment="CENTER"
+                      style="-fx-background-color: linear-gradient(to right, #5B23FF, #9D4EDD);
+                             -fx-padding: 12 24 12 24; -fx-background-radius: 8; -fx-margin: 20 80 0 80;">
+                    <Label text="✨ AI Insight:" style="-fx-text-fill: white; -fx-font-weight: bold; -fx-font-size: 14;"/>
+                    <Label fx:id="lblAiInsightText" text=""
+                           style="-fx-text-fill: rgba(255,255,255,0.9); -fx-font-size: 14; -fx-padding: 0 0 0 8;"/>
+                </HBox>
+
+                <!-- ── AI TRENDING TOURS ── -->
+                <VBox fx:id="trendingToursSection" style="-fx-background-color: #FAF8F3; -fx-padding: 36 80 0 80;" spacing="20" managed="false" visible="false">
+                    <HBox alignment="CENTER_LEFT">
+                        <Label text="🔥 Trending Tours"
+                               style="-fx-font-size: 24; -fx-font-weight: bold;
+                                      -fx-font-family: Georgia; -fx-text-fill: #0D0D1A;"/>
+                    </HBox>
+                    <FlowPane fx:id="trendingToursPane" hgap="20" vgap="20"/>
+                </VBox>
+
+                <!-- ── AI MOST BOOKED TOURS ── -->
+                <VBox fx:id="mostBookedToursSection" style="-fx-background-color: #FAF8F3; -fx-padding: 36 80 0 80;" spacing="20" managed="false" visible="false">
+                    <HBox alignment="CENTER_LEFT">
+                        <Label text="⭐ Most Booked Tours"
+                               style="-fx-font-size: 24; -fx-font-weight: bold;
+                                      -fx-font-family: Georgia; -fx-text-fill: #0D0D1A;"/>
+                    </HBox>
+                    <FlowPane fx:id="mostBookedToursPane" hgap="20" vgap="20"/>
+                </VBox>
+
+                <!-- ── FEATURED TOURS ── -->
+                <VBox style="-fx-background-color: #FAF8F3; -fx-padding: 36 80 40 80;" spacing="20">
+                    <HBox alignment="CENTER_LEFT">
+                        <Label fx:id="featuredToursTitle" text="Featured Tours"
+                               style="-fx-font-size: 24; -fx-font-weight: bold;
+                                      -fx-font-family: Georgia; -fx-text-fill: #0D0D1A;"/>
+                        <Region HBox.hgrow="ALWAYS"/>
+                        <Button text="View all →" onAction="#goToTourList"
+                                style="-fx-background-color: transparent;
+                                       -fx-text-fill: #5B23FF; -fx-font-size: 13;
+                                       -fx-cursor: hand; -fx-border-width: 0;
+                                       -fx-font-weight: bold;"/>
+                    </HBox>
+                    <FlowPane fx:id="featuredToursPane" hgap="20" vgap="20"/>
+                </VBox>
+
+                <!-- ── FEATURED TRANSPORTS ── -->
+                <VBox style="-fx-background-color: #F0FDF9; -fx-padding: 40 80 40 80;" spacing="20">
+                    <HBox alignment="CENTER_LEFT">
+                        <Label text="🚌 Featured Transports"
+                               style="-fx-font-size: 24; -fx-font-weight: bold;
+                                      -fx-font-family: Georgia; -fx-text-fill: #0D0D1A;"/>
+                        <Region HBox.hgrow="ALWAYS"/>
+                        <Button text="View all →" onAction="#goToTransports"
+                                style="-fx-background-color: transparent;
+                                       -fx-text-fill: #0f766e; -fx-font-size: 13;
+                                       -fx-cursor: hand; -fx-border-width: 0;
+                                       -fx-font-weight: bold;"/>
+                    </HBox>
+                    <FlowPane fx:id="featuredTransportsPane" hgap="20" vgap="20"/>
+                </VBox>
+
+                <!-- ── TOP RECOMMENDATIONS ── -->
+                <VBox style="-fx-background-color: white;
+                             -fx-border-color: #E8E4DC; -fx-border-width: 1 0 0 0;
+                             -fx-padding: 40 80 40 80;" spacing="20">
+                    <HBox alignment="CENTER_LEFT">
+                        <Label text="⭐ Top Recommendations"
+                               style="-fx-font-size: 24; -fx-font-weight: bold;
+                                      -fx-font-family: Georgia; -fx-text-fill: #0D0D1A;"/>
+                        <Region HBox.hgrow="ALWAYS"/>
+                        <Button text="View all →" onAction="#goToRecommendations"
+                                style="-fx-background-color: transparent;
+                                       -fx-text-fill: #5B23FF; -fx-font-size: 13;
+                                       -fx-cursor: hand; -fx-border-width: 0;
+                                       -fx-font-weight: bold;"/>
+                    </HBox>
+                    <FlowPane fx:id="topRecommendationsPane" hgap="20" vgap="20"/>
+                </VBox>
+
+                <!-- ── WHY TRAVA ── -->
+                <VBox style="-fx-background-color: white;
+                             -fx-border-color: #E8E4DC; -fx-border-width: 1 0 0 0;
+                             -fx-padding: 60 80 60 80;" spacing="40">
+                    <VBox spacing="8" alignment="CENTER">
+                        <Label text="WHY TRAVA"
+                               style="-fx-text-fill: #999; -fx-font-size: 10;
+                                      -fx-font-weight: bold; -fx-letter-spacing: 2;"/>
+                        <Label text="Travel with confidence"
+                               style="-fx-font-size: 26; -fx-font-weight: bold;
+                                      -fx-font-family: Georgia; -fx-text-fill: #0D0D1A;"/>
+                    </VBox>
+                    <HBox spacing="24">
+                        <VBox HBox.hgrow="ALWAYS" spacing="12"
+                              style="-fx-background-color: #F5F3FF; -fx-background-radius: 14; -fx-padding: 28;">
+                            <Label text="🧭" style="-fx-font-size: 28;"/>
+                            <Label text="Expert Local Guides"
+                                   style="-fx-font-size: 15; -fx-font-weight: bold; -fx-text-fill: #0D0D1A;"/>
+                            <Label text="Every tour is led by a certified local guide who knows the destination inside out."
+                                   wrapText="true" style="-fx-text-fill: #666; -fx-font-size: 13;"/>
+                        </VBox>
+                        <VBox HBox.hgrow="ALWAYS" spacing="12"
+                              style="-fx-background-color: #E8FDF7; -fx-background-radius: 14; -fx-padding: 28;">
+                            <Label text="💎" style="-fx-font-size: 28;"/>
+                            <Label text="Curated Experiences"
+                                   style="-fx-font-size: 15; -fx-font-weight: bold; -fx-text-fill: #0D0D1A;"/>
+                            <Label text="Beaches, deserts, mountains, islands, cities and cultural landmarks — all handpicked."
+                                   wrapText="true" style="-fx-text-fill: #666; -fx-font-size: 13;"/>
+                        </VBox>
+                        <VBox HBox.hgrow="ALWAYS" spacing="12"
+                              style="-fx-background-color: #FFF3EE; -fx-background-radius: 14; -fx-padding: 28;">
+                            <Label text="🗺️" style="-fx-font-size: 28;"/>
+                            <Label text="Real-Time Maps"
+                                   style="-fx-font-size: 15; -fx-font-weight: bold; -fx-text-fill: #0D0D1A;"/>
+                            <Label text="Explore tour locations on an interactive map before you book — from coastlines to mountain trails."
+                                   wrapText="true" style="-fx-text-fill: #666; -fx-font-size: 13;"/>
+                        </VBox>
+                    </HBox>
+                </VBox>
+
+                <!-- ── FOOTER ── -->
+                <HBox style="-fx-background-color: #0D0D1A; -fx-padding: 28 80 28 80;"
+                      alignment="CENTER_LEFT" spacing="0">
+                    <ImageView fitHeight="28" preserveRatio="true" pickOnBounds="true">
+                        <image><Image url="@../images/logoTrava.png"/></image>
+                    </ImageView>
+                    <Label text="  —  Discover the World"
+                           style="-fx-text-fill: rgba(255,255,255,0.3); -fx-font-size: 12;"/>
+                    <Region HBox.hgrow="ALWAYS"/>
+                    <Label text="v1.0  •  Powered by Trava"
+                           style="-fx-text-fill: rgba(255,255,255,0.2); -fx-font-size: 11;"/>
+                </HBox>
+
+            </VBox>
+        </ScrollPane>
+    </center>
+
+</BorderPane>

@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.geometry.*?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.image.*?>
+<?import javafx.scene.layout.*?>
+
+<VBox prefHeight="600.0" prefWidth="540.0" spacing="0"
+      style="-fx-background-color:#F4F6F8;"
+      xmlns="http://javafx.com/javafx/21"
+      xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="tn.esprit.controllers.DestinationFormController">
+
+    <!-- Header -->
+    <VBox style="-fx-background-color:linear-gradient(to right,#4f46e5,#7c3aed);
+                -fx-background-radius:14 14 0 0;-fx-padding:20 24 20 24;">
+        <Label fx:id="titleLabel" text="Add Destination"
+               style="-fx-font-size:20px;-fx-font-weight:bold;-fx-text-fill:white;"/>
+        <Label text="Fill in the details below"
+               style="-fx-font-size:13px;-fx-text-fill:rgba(255,255,255,0.75);"/>
+    </VBox>
+
+    <!-- Scrollable Body -->
+    <ScrollPane fitToWidth="true" VBox.vgrow="ALWAYS"
+                style="-fx-background-color:white;
+                       -fx-background:white;
+                       -fx-border-color:#E4E7EC;
+                       -fx-border-width:0 1 1 1;
+                       -fx-border-radius:0 0 14 14;">
+        <VBox spacing="16" style="-fx-padding:24;">
+
+            <!-- Name -->
+            <VBox spacing="6">
+                <Label text="Destination Name *" style="-fx-font-size:13px;-fx-font-weight:bold;-fx-text-fill:#101828;"/>
+                <TextField fx:id="nameField" promptText="Enter destination name"
+                           style="-fx-padding:10;-fx-border-color:#d1d5db;-fx-border-radius:8;-fx-font-size:13px;"/>
+            </VBox>
+
+            <!-- Country -->
+            <VBox spacing="6">
+                <Label text="Country *" style="-fx-font-size:13px;-fx-font-weight:bold;-fx-text-fill:#101828;"/>
+                <ComboBox fx:id="countryCombo" prefWidth="480" promptText="Type to search countries..."
+                          visibleRowCount="8"
+                          style="-fx-padding:10;-fx-border-color:#d1d5db;-fx-border-radius:8;-fx-font-size:13px;"/>
+                <Label text="💡 Tip: Type to filter the country list"
+                       style="-fx-font-size:11px;-fx-text-fill:#667085;"/>
+            </VBox>
+
+            <!-- Description -->
+            <VBox spacing="6">
+                <Label text="Description" style="-fx-font-size:13px;-fx-font-weight:bold;-fx-text-fill:#101828;"/>
+                <TextArea fx:id="descriptionArea" prefHeight="80" promptText="Enter description..."
+                          wrapText="true"
+                          style="-fx-padding:10;-fx-border-color:#d1d5db;-fx-border-radius:8;-fx-font-size:13px;"/>
+            </VBox>
+
+            <!-- Image Upload -->
+            <VBox spacing="8">
+                <Label text="Destination Image" style="-fx-font-size:13px;-fx-font-weight:bold;-fx-text-fill:#101828;"/>
+                <StackPane style="-fx-border-color:#c7d2fe;-fx-border-style:dashed;
+                             -fx-border-radius:12;-fx-border-width:2;-fx-background-color:#F5F3FF;
+                             -fx-padding:16;">
+                    <VBox alignment="CENTER" spacing="10">
+                        <ImageView fx:id="imagePreview" fitHeight="120" fitWidth="200"
+                                   pickOnBounds="true" preserveRatio="true"/>
+                        <Label text="📷 Drop image here or click Browse"
+                               style="-fx-font-size:13px;-fx-text-fill:#667085;"/>
+                    </VBox>
+                </StackPane>
+                <HBox alignment="CENTER_LEFT" spacing="10">
+                    <Label fx:id="imageLabel" text="No file selected"
+                           style="-fx-font-size:12px;-fx-text-fill:#667085;"/>
+                    <Region HBox.hgrow="ALWAYS"/>
+                    <Button fx:id="browseButton" text="📁 Browse"
+                            style="-fx-background-color:#4f46e5;-fx-text-fill:white;
+                                   -fx-font-weight:bold;-fx-font-size:12px;
+                                   -fx-background-radius:8;-fx-cursor:hand;-fx-padding:8 16 8 16;"/>
+                </HBox>
+            </VBox>
+
+            <!-- Error -->
+            <Label fx:id="errorLabel" visible="false" managed="false" wrapText="true"
+                   style="-fx-font-size:13px;"/>
+
+            <!-- Actions -->
+            <HBox alignment="CENTER_RIGHT" spacing="10" style="-fx-padding:8 0 0 0;">
+                <Region HBox.hgrow="ALWAYS"/>
+                <Button fx:id="saveButton" prefWidth="140" text="💾  Save"
+                        style="-fx-background-color:#4f46e5;-fx-text-fill:white;
+                               -fx-font-weight:bold;-fx-font-size:14px;
+                               -fx-background-radius:8;-fx-cursor:hand;-fx-padding:12 24 12 24;"/>
+            </HBox>
+
+        </VBox>
+    </ScrollPane>
+
+</VBox>

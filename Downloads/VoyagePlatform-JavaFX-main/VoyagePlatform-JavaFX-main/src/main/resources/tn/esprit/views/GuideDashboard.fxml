@@ -1,0 +1,130 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.image.*?>
+<?import javafx.scene.layout.*?>
+
+<BorderPane xmlns="http://javafx.com/javafx/21"
+            xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="tn.esprit.controllers.GuideDashboardController"
+            style="-fx-background-color: #0d0d2b;">
+
+    <!-- SIDEBAR -->
+    <left>
+        <VBox style="-fx-background-color: #12122b; -fx-pref-width: 220;
+                     -fx-padding: 24 0 16 0; -fx-spacing: 6;" prefWidth="220">
+
+            <!-- Guide Identity -->
+            <VBox style="-fx-alignment: CENTER; -fx-padding: 0 16 20 16; -fx-spacing: 6;">
+                <ImageView fx:id="imgGuideAvatar" fitWidth="64" fitHeight="64"
+                           preserveRatio="true"/>
+                <Label fx:id="lblGuideName"
+                       style="-fx-text-fill: white; -fx-font-size: 14px; -fx-font-weight: bold;"/>
+                <Label fx:id="lblGuideEmail"
+                       style="-fx-text-fill: #8892b0; -fx-font-size: 11px;"/>
+            </VBox>
+
+            <Separator style="-fx-background-color: #1e1e4b;"/>
+
+            <Label text="GUIDE PORTAL"
+                   style="-fx-text-fill: #6366f1; -fx-font-size: 10px;
+                          -fx-font-weight: bold; -fx-padding: 12 16 4 16;"/>
+
+            <!-- Home -->
+            <VBox fx:id="btnHome" onMouseClicked="#handleShowHome"
+                  style="-fx-padding: 12 16 12 16; -fx-cursor: hand;
+                         -fx-background-color: #1a1a3e; -fx-background-radius: 10;">
+                <HBox spacing="10" style="-fx-alignment: CENTER_LEFT;">
+                    <Label text="[H]"
+                           style="-fx-text-fill: white; -fx-font-size: 13px; -fx-font-weight: bold;"/>
+                    <Label text="Dashboard"
+                           style="-fx-text-fill: white; -fx-font-size: 12px; -fx-font-weight: bold;"/>
+                </HBox>
+            </VBox>
+
+            <!-- Bookings -->
+            <VBox fx:id="btnBookings" onMouseClicked="#handleShowBookings"
+                  style="-fx-padding: 12 16 12 16; -fx-cursor: hand;
+                         -fx-background-color: transparent; -fx-background-radius: 10;">
+                <HBox spacing="10" style="-fx-alignment: CENTER_LEFT;">
+                    <Label text="[B]"
+                           style="-fx-text-fill: #8892b0; -fx-font-size: 13px; -fx-font-weight: bold;"/>
+                    <Label text="Bookings"
+                           style="-fx-text-fill: #8892b0; -fx-font-size: 12px; -fx-font-weight: bold;"/>
+                </HBox>
+            </VBox>
+
+            <!-- Chat -->
+            <VBox fx:id="btnChat" onMouseClicked="#handleShowChat"
+                  style="-fx-padding: 12 16 12 16; -fx-cursor: hand;
+                         -fx-background-color: transparent; -fx-background-radius: 10;">
+                <HBox spacing="10" style="-fx-alignment: CENTER_LEFT;">
+                    <Label text="[C]"
+                           style="-fx-text-fill: #8892b0; -fx-font-size: 13px; -fx-font-weight: bold;"/>
+                    <Label text="Chat"
+                           style="-fx-text-fill: #8892b0; -fx-font-size: 12px; -fx-font-weight: bold;"/>
+                </HBox>
+            </VBox>
+
+            <!-- Availability -->
+            <VBox fx:id="btnAvailability" onMouseClicked="#handleShowAvailability"
+                  style="-fx-padding: 12 16 12 16; -fx-cursor: hand;
+                         -fx-background-color: transparent; -fx-background-radius: 10;">
+                <HBox spacing="10" style="-fx-alignment: CENTER_LEFT;">
+                    <Label text="[A]"
+                           style="-fx-text-fill: #8892b0; -fx-font-size: 13px; -fx-font-weight: bold;"/>
+                    <Label text="Availability"
+                           style="-fx-text-fill: #8892b0; -fx-font-size: 12px; -fx-font-weight: bold;"/>
+                </HBox>
+            </VBox>
+
+            <!-- AI Stats -->
+            <VBox fx:id="btnStats" onMouseClicked="#handleShowStats"
+                  style="-fx-padding: 12 16 12 16; -fx-cursor: hand;
+                         -fx-background-color: transparent; -fx-background-radius: 10;">
+                <HBox spacing="10" style="-fx-alignment: CENTER_LEFT;">
+                    <Label text="[S]"
+                           style="-fx-text-fill: #8892b0; -fx-font-size: 13px; -fx-font-weight: bold;"/>
+                    <Label text="AI Stats"
+                           style="-fx-text-fill: #8892b0; -fx-font-size: 12px; -fx-font-weight: bold;"/>
+                </HBox>
+            </VBox>
+
+            <!-- Profile -->
+            <VBox fx:id="btnProfile" onMouseClicked="#handleShowProfile"
+                  style="-fx-padding: 12 16 12 16; -fx-cursor: hand;
+                         -fx-background-color: transparent; -fx-background-radius: 10;">
+                <HBox spacing="10" style="-fx-alignment: CENTER_LEFT;">
+                    <Label text="[P]"
+                           style="-fx-text-fill: #8892b0; -fx-font-size: 13px; -fx-font-weight: bold;"/>
+                    <Label text="My Profile"
+                           style="-fx-text-fill: #8892b0; -fx-font-size: 12px; -fx-font-weight: bold;"/>
+                </HBox>
+            </VBox>
+
+            <Region VBox.vgrow="ALWAYS"/>
+
+            <!-- Logout -->
+            <VBox onMouseClicked="#handleLogout"
+                  style="-fx-padding: 12 16 12 16; -fx-cursor: hand;
+                         -fx-background-color: rgba(239,68,68,0.12);
+                         -fx-background-radius: 10;">
+                <HBox spacing="10" style="-fx-alignment: CENTER_LEFT;">
+                    <Label text="[X]"
+                           style="-fx-text-fill: #ef4444; -fx-font-size: 13px; -fx-font-weight: bold;"/>
+                    <Label text="Sign Out"
+                           style="-fx-text-fill: #ef4444; -fx-font-size: 12px; -fx-font-weight: bold;"/>
+                </HBox>
+            </VBox>
+
+            <Label text="v1.0 - Guide Portal"
+                   style="-fx-text-fill: #2d2d5e; -fx-font-size: 10px; -fx-padding: 8 16 0 16;"/>
+        </VBox>
+    </left>
+
+    <!-- CONTENT AREA — no outer ScrollPane, each sub-view manages its own -->
+    <center>
+        <StackPane fx:id="contentPane"
+                   style="-fx-background-color: #0d0d2b;"/>
+    </center>
+
+</BorderPane>

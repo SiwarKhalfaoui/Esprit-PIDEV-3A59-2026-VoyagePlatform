@@ -1,0 +1,426 @@
+{% extends 'base_admin.html.twig' %}
+
+{% block title %}Modifier Recommandation - Back Office{% endblock %}
+
+{% block body %}
+<div class="content-header">
+    <div class="container-fluid">
+        <div class="row mb-2">
+            <div class="col-sm-6">
+                <h1 class="m-0">Modifier Recommandation</h1>
+                <p class="text-muted">Recommandation #{{ rec.id }}</p>
+            </div>
+            <div class="col-sm-6">
+                <ol class="breadcrumb float-sm-right">
+                    <li class="breadcrumb-item"><a href="#">Dashboard</a></li>
+                    <li class="breadcrumb-item"><a href="{{ path('admin_recommendation_index') }}">Recommandations</a></li>
+                    <li class="breadcrumb-item active">Modifier</li>
+                </ol>
+            </div>
+        </div>
+    </div>
+</div>
+
+<section class="content">
+    <div class="container-fluid">
+        <div class="row">
+            <!-- Main Form Column -->
+            <div class="col-lg-8">
+                <div class="card shadow-sm">
+                    <div class="card-header bg-primary text-white">
+                        <h3 class="card-title">
+                            <i class='bx bx-edit'></i> Informations de la recommandation
+                        </h3>
+                    </div>
+                    
+                    <form method="post">
+                        <div class="card-body">
+                            <!-- Read-only Info Section -->
+                            <div class="alert alert-info">
+                                <h5 class="alert-heading">
+                                    <i class='bx bx-info-circle'></i> Informations de base
+                                </h5>
+                                <hr>
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <p class="mb-2">
+                                            <strong><i class='bx bx-user'></i> Utilisateur:</strong><br>
+                                            <span class="text-muted">{{ rec.user.email }}</span>
+                                        </p>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <p class="mb-0">
+                                            <strong><i class='bx bx-map'></i> Destination:</strong><br>
+                                            <span class="text-muted">{{ rec.destination.name }} ({{ rec.destination.country ?? 'N/A' }})</span>
+                                        </p>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Score Field -->
+                            <div class="form-group mb-4">
+                                <label for="score" class="form-label fw-bold">
+                                    <i class='bx bx-star text-warning'></i> Score de correspondance *
+                                </label>
+                                <div class="row align-items-center">
+                                    <div class="col-md-4">
+                                        <input type="number" 
+                                               step="0.1" 
+                                               name="score" 
+                                               id="score"
+                                               value="{{ rec.score }}" 
+                                               class="form-control form-control-lg"
+                                               min="0"
+                                               max="100"
+                                               required>
+                                    </div>
+                                    <div class="col-md-8">
+                                        <input type="range" 
+                                               id="score-range" 
+                                               class="form-range" 
+                                               min="0" 
+                                               max="100" 
+                                               step="0.1"
+                                               value="{{ rec.score }}">
+                                        <div class="d-flex justify-content-between text-muted small">
+                                            <span>0 (Faible)</span>
+                                            <span>50 (Moyen)</span>
+                                            <span>100 (Excellent)</span>
+                                        </div>
+                                    </div>
+                                </div>
+                                <small class="form-text text-muted">
+                                    <i class='bx bx-info-circle'></i> Entrez un score entre 0 et 100 ou utilisez le curseur
+                                </small>
+                                
+                                <!-- Score Visual Indicator -->
+                                <div class="mt-3">
+                                    <div class="score-indicator" id="score-indicator">
+                                        <div class="score-bar">
+                                            <div class="score-fill" id="score-fill" style="width: {{ rec.score }}%"></div>
+                                        </div>
+                                        <div class="score-label-display">
+                                            Score actuel: <span id="current-score" class="fw-bold">{{ rec.score }}</span>/100
+                                            <span id="score-badge" class="badge ms-2"></span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Reason Field -->
+                            <div class="form-group mb-4">
+                                <label for="reason" class="form-label fw-bold">
+                                    <i class='bx bx-bulb text-warning'></i> Raison de la recommandation *
+                                </label>
+                                <textarea name="reason" 
+                                          id="reason"
+                                          class="form-control" 
+                                          rows="6"
+                                          placeholder="Expliquez pourquoi cette destination est recommandée pour cet utilisateur..."
+                                          required>{{ rec.reason }}</textarea>
+                                <small class="form-text text-muted">
+                                    <i class='bx bx-info-circle'></i> Fournissez une explication détaillée et personnalisée
+                                </small>
+                                <div class="mt-2">
+                                    <span class="badge bg-secondary">
+                                        <span id="char-count">{{ rec.reason|length }}</span> caractères
+                                    </span>
+                                </div>
+                            </div>
+
+                            <!-- Metadata -->
+                            {% if rec.createdAt %}
+                            <div class="alert alert-light">
+                                <small class="text-muted">
+                                    <i class='bx bx-calendar'></i> Créé le {{ rec.createdAt|date('d/m/Y à H:i') }}
+                                    
+                                </small>
+                            </div>
+                            {% endif %}
+                        </div>
+
+                        <div class="card-footer bg-light">
+                            <div class="d-flex justify-content-between">
+                                <a href="{{ path('admin_recommendation_index') }}" class="btn btn-secondary">
+                                    <i class='bx bx-arrow-back'></i> Retour à la liste
+                                </a>
+                                <button type="submit" class="btn btn-primary btn-lg">
+                                    <i class='bx bx-save'></i> Enregistrer les modifications
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Preview Column -->
+            <div class="col-lg-4">
+                <div class="card shadow-sm sticky-top" style="top: 20px;">
+                    <div class="card-header bg-gradient-primary text-white">
+                        <h3 class="card-title">
+                            <i class='bx bx-show'></i> Aperçu en direct
+                        </h3>
+                    </div>
+                    <div class="card-body">
+                        <!-- Destination Image -->
+                        {% set bgImage = rec.destination.imageName ? vich_uploader_asset(rec.destination, 'imageFile') : asset('FrontOffice/images/hotel-1.jpg') %}
+                        <div class="preview-image mb-3" style="background-image: url('{{ bgImage }}');">
+                            <div class="preview-score-badge" id="preview-badge">
+                                <div class="score-value" id="preview-score-value">{{ rec.score }}</div>
+                                <div class="score-label">Score</div>
+                            </div>
+                        </div>
+
+                        <!-- Destination Info -->
+                        <h5 class="mb-3">
+                            <i class='bx bx-map text-primary'></i>
+                            {{ rec.destination.name }}
+                        </h5>
+                        <p class="text-muted mb-3">
+                            <i class='bx bx-map-pin text-danger'></i>
+                            {{ rec.destination.country ?? 'Location inconnue' }}
+                        </p>
+
+                        <!-- User Info -->
+                        <div class="p-3 bg-light rounded mb-3">
+                            <p class="mb-0">
+                                <i class='bx bx-user text-info'></i>
+                                <strong>Utilisateur:</strong><br>
+                                <small class="text-muted">{{ rec.user.email }}</small>
+                            </p>
+                        </div>
+
+                        <!-- Live Reason Preview -->
+                        <div class="p-3 bg-light rounded">
+                            <p class="mb-1">
+                                <i class='bx bx-bulb text-warning'></i>
+                                <strong>Raison:</strong>
+                            </p>
+                            <p class="text-muted small mb-0" id="preview-reason">
+                                {{ rec.reason }}
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Quick Actions -->
+                <div class="card shadow-sm mt-3">
+                    <div class="card-header">
+                        <h3 class="card-title">
+                            <i class='bx bx-cog'></i> Actions rapides
+                        </h3>
+                    </div>
+                    <div class="card-body">
+                        <a href="#" class="btn btn-outline-info btn-block mb-2">
+                            <i class='bx bx-show'></i> Voir les détails
+                        </a>
+                        <a href="{{ path('front_destination_show', {slug: rec.destination.slug}) }}" class="btn btn-outline-primary btn-block mb-2" target="_blank">
+                            <i class='bx bx-link-external'></i> Voir la destination
+                        </a>
+                        <hr>
+                        <form method="post" action="{{ path('admin_recommendation_delete', {id: rec.id}) }}" onsubmit="return confirm('Êtes-vous sûr de vouloir supprimer cette recommandation ?');">
+                            <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ rec.id) }}">
+                            <button type="submit" class="btn btn-outline-danger btn-block">
+                                <i class='bx bx-trash'></i> Supprimer
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<style>
+/* Score Indicator */
+.score-indicator {
+    padding: 20px;
+    background: #f8f9fa;
+    border-radius: 12px;
+    border: 2px solid #e9ecef;
+}
+
+.score-bar {
+    width: 100%;
+    height: 30px;
+    background: #e9ecef;
+    border-radius: 15px;
+    overflow: hidden;
+    position: relative;
+    margin-bottom: 15px;
+}
+
+.score-fill {
+    height: 100%;
+    border-radius: 15px;
+    transition: all 0.3s ease;
+    background: linear-gradient(90deg, #10b981 0%, #059669 100%);
+}
+
+.score-fill.medium {
+    background: linear-gradient(90deg, #f59e0b 0%, #d97706 100%);
+}
+
+.score-fill.low {
+    background: linear-gradient(90deg, #ef4444 0%, #dc2626 100%);
+}
+
+.score-label-display {
+    text-align: center;
+    font-size: 18px;
+    color: #333;
+}
+
+/* Preview Image */
+.preview-image {
+    width: 100%;
+    height: 200px;
+    background-size: cover;
+    background-position: center;
+    border-radius: 12px;
+    position: relative;
+    overflow: hidden;
+}
+
+.preview-score-badge {
+    position: absolute;
+    top: 15px;
+    left: 15px;
+    background: rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(10px);
+    padding: 12px 16px;
+    border-radius: 12px;
+    text-align: center;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.2);
+}
+
+.preview-score-badge .score-value {
+    font-size: 28px;
+    font-weight: 800;
+    line-height: 1;
+    margin-bottom: 2px;
+    transition: color 0.3s ease;
+}
+
+.preview-score-badge .score-label {
+    font-size: 10px;
+    text-transform: uppercase;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    color: #666;
+}
+
+/* Score Badge Colors */
+.preview-score-badge.high .score-value {
+    color: #10b981;
+}
+
+.preview-score-badge.medium .score-value {
+    color: #f59e0b;
+}
+
+.preview-score-badge.low .score-value {
+    color: #ef4444;
+}
+
+/* Form Styling */
+.form-control:focus,
+.form-range:focus {
+    border-color: #667eea;
+    box-shadow: 0 0 0 0.2rem rgba(102, 126, 234, 0.25);
+}
+
+.form-control-lg {
+    font-size: 1.5rem;
+    font-weight: 600;
+    text-align: center;
+}
+
+/* Card Styling */
+.card-header.bg-primary {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%) !important;
+}
+
+.bg-gradient-primary {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%) !important;
+}
+
+/* Sticky Preview */
+@media (min-width: 992px) {
+    .sticky-top {
+        position: sticky;
+        top: 20px;
+        z-index: 1020;
+    }
+}
+
+/* Button Styling */
+.btn-block {
+    display: block;
+    width: 100%;
+}
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const scoreInput = document.getElementById('score');
+    const scoreRange = document.getElementById('score-range');
+    const scoreFill = document.getElementById('score-fill');
+    const currentScore = document.getElementById('current-score');
+    const scoreBadge = document.getElementById('score-badge');
+    const previewBadge = document.getElementById('preview-badge');
+    const previewScoreValue = document.getElementById('preview-score-value');
+    const reasonTextarea = document.getElementById('reason');
+    const previewReason = document.getElementById('preview-reason');
+    const charCount = document.getElementById('char-count');
+
+    function updateScore(value) {
+        value = parseFloat(value);
+        scoreInput.value = value;
+        scoreRange.value = value;
+        scoreFill.style.width = value + '%';
+        currentScore.textContent = value;
+        previewScoreValue.textContent = value;
+
+        // Update colors based on score
+        scoreFill.className = 'score-fill';
+        previewBadge.className = 'preview-score-badge';
+        
+        if (value >= 85) {
+            scoreBadge.textContent = 'Excellent';
+            scoreBadge.className = 'badge ms-2 bg-success';
+            previewBadge.classList.add('high');
+        } else if (value >= 70) {
+            scoreFill.classList.add('medium');
+            scoreBadge.textContent = 'Bon';
+            scoreBadge.className = 'badge ms-2 bg-warning';
+            previewBadge.classList.add('medium');
+        } else {
+            scoreFill.classList.add('low');
+            scoreBadge.textContent = 'Faible';
+            scoreBadge.className = 'badge ms-2 bg-danger';
+            previewBadge.classList.add('low');
+        }
+    }
+
+    // Sync score input and range
+    scoreInput.addEventListener('input', function() {
+        updateScore(this.value);
+    });
+
+    scoreRange.addEventListener('input', function() {
+        updateScore(this.value);
+    });
+
+    // Live reason preview
+    reasonTextarea.addEventListener('input', function() {
+        previewReason.textContent = this.value || 'Aucune raison fournie...';
+        charCount.textContent = this.value.length;
+    });
+
+    // Initialize
+    updateScore(scoreInput.value);
+});
+</script>
+
+{% endblock %}

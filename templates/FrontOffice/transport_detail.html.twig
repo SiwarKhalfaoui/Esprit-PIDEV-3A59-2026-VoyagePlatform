@@ -1,0 +1,91 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ transport.companyName }} - Détails{% endblock %}
+
+{% block body %}
+<div class="container my-5">
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{{ path('front_transport_list') }}">Transports</a></li>
+            <li class="breadcrumb-item active">{{ transport.companyName }}</li>
+        </ol>
+    </nav>
+
+    <div class="row">
+        <div class="col-md-8">
+            <div class="card mb-4">
+                {% if transport.imagePath %}
+                <img src="{{ transport.imagePath|slice(0,4) == 'http' ? transport.imagePath : asset(transport.imagePath) }}" class="card-img-top" alt="{{ transport.companyName }}" style="height: 300px; object-fit: cover;">
+                {% else %}
+                <div class="bg-secondary text-white d-flex align-items-center justify-content-center" style="height: 300px;">
+                    <span style="font-size: 4rem;">🚌</span>
+                </div>
+                {% endif %}
+                <div class="card-body">
+                    <h1 class="card-title">{{ transport.companyName }}</h1>
+                    <p class="text-muted">{{ transport.typeLabel }}</p>
+                    <p class="lead">
+                        <strong>{{ transport.departureCity }}</strong> → <strong>{{ transport.arrivalCity }}</strong>
+                    </p>
+                    {% if transport.description %}
+                    <p>{{ transport.description }}</p>
+                    {% endif %}
+                    <ul class="list-unstyled">
+                        <li><strong>Prix :</strong> {{ transport.price }}€</li>
+                        {% if transport.durationMinutes %}<li><strong>Durée :</strong> {{ transport.durationFormatted }}</li>{% endif %}
+                        <li><strong>Places disponibles :</strong> {{ transport.availableSeats }}</li>
+                    </ul>
+                </div>
+            </div>
+
+            {% if transport.schedules|length > 0 %}
+            <div class="card">
+                <div class="card-header"><h5>Horaires disponibles</h5></div>
+                <div class="card-body">
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Heure départ</th>
+                                <th>Heure arrivée</th>
+                                <th>Places</th>
+                                <th>Statut</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for schedule in transport.schedules %}
+                            <tr>
+                                <td>{{ schedule.departureDate|date('d/m/Y') }}</td>
+                                <td>{{ schedule.departureTime|date('H:i') }}</td>
+                                <td>{{ schedule.arrivalTime|date('H:i') }}</td>
+                                <td>{{ schedule.availableSeats }}</td>
+                                <td><span class="badge bg-info">{{ schedule.statusLabel }}</span></td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+
+        <div class="col-md-4">
+            {% if weather %}
+            <div class="card mb-4">
+                <div class="card-header">Météo à {{ transport.arrivalCity }}</div>
+                <div class="card-body text-center">
+                    <h2>{{ weather.temp }}°C</h2>
+                    <p class="text-muted mb-0">{{ weather.description }}</p>
+                </div>
+            </div>
+            {% endif %}
+            <div class="card">
+                <div class="card-body">
+                    <h3 class="text-primary">{{ transport.price }}€</h3>
+                    <a href="{{ path('front_transport_list') }}" class="btn btn-outline-primary">← Retour aux transports</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

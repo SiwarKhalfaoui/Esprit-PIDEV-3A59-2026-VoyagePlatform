@@ -1,0 +1,294 @@
+{% extends 'base_admin.html.twig' %}
+
+{% block title %}Modifier hébergement{% endblock %}
+
+{% block stylesheets %}
+    {{ parent() }}
+    <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <style>
+        #map { height: 350px; width: 100%; margin-top: 10px; border-radius: 4px; border: 1px solid #ddd; z-index: 1; }
+        .map-instructions { font-size: 0.9rem; color: #666; margin-bottom: 5px; }
+        #search-address {
+            margin-top: 10px;
+            padding: 8px 12px;
+            width: 100%;
+            max-width: 400px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            font-size: 14px;
+        }
+        .search-btn {
+            margin-top: 10px;
+            padding: 8px 15px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+        .search-btn:hover { background: #5568d3; }
+    </style>
+{% endblock %}
+
+{% block body %}
+
+<div class="content-header">
+    <div class="container-fluid">
+        <h1 class="m-0">Modifier l'hébergement</h1>
+    </div>
+</div>
+
+<section class="content">
+    <div class="container-fluid">
+        <div class="row justify-content-center">
+            <div class="col-lg-10">
+
+                <div class="card card-warning">
+
+                    <div class="card-header">
+                        <h3 class="card-title">
+                            <i class="fas fa-edit"></i> Formulaire de modification
+                        </h3>
+                    </div>
+
+                    <div class="card-body">
+
+                        {{ form_start(form, {
+                            'attr': {
+                                'class': 'needs-validation',
+                                'novalidate': 'novalidate'
+                            }
+                        }) }}
+
+                        <div class="row">
+
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    {{ form_label(form.name) }}
+                                    {{ form_widget(form.name) }}
+                                    {{ form_errors(form.name) }}
+                                </div>
+                            </div>
+
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    {{ form_label(form.type) }}
+                                    {{ form_widget(form.type, {
+                                        'attr': {
+                                            'class': (form.type.vars.attr.class|default('') ~ ' form-control select2-type')|trim
+                                        }
+                                    }) }}
+                                    {{ form_errors(form.type) }}
+                                </div>
+                            </div>
+
+                            <div class="col-md-12">
+                                <div class="form-group">
+                                    {{ form_label(form.address) }}
+                                    {{ form_widget(form.address, {'attr': {'id': 'address-input'}}) }}
+                                    {{ form_errors(form.address) }}
+                                    <small class="text-muted">Modifiez l'adresse et utilisez la recherche (OpenStreetMap - Gratuit)</small>
+                                </div>
+                            </div>
+
+                            <!-- FREE OPENSTREETMAP -->
+                            <div class="col-md-12">
+                                <div class="form-group">
+                                    <label>Position sur la carte (OpenStreetMap - 100% Gratuit)</label>
+                                    <div class="map-instructions">
+                                        <i class="fas fa-search"></i>
+                                        Recherchez ou cliquez sur la carte pour modifier
+                                    </div>
+                                    <div>
+                                        <input id="search-address" type="text" placeholder="Rechercher une adresse...">
+                                        <button type="button" class="search-btn" onclick="searchAddress()">
+                                            <i class="fas fa-search"></i> Rechercher
+                                        </button>
+                                    </div>
+                                    <div id="map"></div>
+                                </div>
+                            </div>
+
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    {{ form_label(form.latitude) }}
+                                    {{ form_widget(form.latitude, {'attr': {'id': 'latitude-input', 'readonly': 'readonly'}}) }}
+                                    {{ form_errors(form.latitude) }}
+                                </div>
+                            </div>
+
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    {{ form_label(form.longitude) }}
+                                    {{ form_widget(form.longitude, {'attr': {'id': 'longitude-input', 'readonly': 'readonly'}}) }}
+                                    {{ form_errors(form.longitude) }}
+                                </div>
+                            </div>
+
+                            <div class="col-md-12">
+                                <div class="form-group">
+                                    {{ form_label(form.destination) }}
+                                    {{ form_widget(form.destination, {
+                                        'attr': {
+                                            'class': (form.destination.vars.attr.class|default('') ~ ' form-control select2-destination')|trim
+                                        }
+                                    }) }}
+                                    {{ form_errors(form.destination) }}
+                                </div>
+                            </div>
+
+                        </div>
+
+                        <div class="mt-4">
+                            <button type="submit" class="btn btn-warning">
+                                <i class="bx bx-edit"></i> Mettre à jour
+                            </button>
+
+                            <a href="{{ path('dest_accommodations_index') }}"
+                               class="btn btn-secondary ml-2">
+                                Annuler
+                            </a>
+                        </div>
+
+                        {{ form_end(form) }}
+
+                    </div>
+
+                </div>
+
+            </div>
+        </div>
+    </div>
+</section>
+
+{% endblock %}
+
+{% block javascripts %}
+    {{ parent() }}
+
+    <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+    <script>
+        $(document).ready(function() {
+            $('.select2-type').select2({
+                width: '100%',
+                placeholder: 'Select a type'
+            });
+
+            $('.select2-destination').select2({
+                width: '100%',
+                placeholder: 'Select a destination'
+            });
+        });
+
+        // FREE OpenStreetMap + Leaflet
+        let map;
+        let marker;
+
+        document.addEventListener('DOMContentLoaded', function() {
+            // ✅ Use REAL Symfony field IDs (from AccommodationType)
+            const latEl = document.getElementById('accommodation_latitude');
+            const lngEl = document.getElementById('accommodation_longitude');
+
+            const existingLat = latEl && latEl.value ? parseFloat(String(latEl.value).replace(',', '.')) : null;
+            const existingLng = lngEl && lngEl.value ? parseFloat(String(lngEl.value).replace(',', '.')) : null;
+
+            const initialLat = (existingLat !== null && !isNaN(existingLat)) ? existingLat : 36.8065;
+            const initialLng = (existingLng !== null && !isNaN(existingLng)) ? existingLng : 10.1815;
+            const initialZoom = (existingLat !== null && existingLng !== null) ? 17 : 6;
+
+            // Initialize map
+            map = L.map('map').setView([initialLat, initialLng], initialZoom);
+
+            // FREE OpenStreetMap tiles
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+                maxZoom: 19
+            }).addTo(map);
+
+            // Marker at existing position
+            marker = L.marker([initialLat, initialLng], {
+                draggable: true
+            }).addTo(map);
+
+            // ✅ ensure inputs are filled initially too
+            updateCoordinates(initialLat, initialLng);
+
+            // Update on drag
+            marker.on('dragend', function(e) {
+                const lat = e.target.getLatLng().lat;
+                const lng = e.target.getLatLng().lng;
+                updateCoordinates(lat, lng);
+            });
+
+            // Click on map
+            map.on('click', function(e) {
+                marker.setLatLng(e.latlng);
+                updateCoordinates(e.latlng.lat, e.latlng.lng);
+                reverseGeocode(e.latlng.lat, e.latlng.lng);
+            });
+        });
+
+        function updateCoordinates(lat, lng) {
+            // ✅ Use REAL Symfony field IDs
+            const latEl = document.getElementById('accommodation_latitude');
+            const lngEl = document.getElementById('accommodation_longitude');
+
+            if (latEl) latEl.value = Number(lat).toFixed(6);
+            if (lngEl) lngEl.value = Number(lng).toFixed(6);
+        }
+
+        // FREE address search
+        function searchAddress() {
+            const query = document.getElementById('search-address').value;
+            if (!query) return;
+
+            fetch('https://nominatim.openstreetmap.org/search?format=json&q=' + encodeURIComponent(query) + '&limit=1')
+                .then(response => response.json())
+                .then(data => {
+                    if (data && data.length > 0) {
+                        const lat = parseFloat(String(data[0].lat).replace(',', '.'));
+                        const lng = parseFloat(String(data[0].lon).replace(',', '.'));
+
+                        map.setView([lat, lng], 17);
+                        marker.setLatLng([lat, lng]);
+                        updateCoordinates(lat, lng);
+
+                        const addrEl = document.getElementById('address-input');
+                        if (addrEl) addrEl.value = data[0].display_name;
+                    } else {
+                        alert('Adresse non trouvée.');
+                    }
+                })
+                .catch(error => {
+                    console.error('Erreur:', error);
+                    alert('Erreur de recherche.');
+                });
+        }
+
+        // keep onclick="searchAddress()" working
+        window.searchAddress = searchAddress;
+
+        // FREE reverse geocoding
+        function reverseGeocode(lat, lng) {
+            fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lng}`)
+                .then(response => response.json())
+                .then(data => {
+                    if (data && data.display_name) {
+                        const addrEl = document.getElementById('address-input');
+                        if (addrEl) addrEl.value = data.display_name;
+                    }
+                })
+                .catch(error => console.error('Reverse geocode error:', error));
+        }
+
+        document.getElementById('search-address').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                searchAddress();
+            }
+        });
+    </script>
+{% endblock %}

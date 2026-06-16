@@ -1,0 +1,28 @@
+<turbo-frame id="fav-btn-{{ acc.id }}">
+    <form method="post"
+      action="{{ path('fo_favorite_toggle', { slug: acc.slug }) }}">
+    <input type="hidden" name="_token" value="{{ csrf_token('favorite' ~ acc.id) }}">
+
+    <button type="submit"
+            class="btn fav-btn {{ app.user and app.user.hasFavoriteAccommodation(acc) ? 'favorited' : '' }}">
+      <i class="icon-heart{{ app.user and app.user.hasFavoriteAccommodation(acc) ? '' : '-o' }}"></i>
+      {{ app.user and app.user.hasFavoriteAccommodation(acc) ? 'Saved' : 'Save' }}
+    </button>
+  </form>
+</turbo-frame>
+
+<style>
+.fav-btn {
+  background: white;
+  border: 2px solid #ddd;
+  border-radius: 25px;
+  padding: 6px 16px;
+  font-size: 13px;
+  cursor: pointer;
+  transition: all 0.2s;
+  color: #555;
+  width: 100%;
+}
+.fav-btn:hover { border-color: #f85959; color: #f85959; }
+.fav-btn.favorited { background: #f85959; border-color: #f85959; color: white; }
+</style>

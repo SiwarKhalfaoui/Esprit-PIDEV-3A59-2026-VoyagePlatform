@@ -126,7 +126,7 @@ class ReservationController extends AbstractController
         $nights = (int) $in->diff($out)->days;
         if ($nights < 1) { $nights = 1; }
 
-        $totalPrice = (float) ($room->getPrice() * $nights);
+        $totalPrice = (float) $room->getPrice() * $nights;
 
         return $this->render('FrontOffice/reservation/confirm.html.twig', [
             'room'          => $room,
@@ -188,10 +188,14 @@ class ReservationController extends AbstractController
         $nights = (int) $in->diff($out)->days;
         if ($nights < 1) { $nights = 1; }
 
-        $total = (float) ($room->getPrice() * $nights);
+        $total = (float) $room->getPrice() * $nights;
 
         $r = new AccommodationReservation();
-        $r->setUser($this->getUser());
+        $user = $this->getUser();
+        if (!$user instanceof \App\Entity\User) {
+            throw $this->createAccessDeniedException();
+        }
+        $r->setUser($user);
         $r->setRoom($room);
         $r->setCheckInDate($in);
         $r->setCheckOutDate($out);
@@ -199,8 +203,8 @@ class ReservationController extends AbstractController
         $r->setGuestPhone($guestPhone !== '' ? $guestPhone : null);
         $r->setSpecialRequests($specialRequests !== '' ? $specialRequests : null);
         $r->setPaymentMethod($paymentMethod);
-        $r->setTotalPrice($total);
-        $r->setFinalPrice($total); // will be overwritten by voucher if applied
+        $r->setTotalPrice((string) $total);
+        $r->setFinalPrice((string) $total);
 
         // Voucher only if payment = voucher and code provided
         if ($paymentMethod === AccommodationReservation::PAYMENT_VOUCHER && $voucherInput !== '') {
@@ -360,7 +364,7 @@ class ReservationController extends AbstractController
     /* ==========================================
        VIEW RESERVATION DETAILS
     ========================================== */
-    #[Route('/{id}', name: 'reservation_view', methods: ['GET'])]
+    #[Route('/{id}', name: 'reservation_view', methods: ['GET'], requirements: ['id' => '\\d+'])]
     #[IsGranted('ROLE_USER')]
     public function viewReservation(
         int $id,

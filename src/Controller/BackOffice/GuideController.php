@@ -96,21 +96,22 @@ final class GuideController extends AbstractController
             $em->flush();
 
             // Welcome email with credentials
-        try {
-    $email = (new Email())
-        ->from('mariemmadeni25@gmail.com')
-        ->to((string) $guide->getEmail())
-        ->subject('Welcome to Trava — Your Guide Account')
-        ->html($this->renderView('emails/guide_welcome.html.twig', [
-            'guide'    => $guide,
-            'username' => $guide->getUsername(),
-            'loginUrl' => $request->getSchemeAndHttpHost() . '/guide/login',
-        ]));
-    $mailer->send($email);
-} catch (\Throwable $e) {
-    dump($e->getMessage(), $e->getFile(), $e->getLine());
-    die();
-}
+            try {
+                $email = (new Email())
+                    ->from('mariemmadeni25@gmail.com')
+                    ->to((string) $guide->getEmail())
+                    ->subject('Welcome to Trava — Your Guide Account')
+                    ->html($this->renderView('emails/guide_welcome.html.twig', [
+                        'guide'         => $guide,
+                        'username'      => $guide->getUsername(),
+                        'plainPassword' => $plain,
+                        'loginUrl'      => $request->getSchemeAndHttpHost() . '/guide/login',
+                    ]));
+                $mailer->send($email);
+            } catch (\Throwable $e) {
+                dump($e->getMessage(), $e->getFile(), $e->getLine());
+                die();
+            }
 
             return $this->redirectToRoute('app_guide_index', ['saved' => 'created']);
         }

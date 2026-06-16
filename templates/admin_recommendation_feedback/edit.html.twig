@@ -1,0 +1,19 @@
+{% extends 'base_admin.html.twig' %}
+
+{% block body %}
+<h1>Edit Feedback</h1>
+
+<form method="post">
+
+    <select name="liked" class="form-control mb-2">
+        <option value="1" {{ feedback.liked ? 'selected' : '' }}>Liked</option>
+        <option value="0" {{ not feedback.liked ? 'selected' : '' }}>Not Liked</option>
+    </select>
+
+    <textarea name="comment" class="form-control mb-2">
+        {{ feedback.comment }}
+    </textarea>
+
+    <button class="btn btn-primary">Update</button>
+</form>
+{% endblock %}

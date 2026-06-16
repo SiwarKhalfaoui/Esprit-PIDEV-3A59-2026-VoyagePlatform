@@ -1,0 +1,67 @@
+{% extends 'base_admin.html.twig' %}
+
+{% block title %}Détails destination{% endblock %}
+
+{% block body %}
+<div class="content-header">
+    <div class="container-fluid">
+        <h1>Détails de la destination</h1>
+    </div>
+</div>
+
+<section class="content">
+    <div class="container-fluid">
+        <div class="card shadow">
+
+            {# ✅ Image #}
+            <div>
+                {% if destination.imageName %}
+                    <img src="{{ vich_uploader_asset(destination, 'imageFile') }}"
+                         alt="{{ destination.name }}"
+                         style="width:100%; max-height:320px; object-fit:cover;">
+                {% else %}
+                    <div class="d-flex align-items-center justify-content-center text-white"
+                         style="height:320px; background: linear-gradient(135deg,#667eea,#764ba2);">
+                        <i class="bx bx-map-pin" style="font-size:4rem;"></i>
+                    </div>
+                {% endif %}
+            </div>
+
+            <div class="card-body">
+                <table class="table">
+                    <tr>
+                        <th>ID</th>
+                        <td>{{ destination.id }}</td>
+                    </tr>
+                    <tr>
+                        <th>Nom</th>
+                        <td>{{ destination.name ?? '—' }}</td>
+                    </tr>
+                    <tr>
+                        <th>Pays</th>
+                        <td>{{ destination.country ?? '—' }}</td>
+                    </tr>
+                    <tr>
+                        <th>Description</th>
+                        <td>{{ destination.description ?? '—' }}</td>
+                    </tr>
+                    <tr>
+                        <th>ImageName (DB)</th>
+                        <td>{{ destination.imageName ?? '—' }}</td>
+                    </tr>
+                </table>
+
+                <div class="mt-3">
+                    <a href="{{ path('dest_destinations_edit', {id: destination.id}) }}" class="btn btn-warning">
+                        <i class="bx bx-edit"></i> Modifier
+                    </a>
+                    <a href="{{ path('dest_destinations_index') }}" class="btn btn-secondary">
+                        Retour
+                    </a>
+                    {{ include('back_office/destinations/_delete_form.html.twig', {destination: destination}) }}
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

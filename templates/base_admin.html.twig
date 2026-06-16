@@ -37,6 +37,7 @@
                     <i class="fas fa-bars"></i>
                 </a>
             </li>
+
             <li class="nav-item d-none d-sm-inline-block">
                 <a href="{{ path('fo_home') }}" class="nav-link">
                     <i class="fas fa-home"></i> Voir le site
@@ -46,7 +47,10 @@
 
         <ul class="navbar-nav ml-auto">
             <li class="nav-item">
-                <a class="nav-link" data-widget="fullscreen" href="#" role="button">
+                <a class="nav-link"
+                   data-widget="fullscreen"
+                   href="#"
+                   role="button">
                     <i class="fas fa-expand-arrows-alt"></i>
                 </a>
             </li>
@@ -94,6 +98,7 @@
                                 <i class="right fas fa-angle-left"></i>
                             </p>
                         </a>
+
                         <ul class="nav nav-treeview">
                             <li class="nav-item">
                                 <a href="#" class="nav-link {{ app.request.get('_route') == 'app_transport_index' ? 'active' : '' }}">
@@ -101,14 +106,19 @@
                                     <p>Liste des transports</p>
                                 </a>
                             </li>
-                            {# new transport route removed #}
 
+                            <li class="nav-item">
+                                <a href="{{ path('app_transport_new') }}" class="nav-link {{ app.request.get('_route') == 'app_transport_new' ? 'active' : '' }}">
+                                    <i class="far fa-circle nav-icon"></i>
+                                    <p>Ajouter un transport</p>
+                                </a>
+                            </li>
                         </ul>
                     </li>
 
                     <!-- Autres modules (placeholders) -->
                     <li class="nav-header">AUTRES MODULES</li>
-                    
+
                     <li class="nav-item">
                         <a href="#" class="nav-link">
                             <i class="nav-icon fas fa-hotel"></i>
@@ -116,12 +126,81 @@
                         </a>
                     </li>
 
-                    <li class="nav-item">
-                        <a href="#" class="nav-link">
-                            <i class="nav-icon fas fa-map-marked-alt"></i>
-                            <p>Destinations</p>
-                        </a>
-                    </li>
+                    <!-- Gestion Destinations -->
+<!-- Gestion Destinations -->
+<li class="nav-item 
+    {{ app.request.get('_route') starts with 'dest_'
+        ? 'menu-open' : '' }}">
+
+    <a href="#" class="nav-link">
+        <i class="nav-icon fas fa-map-marked-alt"></i>
+        <p>
+            Destinations
+            <i class="right fas fa-angle-left"></i>
+        </p>
+    </a>
+
+    <ul class="nav nav-treeview">
+
+        <li class="nav-item">
+            <a href="{{ path('dest_destinations_index') }}"
+               class="nav-link {{ app.request.get('_route') starts with 'dest_destinations' ? 'active' : '' }}">
+                <i class="far fa-circle nav-icon"></i>
+                <p>Destination</p>
+            </a>
+        </li>
+
+        <li class="nav-item">
+            <a href="{{ path('dest_accommodations_index') }}"
+               class="nav-link {{ app.request.get('_route') starts with 'dest_accommodations' ? 'active' : '' }}">
+                <i class="far fa-circle nav-icon"></i>
+                <p>Accommodation</p>
+            </a>
+        </li>
+
+        <li class="nav-item">
+            <a href="{{ path('dest_rooms_index') }}"
+               class="nav-link {{ app.request.get('_route') starts with 'dest_rooms' ? 'active' : '' }}">
+                <i class="far fa-circle nav-icon"></i>
+                <p>Room</p>
+            </a>
+        </li>
+
+        <li class="nav-item">
+            <a href="{{ path('dest_amenities_index') }}"
+               class="nav-link {{ app.request.get('_route') starts with 'dest_amenities' ? 'active' : '' }}">
+                <i class="far fa-circle nav-icon"></i>
+                <p>Amenity</p>
+            </a>
+        </li>
+
+        <li class="nav-item">
+            <a href="{{ path('dest_accommodation_amenities_index') }}"
+               class="nav-link {{ app.request.get('_route') starts with 'dest_accommodation_amenities' ? 'active' : '' }}">
+                <i class="far fa-circle nav-icon"></i>
+                <p>Accommodation Amenity</p>
+            </a>
+        </li>
+
+        <li class="nav-item">
+            <a href="{{ path('admin_reservations_index') }}"
+               class="nav-link {{ app.request.get('_route') starts with 'admin_reservations' ? 'active' : '' }}">
+                <i class="far fa-circle nav-icon"></i>
+                <p>Reservations</p>
+            </a>
+        </li>
+
+        <li class="nav-item">
+            <a href="{{ path('admin_vouchers_index') }}"
+               class="nav-link {{ app.request.get('_route') starts with 'admin_vouchers' ? 'active' : '' }}">
+                <i class="far fa-circle nav-icon"></i>
+                <p>Vouchers</p>
+            </a>
+        </li>
+
+    </ul>
+</li>
+
 
                     <li class="nav-item">
                         <a href="#" class="nav-link">
@@ -181,8 +260,16 @@
 
 
 
+                    <li class="nav-item">
+                        <a href="{{ path('admin_recommendation_index') }}" class="nav-link">
+                            <i class="nav-icon fas fa-route"></i>
+                            <p>Recommandation</p>
+                        </a>
+                    </li>
+
                 </ul>
             </nav>
+
         </div>
     </aside>
 
@@ -207,12 +294,10 @@
 
         <!-- Main content -->
         {% block body %}{% endblock %}
-        
     </div>
 
     <!-- Footer -->
     <footer class="main-footer">
-        <strong>Copyright &copy; {{ "now"|date("Y") }} <a>VoyagePlatform</a>.</strong>
         <strong>Copyright &copy; {{ "now"|date("Y") }} <a href="{{ path('fo_home') }}">VoyagePlatform</a>.</strong>
         Tous droits réservés.
         <div class="float-right d-none d-sm-inline-block">
@@ -232,7 +317,12 @@
 <!-- AdminLTE App CDN -->
 <script src="https://cdn.jsdelivr.net/npm/admin-lte@3.2/dist/js/adminlte.min.js"></script>
 
-{% block javascripts %}{% endblock %}
+{% block javascripts %}
+    {{ importmap() }}
+    <script type="module">
+        import 'app';
+    </script>
+{% endblock %}
 
 </body>
 </html>

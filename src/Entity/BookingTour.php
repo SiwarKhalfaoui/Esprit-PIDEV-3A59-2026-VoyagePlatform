@@ -17,14 +17,14 @@ class BookingTour
     private ?int $id = null;
 
  
-#[ORM\ManyToOne(targetEntity: Tour::class)]
+#[ORM\ManyToOne(targetEntity: Tour::class, inversedBy: 'bookings')]
 #[ORM\JoinColumn(nullable: false, onDelete: 'CASCADE')]
 private ?Tour $tour = null;
-    #[ORM\ManyToOne(targetEntity: Guide::class)]
+#[ORM\ManyToOne(targetEntity: Guide::class, inversedBy: 'bookings')]
     #[ORM\JoinColumn(nullable: true)]
     private ?Guide $guide = null;
 
-    #[ORM\ManyToOne(targetEntity: GuideAvailability::class)]
+#[ORM\ManyToOne(targetEntity: GuideAvailability::class, inversedBy: 'bookings')]
     #[ORM\JoinColumn(nullable: true)]
     private ?GuideAvailability $availability = null;
 

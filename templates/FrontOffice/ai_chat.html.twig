@@ -1,0 +1,386 @@
+{% extends 'FrontOffice/base_front.html.twig' %}
+
+{% block body %}
+
+<div class="hero-wrap js-fullheight" style="background-image: url('{{ asset('FrontOffice/images/bg_1.jpg') }}');">
+  <div class="overlay"></div>
+  <div class="container">
+    <div class="row no-gutters slider-text js-fullheight align-items-center justify-content-center">
+      <div class="col-md-9 ftco-animate text-center">
+        <h1 class="mb-3 bread">Travel Assistant</h1>
+        <p class="breadcrumbs">
+          <span>Ask about destinations, accommodations, and room availability from our database.</span>
+        </p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<section class="ftco-section ftco-degree-bg">
+  <div class="container">
+    <div class="row">
+      <div class="col-lg-8 mx-auto ftco-animate">
+        <div class="p-4 bg-light rounded shadow-sm">
+
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <h4 class="mb-0">Chat</h4>
+            <button class="btn btn-sm btn-outline-danger" id="clearBtn">Clear</button>
+          </div>
+
+          <div id="chatBox" class="bg-white rounded p-3"
+               style="height:520px; overflow:auto; border:1px solid rgba(0,0,0,0.1);">
+            <div class="chat-row">
+              <div class="chat-bubble ai">
+                <strong>Assistant</strong><br>
+                Hi! Tell me what you're looking for — a country, city, budget, accommodation type, or check room availability for specific dates.
+              </div>
+            </div>
+          </div>
+
+          <div class="mt-3 d-flex" style="gap:10px;">
+            <input id="chatInput" class="form-control"
+                   placeholder='e.g. "France", "Hotel in Tunis under 100€", "Check rooms at Grand Hotel for March 15-20"' />
+            <button id="sendBtn" class="btn btn-primary px-4">Send</button>
+          </div>
+
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+.chat-row { display:flex; margin-bottom:14px; }
+.chat-row.user { justify-content:flex-end; }
+
+.chat-bubble {
+  max-width:85%;
+  padding:12px 15px;
+  border-radius:14px;
+  border:1px solid rgba(0,0,0,0.08);
+  line-height:1.5;
+}
+.chat-bubble.ai   { background:#f8f9fa; }
+.chat-bubble.user { background:#111827; color:#fff; }
+
+/* Cards grid */
+.result-cards {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 8px;
+  max-width: 100%;
+}
+
+.result-card {
+  background: #fff;
+  border: 1px solid #dee2e6;
+  border-radius: 12px;
+  padding: 13px 15px;
+  width: calc(50% - 5px);
+  box-sizing: border-box;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+  text-decoration: none;
+  color: inherit;
+  display: block;
+  transition: box-shadow 0.2s, transform 0.15s;
+}
+.result-card:hover {
+  box-shadow: 0 4px 14px rgba(0,0,0,0.13);
+  transform: translateY(-2px);
+  text-decoration: none;
+  color: inherit;
+}
+
+.result-card .card-name {
+  font-weight: 700;
+  font-size: 14px;
+  margin-bottom: 3px;
+}
+.result-card .card-meta {
+  font-size: 12px;
+  color: #777;
+}
+.result-card .card-type {
+  display: inline-block;
+  font-size: 11px;
+  background: #e9ecef;
+  border-radius: 20px;
+  padding: 2px 8px;
+  margin-bottom: 5px;
+  color: #444;
+}
+.result-card .card-price {
+  margin-top: 6px;
+  font-size: 13px;
+  font-weight: 700;
+  color: #e67e22;
+}
+
+.see-more-row {
+  margin-top: 8px;
+}
+.see-more-btn {
+  display: inline-block;
+  padding: 7px 18px;
+  background: #111827;
+  color: #fff;
+  border-radius: 20px;
+  font-size: 13px;
+  text-decoration: none;
+  transition: background 0.2s;
+}
+.see-more-btn:hover {
+  background: #374151;
+  color: #fff;
+  text-decoration: none;
+}
+
+/* Follow-up suggestion chips */
+.followup-row {
+  margin-top: 8px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.followup-chip {
+  background: #e9ecef;
+  border: none;
+  border-radius: 20px;
+  padding: 6px 14px;
+  font-size: 13px;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+.followup-chip:hover { background: #dee2e6; }
+</style>
+
+<script>
+const chatBox  = document.getElementById('chatBox');
+const input    = document.getElementById('chatInput');
+const btn      = document.getElementById('sendBtn');
+const clearBtn = document.getElementById('clearBtn');
+
+// Keep conversation history for context
+let conversationHistory = [];
+
+function escapeHtml(str) {
+  return (str ?? '').toString()
+    .replaceAll('&',  '&amp;')
+    .replaceAll('<',  '&lt;')
+    .replaceAll('>',  '&gt;')
+    .replaceAll('"',  '&quot;')
+    .replaceAll("'",  '&#039;');
+}
+
+function scrollBottom() {
+  chatBox.scrollTop = chatBox.scrollHeight;
+}
+
+function addBubble(who, text, isUser = false) {
+  const row    = document.createElement('div');
+  row.className = 'chat-row ' + (isUser ? 'user' : '');
+
+  const bubble = document.createElement('div');
+  bubble.className = 'chat-bubble ' + (isUser ? 'user' : 'ai');
+  bubble.innerHTML = `<strong>${escapeHtml(who)}</strong><br>${escapeHtml(text)}`;
+
+  row.appendChild(bubble);
+  chatBox.appendChild(row);
+  scrollBottom();
+}
+
+function addCards(cards, seeMoreUrl, seeMoreLabel, followUp) {
+  if ((!cards || cards.length === 0) && !seeMoreUrl && !followUp) return;
+
+  const row = document.createElement('div');
+  row.className = 'chat-row';
+
+  const wrap = document.createElement('div');
+  wrap.style.maxWidth = '100%';
+  wrap.style.width    = '100%';
+
+  // Cards grid
+  if (cards && cards.length > 0) {
+    const grid = document.createElement('div');
+    grid.className = 'result-cards';
+
+    cards.forEach(card => {
+      const isAccommodation = card.kind === 'accommodation';
+      const isRoom = card.kind === 'room';
+      const isDestination = card.kind === 'destination';
+
+      // Build the link URL using slug
+      let url = '#';
+      if (isDestination && card.slug) {
+        url = `/destination/${card.slug}`;
+      } else if ((isAccommodation || isRoom) && card.slug) {
+        url = `/accommodation/${card.slug}`;
+        // Add date parameters for room availability cards
+        if (isRoom && card.checkIn && card.checkOut && card.guests) {
+          url += `?check_in=${card.checkIn}&check_out=${card.checkOut}&guests=${card.guests}`;
+        }
+      }
+
+      const a = document.createElement('a');
+      a.href      = url;
+      a.className = 'result-card';
+      a.target    = '_blank';
+
+      const subtitle = (isAccommodation || isRoom)
+        ? (card.destination ?? '')
+        : (card.country ?? '');
+
+      const detail = (isAccommodation || isRoom)
+        ? (card.description ?? card.address ?? '')
+        : (card.description ?? '');
+
+      const cardType = isRoom ? card.type : (isAccommodation ? (card.type ?? 'Accommodation') : 'Destination');
+
+      a.innerHTML = `
+        <div class="card-type">${escapeHtml(cardType)}</div>
+        <div class="card-name">${escapeHtml(card.name)}</div>
+        ${subtitle ? `<div class="card-meta">📍 ${escapeHtml(subtitle)}</div>` : ''}
+        ${detail   ? `<div class="card-meta">${escapeHtml(detail)}</div>`      : ''}
+        ${(isAccommodation || isRoom) && card.price !== null && card.price !== undefined
+          ? `<div class="card-price">${card.price > 0 ? card.price + '€' + (isRoom ? ' total' : ' / night') : 'Free / included'}</div>`
+          : ''}
+      `;
+
+      grid.appendChild(a);
+    });
+
+    wrap.appendChild(grid);
+  }
+
+  // See more button
+  if (seeMoreUrl && seeMoreLabel) {
+    const seeMoreRow = document.createElement('div');
+    seeMoreRow.className = 'see-more-row';
+    seeMoreRow.innerHTML = `<a href="${escapeHtml(seeMoreUrl)}" class="see-more-btn" target="_blank">🔍 ${escapeHtml(seeMoreLabel)}</a>`;
+    wrap.appendChild(seeMoreRow);
+  }
+
+  // Follow-up chip
+  if (followUp) {
+    const chipRow  = document.createElement('div');
+    chipRow.className = 'followup-row';
+
+    const chip = document.createElement('button');
+    chip.className   = 'followup-chip';
+    chip.textContent = followUp;
+    chip.addEventListener('click', () => {
+      input.value = followUp;
+      send();
+    });
+
+    chipRow.appendChild(chip);
+    wrap.appendChild(chipRow);
+  }
+
+  row.appendChild(wrap);
+  chatBox.appendChild(row);
+  scrollBottom();
+}
+
+function addTyping() {
+  const row = document.createElement('div');
+  row.className = 'chat-row';
+  row.id = 'typingIndicator';
+
+  const bubble = document.createElement('div');
+  bubble.className = 'chat-bubble ai';
+  bubble.innerHTML = '<strong>Assistant</strong><br><em style="color:#aaa">Typing…</em>';
+
+  row.appendChild(bubble);
+  chatBox.appendChild(row);
+  scrollBottom();
+}
+
+function removeTyping() {
+  const el = document.getElementById('typingIndicator');
+  if (el) el.remove();
+}
+
+async function send() {
+  const msg = input.value.trim();
+  if (!msg) return;
+
+  addBubble('You', msg, true);
+  conversationHistory.push({ role: 'user', content: msg });
+  input.value  = '';
+  btn.disabled = true;
+
+  addTyping();
+
+  try {
+    const res = await fetch('{{ path("front_ai_chat") }}', {
+      method:  'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body:    JSON.stringify({
+        message:      msg,
+        conversation: conversationHistory.slice(-10) // send last 10 turns for context
+      })
+    });
+
+    removeTyping();
+
+    const raw = await res.text();
+    console.log("=== RAW RESPONSE ===", raw);
+
+    if (!res.ok) {
+      addBubble('Assistant', `Server error ${res.status}. Check console.`);
+      btn.disabled = false;
+      return;
+    }
+
+    let data;
+    try {
+      data = JSON.parse(raw);
+    } catch (e) {
+      addBubble('Assistant', 'Server returned invalid JSON. Check console.');
+      console.error("JSON PARSE ERROR:", raw);
+      btn.disabled = false;
+      return;
+    }
+
+    const replyText = data.message ?? 'No message returned.';
+    addBubble('Assistant', replyText);
+
+    // Save assistant reply to history
+    conversationHistory.push({ role: 'assistant', content: replyText });
+
+    // Show cards + see more + follow-up
+    addCards(
+      data.cards      ?? [],
+      data.seeMoreUrl   ?? null,
+      data.seeMoreLabel ?? null,
+      data.followUp     ?? null
+    );
+
+  } catch (e) {
+    removeTyping();
+    addBubble('Assistant', 'Network error. Check browser console.');
+    console.error("FETCH ERROR:", e);
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+btn.addEventListener('click', send);
+input.addEventListener('keydown', e => { if (e.key === 'Enter') send(); });
+clearBtn.addEventListener('click', () => {
+  chatBox.innerHTML = '';
+  conversationHistory = [];
+  // Re-add welcome message
+  const row = document.createElement('div');
+  row.className = 'chat-row';
+  const bubble = document.createElement('div');
+  bubble.className = 'chat-bubble ai';
+  bubble.innerHTML = '<strong>Assistant</strong><br>Hi! Tell me what you\'re looking for — a country, city, budget, accommodation type, or check room availability for specific dates.';
+  row.appendChild(bubble);
+  chatBox.appendChild(row);
+});
+</script>
+
+{% endblock %}

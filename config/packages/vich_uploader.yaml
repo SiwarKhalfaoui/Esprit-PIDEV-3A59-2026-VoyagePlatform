@@ -1,7 +1,17 @@
 vich_uploader:
   db_driver: orm
-
   mappings:
+    destination_images:
+      uri_prefix: /uploads/destinations
+      upload_destination: '%kernel.project_dir%/public/uploads/destinations'
+      namer: Vich\UploaderBundle\Naming\SmartUniqueNamer
+      delete_on_remove: true
+      delete_on_update: true
+
+    accommodation_images:
+      uri_prefix: /uploads/accommodations
+      upload_destination: '%kernel.project_dir%/public/uploads/accommodations'
+      namer: vich_uploader.namer_uniqid  # Or use another namer if preferred
     transport_images:
       uri_prefix: /uploads/transports
       upload_destination: "%kernel.project_dir%/public/uploads/transports"

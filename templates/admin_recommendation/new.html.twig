@@ -1,0 +1,179 @@
+{% extends 'base_admin.html.twig' %}
+
+{% block title %}Nouvelle Recommandation - Back Office{% endblock %}
+
+{% block body %}
+<div class="content-header">
+    <div class="container-fluid">
+        <div class="row mb-2">
+            <div class="col-sm-6">
+                <h1 class="m-0">Nouvelle Recommandation</h1>
+                <p class="text-muted">Créer une recommandation personnalisée</p>
+            </div>
+            <div class="col-sm-6">
+                {# ✅ Fixed: was <li class="#">Dashboard</a></li> — broken HTML #}
+                <ol class="breadcrumb float-sm-right">
+                    <li class="breadcrumb-item"><a href="#">Dashboard</a></li>
+                    <li class="breadcrumb-item">
+                        <a href="{{ path('admin_recommendation_index') }}">Recommandations</a>
+                    </li>
+                    <li class="breadcrumb-item active">Nouveau</li>
+                </ol>
+            </div>
+        </div>
+    </div>
+</div>
+
+<section class="content">
+    <div class="container-fluid">
+        <div class="row">
+            <div class="col-lg-8">
+                <div class="card shadow-sm">
+                    <div class="card-header bg-success text-white">
+                        <h3 class="card-title">
+                            <i class="bx bx-plus-circle"></i> Créer une nouvelle recommandation
+                        </h3>
+                    </div>
+
+                    <form method="post" id="recommendation-form">
+                        <div class="card-body">
+
+                            <div class="alert alert-info alert-dismissible fade show">
+                                <button type="button" class="close" data-dismiss="alert">&times;</button>
+                                Sélectionnez un utilisateur et une destination, définissez un score (0-100).
+                            </div>
+
+                            {# User #}
+                            <div class="form-group mb-4">
+                                <label class="font-weight-bold">
+                                    <i class="bx bx-user text-info"></i> Utilisateur *
+                                </label>
+                                <select name="user" id="user" class="form-control form-control-lg" required>
+                                    <option value="">-- Sélectionnez un utilisateur --</option>
+                                    {% for user in users %}
+                                        <option value="{{ user.id }}"
+                                                data-email="{{ user.email }}">
+                                            {{ user.email }}
+                                        </option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+
+                            {# Destination #}
+                            <div class="form-group mb-4">
+                                <label class="font-weight-bold">
+                                    <i class="bx bx-map text-primary"></i> Destination *
+                                </label>
+                                <select name="destination" id="destination"
+                                        class="form-control form-control-lg" required>
+                                    <option value="">-- Sélectionnez une destination --</option>
+                                    {% for d in destinations %}
+                                        <option value="{{ d.id }}"
+                                                data-name="{{ d.name }}"
+                                                data-country="{{ d.country ?? '' }}"
+                                                data-image="{{ d.imageName ? vich_uploader_asset(d, 'imageFile') : asset('FrontOffice/images/hotel-1.jpg') }}">
+                                            {{ d.name }}{% if d.country %} ({{ d.country }}){% endif %}
+                                        </option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+
+                            {# Score #}
+                            <div class="form-group mb-4">
+                                <label class="font-weight-bold">
+                                    <i class="bx bx-star text-warning"></i> Score (0-100) *
+                                </label>
+                                <div class="row align-items-center">
+                                    <div class="col-md-4">
+                                        <input type="number" name="score" id="score"
+                                               class="form-control form-control-lg"
+                                               min="0" max="100" value="75" required>
+                                    </div>
+                                    <div class="col-md-8">
+                                        <input type="range" id="score-range"
+                                               class="form-range" min="0" max="100"
+                                               step="1" value="75">
+                                    </div>
+                                </div>
+                                <div class="mt-2">
+                                    <span id="score-badge" class="badge bg-warning">Bon</span>
+                                    <span class="ml-2 text-muted small">
+                                        Score actuel : <strong id="current-score">75</strong>/100
+                                    </span>
+                                </div>
+                            </div>
+
+                            {# Reason #}
+                            <div class="form-group mb-4">
+                                <label class="font-weight-bold">
+                                    <i class="bx bx-bulb text-warning"></i> Raison *
+                                </label>
+                                <textarea name="reason" id="reason"
+                                          class="form-control" rows="5"
+                                          placeholder="Expliquez pourquoi cette destination est recommandée..."
+                                          required></textarea>
+                                <small class="text-muted">
+                                    <span id="char-count">0</span> caractères
+                                </small>
+                            </div>
+
+                        </div>
+
+                        <div class="card-footer bg-light d-flex justify-content-between">
+                            <a href="{{ path('admin_recommendation_index') }}"
+                               class="btn btn-secondary">
+                                <i class="bx bx-arrow-back"></i> Annuler
+                            </a>
+                            <button type="submit" class="btn btn-success btn-lg" id="submit-btn">
+                                <i class="bx bx-save"></i> Créer
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <div class="col-lg-4">
+                <div class="card shadow-sm">
+                    <div class="card-header bg-info text-white">
+                        <h3 class="card-title"><i class="bx bx-help-circle"></i> Conseils</h3>
+                    </div>
+                    <div class="card-body">
+                        <ul class="mb-0 ps-3">
+                            <li>Score ≥ 85 = excellente correspondance</li>
+                            <li>Score 70-84 = bonne correspondance</li>
+                            <li>Soyez précis dans la raison</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const scoreInput  = document.getElementById('score');
+    const scoreRange  = document.getElementById('score-range');
+    const scoreBadge  = document.getElementById('score-badge');
+    const currentScoreEl = document.getElementById('current-score');
+    const reasonEl    = document.getElementById('reason');
+    const charCount   = document.getElementById('char-count');
+
+    function updateScore(v) {
+        v = parseInt(v, 10);
+        scoreInput.value = v;
+        scoreRange.value = v;
+        currentScoreEl.textContent = v;
+        if (v >= 85) { scoreBadge.textContent = 'Excellent'; scoreBadge.className = 'badge bg-success'; }
+        else if (v >= 70) { scoreBadge.textContent = 'Bon'; scoreBadge.className = 'badge bg-warning'; }
+        else { scoreBadge.textContent = 'Faible'; scoreBadge.className = 'badge bg-danger'; }
+    }
+
+    scoreInput.addEventListener('input', function () { updateScore(this.value); });
+    scoreRange.addEventListener('input', function () { updateScore(this.value); });
+    reasonEl.addEventListener('input', function () { charCount.textContent = this.value.length; });
+
+    updateScore(75);
+});
+</script>
+{% endblock %}

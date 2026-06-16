@@ -1,0 +1,15 @@
+{# Usage: include this partial and pass the transport variable #}
+<form method="post"
+      action="{{ path('app_transport_delete', {id: transport.id}) }}"
+      style="display:inline-block;"
+      onsubmit="return confirm('Êtes-vous sûr de vouloir supprimer ce transport ?');">
+
+    <input type="hidden"
+           name="_token"
+           value="{{ csrf_token('delete' ~ transport.id) }}">
+
+    <button type="submit" class="btn btn-sm btn-outline-danger" title="Supprimer">
+        <i class="fas fa-trash"></i>
+    </button>
+
+</form>

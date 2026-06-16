@@ -1,0 +1,114 @@
+{% extends 'base_admin.html.twig' %}
+
+{% block title %}Gestion des Chambres{% endblock %}
+
+{% block body %}
+<div class="content-header">
+    <div class="container-fluid">
+        <div class="row mb-2">
+            <div class="col-sm-6">
+                <h1 class="m-0">Gestion des Chambres</h1>
+                <p class="text-muted">{{ rooms|length }} chambre(s) trouvée(s)</p>
+            </div>
+            <div class="col-sm-6">
+                <div class="float-right">
+                    <a href="{{ path('dest_rooms_new') }}" class="btn btn-primary">
+                        <i class="bx bx-plus"></i> Nouvelle chambre
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<section class="content">
+    <div class="container-fluid">
+
+        <div class="row">
+            {% for room in rooms %}
+                <div class="col-md-6 col-lg-4 mb-4">
+                    <div class="card h-100 shadow-sm hover-shadow">
+
+                        <!-- Placeholder Image -->
+                        <div class="d-flex align-items-center justify-content-center text-white"
+                             style="height:200px; background: linear-gradient(135deg,#667eea,#764ba2);">
+                            <i class="bx bx-door-open" style="font-size:4rem;"></i>
+                        </div>
+
+                        <!-- Badge Availability -->
+                        <div class="position-absolute top-0 end-0 m-3">
+                            {% if room.isAvailable %}
+                                <span class="badge bg-success">✓ Disponible</span>
+                            {% else %}
+                                <span class="badge bg-danger">✗ Occupée</span>
+                            {% endif %}
+                        </div>
+
+                        <div class="card-body">
+                            <h5 class="card-title">Chambre N° {{ room.roomnumber }}</h5>
+
+                            <!-- Info -->
+                            <div class="mb-2">
+                                <i class="bx bx-user text-primary"></i>
+                                <strong>Capacité:</strong> {{ room.capacity }} personne(s)
+                            </div>
+
+                            <div class="mb-2">
+                                <i class="bx bx-money text-success"></i>
+                                <strong class="text-primary">{{ room.price }}€</strong> / nuit
+                            </div>
+
+                            {% if room.accommodation %}
+                            <div class="mb-2">
+                                <i class="bx bx-home text-warning"></i>
+                                <small class="text-muted">{{ room.accommodation.name }}</small>
+                            </div>
+                            {% endif %}
+                        </div>
+
+                        <!-- Actions -->
+                        <div class="card-footer bg-transparent">
+                            <div class="d-flex gap-1 mb-2">
+                                <a href="{{ path('dest_rooms_show', {id: room.id}) }}"
+                                   class="btn btn-sm btn-outline-primary flex-fill">
+                                    <i class="bx bx-show"></i> Voir
+                                </a>
+
+                                <a href="{{ path('dest_rooms_edit', {id: room.id}) }}"
+                                   class="btn btn-sm btn-outline-warning flex-fill">
+                                    <i class="bx bx-edit"></i> Modifier
+                                </a>
+                            </div>
+
+                            {{ include('back_office/rooms/_delete_form.html.twig', { room: room }) }}
+                        </div>
+
+                    </div>
+                </div>
+            {% else %}
+                <div class="col-12">
+                    <div class="alert alert-info text-center">
+                        <i class="bx bx-info-circle" style="font-size:3rem;"></i>
+                        <h4 class="mt-3">Aucune chambre trouvée</h4>
+                        <p>Ajoutez votre première chambre pour commencer.</p>
+                        <a href="{{ path('dest_rooms_new') }}" class="btn btn-primary">
+                            <i class="bx bx-plus"></i> Ajouter une chambre
+                        </a>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+
+    </div>
+</section>
+
+<style>
+.hover-shadow {
+    transition: all 0.3s ease;
+}
+.hover-shadow:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 10px 30px rgba(0,0,0,0.2) !important;
+}
+</style>
+{% endblock %}

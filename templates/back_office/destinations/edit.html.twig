@@ -1,0 +1,167 @@
+{% extends 'base_admin.html.twig' %}
+
+{% block title %}Modifier destination{% endblock %}
+
+{% block stylesheets %}
+    {{ parent() }}
+    <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
+{% endblock %}
+
+{% block body %}
+
+<div class="content-header">
+    <div class="container-fluid">
+        <h1 class="m-0">Modifier la destination</h1>
+    </div>
+</div>
+
+<section class="content">
+    <div class="container-fluid">
+        <div class="row justify-content-center">
+            <div class="col-lg-10">
+
+                <div class="card card-warning">
+
+                    <div class="card-header">
+                        <h3 class="card-title">
+                            <i class="fas fa-edit"></i> Formulaire de modification
+                        </h3>
+                    </div>
+
+                    <div class="card-body">
+
+                        {# Preview current image #}
+                        <div class="mb-3">
+                            {% if destination.imageName %}
+                                <img src="{{ vich_uploader_asset(destination, 'imageFile') }}"
+                                     alt="{{ destination.name }}"
+                                     style="width:100%; max-height:260px; object-fit:cover; border-radius:8px;">
+                            {% else %}
+                                <div class="d-flex align-items-center justify-content-center text-white"
+                                     style="height:260px; border-radius:8px; background: linear-gradient(135deg,#667eea,#764ba2);">
+                                    <i class="bx bx-map-pin" style="font-size:4rem;"></i>
+                                </div>
+                            {% endif %}
+                        </div>
+
+                        {{ form_start(form, {
+                            'attr': {
+                                'class': 'needs-validation',
+                                'novalidate': 'novalidate'
+                            }
+                        }) }}
+
+                        <div class="row">
+
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    {{ form_label(form.name) }}
+                                    {{ form_widget(form.name, {
+                                        'attr': {
+                                            'class': 'form-control',
+                                            'placeholder': 'Nom de la destination'
+                                        }
+                                    }) }}
+                                    {{ form_errors(form.name) }}
+                                </div>
+                            </div>
+
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    {{ form_label(form.country) }}
+
+                                    {# IMPORTANT: keep select2 class, do NOT override it #}
+                                    {{ form_widget(form.country, {
+                                        'attr': {
+                                            'class': (form.country.vars.attr.class|default('') ~ ' form-control select2-country')|trim
+                                        }
+                                    }) }}
+
+                                    {{ form_errors(form.country) }}
+                                </div>
+                            </div>
+
+                            <div class="col-md-12">
+                                <div class="form-group">
+                                    {{ form_label(form.description) }}
+                                    {{ form_widget(form.description, {
+                                        'attr': {
+                                            'class': 'form-control',
+                                            'rows': 4,
+                                            'placeholder': 'Description de la destination'
+                                        }
+                                    }) }}
+                                    {{ form_errors(form.description) }}
+                                </div>
+                            </div>
+
+                            {# ✅ Image upload field (Vich) #}
+                            <div class="col-md-12">
+                                <div class="form-group">
+                                    {{ form_label(form.imageFile) }}
+                                    {{ form_widget(form.imageFile, {'attr': {'class': 'form-control'}}) }}
+                                    {{ form_errors(form.imageFile) }}
+                                    <small class="text-muted">Formats: JPG / PNG / WEBP</small>
+                                </div>
+                            </div>
+
+                        </div>
+
+                        <div class="mt-4">
+                            <button type="submit" class="btn btn-warning">
+                                <i class="bx bx-edit"></i> Mettre à jour
+                            </button>
+
+                            <a href="{{ path('dest_destinations_index') }}"
+                               class="btn btn-secondary ml-2">
+                                Annuler
+                            </a>
+                        </div>
+
+                        {{ form_end(form) }}
+
+                    </div>
+
+                </div>
+
+            </div>
+        </div>
+    </div>
+</section>
+
+{% endblock %}
+
+{% block javascripts %}
+    {{ parent() }}
+
+    {# Select2 (requires jQuery - usually already in admin template) #}
+    <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+
+    <script>
+        function isoToFlagEmoji(isoCode) {
+            if (!isoCode || isoCode.length !== 2) return '';
+            const codePoints = isoCode
+                .toUpperCase()
+                .split('')
+                .map(c => 127397 + c.charCodeAt(0));
+            return String.fromCodePoint(...codePoints);
+        }
+
+        document.addEventListener('DOMContentLoaded', function () {
+            const $country = $('.select2-country');
+
+            function formatCountry(option) {
+                if (!option.id) return option.text;
+                const flag = isoToFlagEmoji(option.id);
+                return $(`<span>${flag} ${option.text}</span>`);
+            }
+
+            $country.select2({
+                width: '100%',
+                placeholder: 'Select a country',
+                templateResult: formatCountry,
+                templateSelection: formatCountry
+            });
+        });
+    </script>
+{% endblock %}

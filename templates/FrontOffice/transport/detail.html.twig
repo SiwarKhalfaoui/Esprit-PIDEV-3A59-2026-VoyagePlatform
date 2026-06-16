@@ -1,0 +1,324 @@
+{% extends 'FrontOffice/base_front.html.twig' %}
+
+{% block title %}{{ transport.companyName }} - {{ transport.departureCity }} → {{ transport.arrivalCity }}{% endblock %}
+
+{% block body %}
+
+{% for message in app.flashes('error') %}
+    <div class="alert alert-danger m-3">{{ message }}</div>
+{% endfor %}
+{% for message in app.flashes('warning') %}
+    <div class="alert alert-warning m-3">{{ message }}</div>
+{% endfor %}
+
+<div class="hero-wrap js-fullheight" style="background-image: url('{% if transport.imageName %}{{ asset('uploads/transports/' ~ transport.imageName) }}{% elseif transport.imageUrl %}{{ transport.imageUrl }}{% else %}{{ asset('FrontOffice/images/bg_3.jpg') }}{% endif %}');">
+    <div class="overlay"></div>
+    <div class="container">
+        <div class="row no-gutters slider-text js-fullheight align-items-end justify-content-center">
+            <div class="col-md-9 pb-5 text-center ftco-animate">
+                <p class="breadcrumbs">
+                    <span class="mr-2"><a href="{{ path('fo_home') }}">Accueil <i class="ion-ios-arrow-forward"></i></a></span>
+                    <span class="mr-2"><a href="{{ path('front_transport_list') }}">Transports <i class="ion-ios-arrow-forward"></i></a></span>
+                    <span>{{ transport.companyName }}</span>
+                </p>
+                <h1 class="mb-0 bread">{{ transport.companyName }}</h1>
+                <p class="mb-2" style="color: #fff; font-size: 20px;">{{ transport.typeLabel }}</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<section class="ftco-section ftco-no-pt ftco-no-pb">
+    <div class="container">
+        <div class="row">
+
+            <div class="col-lg-8 ftco-animate py-md-5 mt-md-5">
+
+                <div class="bg-white p-4 rounded shadow-sm mb-4">
+                    <h2 class="mb-4">
+                        <span class="ion-ios-location text-primary"></span>
+                        {{ transport.departureCity }}
+                        <span class="mx-3 text-muted">→</span>
+                        <span class="ion-ios-location text-danger"></span>
+                        {{ transport.arrivalCity }}
+                    </h2>
+                    <div class="row">
+                        <div class="col-md-4 mb-3">
+                            <div class="p-3 bg-light rounded text-center">
+                                <p class="text-muted mb-1">Prix à partir de</p>
+                                <h3 class="text-primary mb-0">{{ transport.price }}€</h3>
+                            </div>
+                        </div>
+                        {% if transport.durationMinutes %}
+                        <div class="col-md-4 mb-3">
+                            <div class="p-3 bg-light rounded text-center">
+                                <p class="text-muted mb-1">Durée du trajet</p>
+                                <h3 class="mb-0">{{ transport.durationFormatted }}</h3>
+                            </div>
+                        </div>
+                        {% endif %}
+                        <div class="col-md-4 mb-3">
+                            <div class="p-3 bg-light rounded text-center">
+                                <p class="text-muted mb-1">Capacité du transport</p>
+                                <h3 class="mb-0">{{ transport.availableSeats }} places</h3>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                {% if transport.description %}
+                <div class="bg-white p-4 rounded shadow-sm mb-4">
+                    <h3 class="mb-3"><span class="ion-ios-information-circle-outline"></span> À propos de ce transport</h3>
+                    <p class="text-justify">{{ transport.description }}</p>
+                </div>
+                {% endif %}
+
+                <div class="bg-white p-4 rounded shadow-sm mb-4">
+                    <h3 class="mb-4"><span class="ion-ios-calendar"></span> Horaires disponibles</h3>
+                    {% if availableSchedules|length > 0 %}
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead class="bg-primary text-white">
+                                <tr>
+                                    <th>Date</th>
+                                    <th>Départ</th>
+                                    <th>Arrivée</th>
+                                    <th>Places restantes</th>
+                                    <th>Statut</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for schedule in availableSchedules %}
+                                <tr>
+                                    <td><strong>{{ schedule.departureDate|date('D d M Y') }}</strong></td>
+                                    <td><span class="ion-ios-time"></span> {{ schedule.departureTime|date('H:i') }}</td>
+                                    <td><span class="ion-ios-time"></span> {{ schedule.arrivalTime|date('H:i') }}</td>
+                                    <td>
+                                        {% if schedule.availableSeats > 10 %}
+                                            <span class="badge badge-success">{{ schedule.availableSeats }} places</span>
+                                        {% elseif schedule.availableSeats > 0 %}
+                                            <span class="badge badge-warning">{{ schedule.availableSeats }} places</span>
+                                        {% else %}
+                                            <span class="badge badge-danger">Complet</span>
+                                        {% endif %}
+                                    </td>
+                                    <td><span class="badge badge-info">{{ schedule.statusLabel }}</span></td>
+                                    <td>
+                                        {% if schedule.availableSeats > 0 %}
+                                            <button class="btn btn-sm btn-primary select-schedule-btn"
+                                                    data-schedule-id="{{ schedule.id }}"
+                                                    data-schedule-date="{{ schedule.departureDate|date('d/m/Y') }}"
+                                                    data-schedule-time="{{ schedule.departureTime|date('H:i') }}"
+                                                    data-max-seats="{{ schedule.availableSeats }}">
+                                                <span class="ion-ios-cart"></span> Réserver
+                                            </button>
+                                        {% else %}
+                                            <button class="btn btn-sm btn-secondary" disabled>Complet</button>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% else %}
+                    <div class="alert alert-warning">
+                        <span class="ion-ios-information-circle-outline"></span>
+                        Aucun horaire disponible pour le moment. Veuillez revenir plus tard ou
+                        <a href="{{ path('front_transport_list') }}">consulter d'autres transports</a>.
+                    </div>
+                    {% endif %}
+                </div>
+
+                {% if transport.amenities|length > 0 %}
+                <div class="bg-white p-4 rounded shadow-sm mb-4">
+                    <h3 class="mb-3"><span class="ion-ios-star"></span> Services inclus</h3>
+                    <div class="row">
+                        {% set amenityLabels = transport.getAmenityLabels() %}
+                        {% set halfCount = (amenityLabels|length / 2)|round(0, 'ceil') %}
+                        <div class="col-md-6">
+                            <ul class="list-unstyled">
+                                {% for key, label in amenityLabels|slice(0, halfCount) %}
+                                <li class="mb-2"><span class="ion-ios-checkmark-circle text-success"></span> {{ label }}</li>
+                                {% endfor %}
+                            </ul>
+                        </div>
+                        <div class="col-md-6">
+                            <ul class="list-unstyled">
+                                {% for key, label in amenityLabels|slice(halfCount) %}
+                                <li class="mb-2"><span class="ion-ios-checkmark-circle text-success"></span> {{ label }}</li>
+                                {% endfor %}
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+                {% endif %}
+
+                {# ── BOOKING FORM ── #}
+                {% if availableSchedules|length > 0 %}
+                <div class="bg-white p-4 rounded shadow-sm mb-4" id="booking-form-section" style="display:none;">
+                    <h3 class="mb-4">
+                        <span class="ion-ios-cart"></span>
+                        Réserver — <span id="selected-schedule-info"></span>
+                    </h3>
+                    <form method="post" id="booking-form" action="">
+                        <input type="hidden" id="selected-schedule-id" name="schedule_id" value="">
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                {{ form_label(bookingForm.customerName) }}
+                                {{ form_widget(bookingForm.customerName) }}
+                                {{ form_errors(bookingForm.customerName) }}
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                {{ form_label(bookingForm.customerEmail) }}
+                                {{ form_widget(bookingForm.customerEmail) }}
+                                {{ form_errors(bookingForm.customerEmail) }}
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                {{ form_label(bookingForm.customerPhone) }}
+                                {{ form_widget(bookingForm.customerPhone) }}
+                                {{ form_errors(bookingForm.customerPhone) }}
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                {{ form_label(bookingForm.numberOfPassengers) }}
+                                {{ form_widget(bookingForm.numberOfPassengers, {attr: {class: 'form-control passenger-input', min: 1, value: 1}}) }}
+                                {{ form_errors(bookingForm.numberOfPassengers) }}
+                                <small class="text-muted">Maximum : <strong id="max-seats-display">0</strong> places</small>
+                                <small class="text-danger passenger-error" style="display:none;">
+                                    Maximum <span id="max-seats-error">0</span> places !
+                                </small>
+                            </div>
+                            <div class="col-md-12 mb-3">
+                                {{ form_label(bookingForm.specialRequests) }}
+                                {{ form_widget(bookingForm.specialRequests, {attr: {rows: 3}}) }}
+                            </div>
+                            <div class="col-md-12 mb-3">
+                                <div class="alert alert-info">
+                                    <strong>Prix total estimé :</strong>
+                                    <span class="total-price">{{ transport.price }}</span>€
+                                    <small class="d-block mt-1">({{ transport.price }}€ × <span class="passenger-count">1</span> passager<span class="passenger-plural">s</span>)</small>
+                                </div>
+                            </div>
+                            <div class="col-md-12">
+                                <button type="submit" class="btn btn-primary btn-block py-3">
+                                    <i class="ion-ios-card"></i> Procéder au paiement sécurisé
+                                </button>
+                                <small class="d-block text-center text-muted mt-2">
+                                    <i class="ion-ios-lock-closed"></i> Paiement 100% sécurisé via Stripe
+                                </small>
+                            </div>
+                        </div>
+                        {{ form_rest(bookingForm) }}
+                    </form>
+                </div>
+                {% endif %}
+
+            </div>
+
+            <div class="col-lg-4 sidebar ftco-animate py-md-5 mt-md-5">
+
+                {% if weather %}
+                <div class="sidebar-box bg-white rounded shadow-sm mb-4 p-4">
+                    <h3 class="mb-3"><span class="ion-ios-cloud"></span> Météo à {{ transport.arrivalCity }}</h3>
+                    <div class="text-center">
+                        <img src="http://openweathermap.org/img/wn/{{ weather.icon }}@2x.png" alt="{{ weather.description }}" style="width:80px;">
+                        <h2 class="mb-0">{{ weather.temp }}°C</h2>
+                        <p class="text-muted">{{ weather.description }}</p>
+                    </div>
+                    <div class="alert alert-info mt-3">
+                        <small><span class="ion-ios-information-circle"></span> Préparez-vous en conséquence pour votre arrivée !</small>
+                    </div>
+                </div>
+                {% endif %}
+
+                <div class="sidebar-box bg-white rounded shadow-sm mb-4 p-4">
+                    <h3 class="mb-3">Informations rapides</h3>
+                    <ul class="list-unstyled">
+                        <li class="mb-2"><strong>Type:</strong> {{ transport.typeLabel }}</li>
+                        <li class="mb-2"><strong>Compagnie:</strong> {{ transport.companyName }}</li>
+                        <li class="mb-2"><strong>Trajet:</strong><br>{{ transport.departureCity }} → {{ transport.arrivalCity }}</li>
+                        {% if transport.durationMinutes %}
+                        <li class="mb-2"><strong>Durée:</strong> {{ transport.durationFormatted }}</li>
+                        {% endif %}
+                        <li class="mb-2"><strong>Capacité:</strong> {{ transport.availableSeats }} places</li>
+                        <li class="mb-2"><strong>Prix:</strong> <span class="text-primary">{{ transport.price }}€</span></li>
+                    </ul>
+                </div>
+
+                <div class="sidebar-box bg-primary text-white rounded shadow-sm mb-4 p-4">
+                    <h3 class="mb-3 text-white">Besoin d'aide ?</h3>
+                    <p>Notre équipe est disponible 24/7.</p>
+                    <p class="mb-2"><span class="ion-ios-call"></span> <strong>+216 XX XXX XXX</strong></p>
+                    <p class="mb-0"><span class="ion-ios-mail"></span> <strong>contact@direngine.com</strong></p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const basePrice          = parseFloat('{{ transport.price }}');
+    const bookingFormSection = document.getElementById('booking-form-section');
+    const bookingForm        = document.getElementById('booking-form');
+    const passengerInput     = document.querySelector('.passenger-input');
+    const errorMsg           = document.querySelector('.passenger-error');
+    let currentMaxSeats      = 0;
+
+    function updatePrice(n) {
+        document.querySelector('.total-price').textContent      = (basePrice * n).toFixed(2);
+        document.querySelector('.passenger-count').textContent  = n;
+        document.querySelector('.passenger-plural').textContent = n > 1 ? 's' : '';
+    }
+
+    document.querySelectorAll('.select-schedule-btn').forEach(function (btn) {
+        btn.addEventListener('click', function (e) {
+            e.preventDefault();
+
+            const scheduleId   = this.dataset.scheduleId;
+            const scheduleDate = this.dataset.scheduleDate;
+            const scheduleTime = this.dataset.scheduleTime;
+            const maxSeats     = parseInt(this.dataset.maxSeats);
+
+            document.getElementById('selected-schedule-id').value         = scheduleId;
+            document.getElementById('selected-schedule-info').textContent = scheduleDate + ' à ' + scheduleTime;
+            document.getElementById('max-seats-display').textContent      = maxSeats;
+            document.getElementById('max-seats-error').textContent        = maxSeats;
+            currentMaxSeats = maxSeats;
+
+            if (passengerInput) {
+                passengerInput.setAttribute('max', maxSeats);
+                passengerInput.value = 1;
+                passengerInput.classList.remove('is-invalid');
+            }
+            if (errorMsg) errorMsg.style.display = 'none';
+
+            bookingForm.action = '/front/booking/create/' + scheduleId;
+            bookingFormSection.style.display = 'block';
+            updatePrice(1);
+
+            bookingFormSection.scrollIntoView({behavior: 'smooth', block: 'start'});
+        });
+    });
+
+    if (passengerInput) {
+        passengerInput.addEventListener('input', function () {
+            const value     = parseInt(this.value) || 0;
+            const submitBtn = bookingForm.querySelector('button[type="submit"]');
+            if (value > currentMaxSeats || value < 1) {
+                this.classList.add('is-invalid');
+                if (errorMsg) errorMsg.style.display = 'block';
+                if (submitBtn) submitBtn.disabled = true;
+            } else {
+                this.classList.remove('is-invalid');
+                if (errorMsg) errorMsg.style.display = 'none';
+                if (submitBtn) submitBtn.disabled = false;
+                updatePrice(value);
+            }
+        });
+    }
+});
+</script>
+
+{% endblock %}

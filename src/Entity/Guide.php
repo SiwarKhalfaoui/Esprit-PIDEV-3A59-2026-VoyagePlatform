@@ -112,7 +112,9 @@ class Guide implements UserInterface, PasswordAuthenticatedUserInterface
 
     public function __toString(): string
     {
-        return trim(($this->firstName ?? '') . ' ' . ($this->lastName ?? '')) ?: 'Guide #' . $this->id;
+// AVANT (problème : $this->id peut être null, concaténer null avec string cause warning)
+//return trim((...)) ?: 'Guide #' . $this->id;
+return trim(($this->firstName ?? '') . ' ' . ($this->lastName ?? '')) ?: 'Guide #' . (string) $this->id;
     }
 
     // ── Getters / Setters ──────────────────────────────────────────────────
@@ -124,7 +126,10 @@ public function getRoles(): array
 }
 public function getUserIdentifier(): string
 {
-    return (string) $this->email;
+    //// AVANT (problème : $email est ?string, le cast force null en '')
+//return (string) $this->email;
+
+return $this->email ?? '';
 }
 public function eraseCredentials(): void {}
     public function getFirstName(): ?string { return $this->firstName; }

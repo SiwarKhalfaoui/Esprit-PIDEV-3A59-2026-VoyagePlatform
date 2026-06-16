@@ -3,6 +3,8 @@
 namespace App\Controller\FrontOffice;
 
 use App\Entity\Tour;
+use App\Entity\Destination;
+use App\Entity\Accommodation;
 use Doctrine\ORM\EntityManagerInterface;
 use Knp\Component\Pager\PaginatorInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -64,11 +66,27 @@ class HomeController extends AbstractController
             9
         );
 
+        // Featured destinations (for homepage slider)
+        $destinations = $em->getRepository(Destination::class)->createQueryBuilder('d')
+            ->orderBy('d.createdat', 'DESC')
+            ->setMaxResults(4)
+            ->getQuery()
+            ->getResult();
+
+        // Popular accommodations (small list)
+        $accommodations = $em->getRepository(Accommodation::class)->createQueryBuilder('a')
+            ->orderBy('a.updatedAt', 'DESC')
+            ->setMaxResults(4)
+            ->getQuery()
+            ->getResult();
+
         return $this->render('FrontOffice/index.html.twig', [
             'trendingTours' => $trendingTours,
             'mostBooked'    => $mostBooked,
             'aiInsight'     => $aiInsight,
             'tours'         => $tours,
+            'destinations'  => $destinations,
+            'accommodations'=> $accommodations,
         ]);
     }
 }

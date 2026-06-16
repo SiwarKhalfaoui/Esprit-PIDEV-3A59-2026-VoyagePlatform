@@ -1,0 +1,56 @@
+{% extends 'base_admin.html.twig' %}
+
+{% block title %}Détails association{% endblock %}
+
+{% block body %}
+<div class="content-header">
+    <div class="container-fluid">
+        <h1>Détails de l'association</h1>
+    </div>
+</div>
+
+<section class="content">
+    <div class="container-fluid">
+        <div class="card shadow">
+            <div class="card-body">
+                <table class="table">
+                    <tr>
+                        <th>ID</th>
+                        <td>{{ accommodation_amenity.id }}</td>
+                    </tr>
+                    <tr>
+                        <th>Hébergement</th>
+                        <td>
+                            {% if accommodation_amenity.accommodation %}
+                                {{ accommodation_amenity.accommodation.name }}
+                            {% else %}
+                                —
+                            {% endif %}
+                        </td>
+                    </tr>
+                    <tr>
+                        <th>Équipement</th>
+                        <td>
+                            {% if accommodation_amenity.amenity %}
+                                {{ accommodation_amenity.amenity.name }}
+                            {% else %}
+                                —
+                            {% endif %}
+                        </td>
+                    </tr>
+                </table>
+
+                <div class="mt-3">
+                    <a href="{{ path('dest_accommodation_amenities_edit', {id: accommodation_amenity.id}) }}" class="btn btn-warning">
+                        <i class="bx bx-edit"></i> Modifier
+                    </a>
+                    <a href="{{ path('dest_accommodation_amenities_index') }}" class="btn btn-secondary">
+                        Retour
+                    </a>
+                    {{ include('back_office/accommodation_amenities/_delete_form.html.twig', {accommodation_amenity: accommodation_amenity}) }}
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,138 @@
+{% extends 'base_admin.html.twig' %}
+
+{% block title %}Détails hébergement{% endblock %}
+
+{% block stylesheets %}
+    {{ parent() }}
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <style>
+        #map { height: 350px; width: 100%; border-radius: 4px; margin-top: 10px; z-index: 1; }
+    </style>
+{% endblock %}
+
+{% block body %}
+<div class="content-header">
+    <div class="container-fluid">
+        <h1>Détails de l'hébergement</h1>
+    </div>
+</div>
+
+<section class="content">
+    <div class="container-fluid">
+        <div class="card shadow">
+
+            <div>
+                {% if accommodation.imageName %}
+                    <img src="{{ vich_uploader_asset(accommodation, 'imageFile') }}"
+                         alt="{{ accommodation.name }}"
+                         style="width:100%; max-height:320px; object-fit:cover;">
+                {% else %}
+                    <div class="d-flex align-items-center justify-content-center text-white"
+                         style="height:320px; background: linear-gradient(135deg,#667eea,#764ba2);">
+                        <i class="bx bx-home" style="font-size:4rem;"></i>
+                    </div>
+                {% endif %}
+            </div>
+
+            <div class="card-body">
+                <table class="table">
+                    <tr>
+                        <th>ID</th>
+                        <td>{{ accommodation.id }}</td>
+                    </tr>
+                    <tr>
+                        <th>Nom</th>
+                        <td>{{ accommodation.name ?? '—' }}</td>
+                    </tr>
+                    <tr>
+                        <th>Type</th>
+                        <td>{{ accommodation.type ?? '—' }}</td>
+                    </tr>
+                    <tr>
+                        <th>Adresse</th>
+                        <td>{{ accommodation.address ?? '—' }}</td>
+                    </tr>
+                    <tr>
+                        <th>Prix par nuit</th>
+                        <td>{{ accommodation.price ?? '—' }}€</td>
+                    </tr>
+                    <tr>
+                        <th>Destination</th>
+                        <td>
+                            {% if accommodation.destination %}
+                                {{ accommodation.destination.name }}
+                            {% else %}
+                                —
+                            {% endif %}
+                        </td>
+                    </tr>
+                    <tr>
+                        <th>Nombre de chambres</th>
+                        <td>{{ accommodation.rooms|length }}</td>
+                    </tr>
+                    <tr>
+                        <th>Coordonnées GPS</th>
+                        <td>
+                            {% if accommodation.hasCoordinates %}
+                                Lat: {{ accommodation.latitude }}, Lng: {{ accommodation.longitude }}
+                            {% else %}
+                                <span class="text-muted">Non définies</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                </table>
+
+                <!-- FREE OpenStreetMap Display -->
+                {% if accommodation.hasCoordinates %}
+                    <div class="mt-3">
+                        <label><strong>Position sur OpenStreetMap (Gratuit)</strong></label>
+                        <div id="map"></div>
+                    </div>
+                {% else %}
+                    <div class="alert alert-warning mt-3">
+                        <i class="fas fa-exclamation-triangle"></i> 
+                        Aucune position définie. 
+                        <a href="{{ path('dest_accommodations_edit', {id: accommodation.id}) }}">Modifier</a> pour ajouter.
+                    </div>
+                {% endif %}
+
+                <div class="mt-3">
+                    <a href="{{ path('dest_accommodations_edit', {id: accommodation.id}) }}" class="btn btn-warning">
+                        <i class="bx bx-edit"></i> Modifier
+                    </a>
+                    <a href="{{ path('dest_accommodations_index') }}" class="btn btn-secondary">
+                        Retour
+                    </a>
+                    {{ include('back_office/accommodations/_delete_form.html.twig', {accommodation: accommodation}) }}
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block javascripts %}
+    {{ parent() }}
+    {% if accommodation.hasCoordinates %}
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const lat = {{ accommodation.latitude }};
+            const lng = {{ accommodation.longitude }};
+            
+            const map = L.map('map').setView([lat, lng], 17);
+            
+            // FREE OpenStreetMap tiles
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+                maxZoom: 19
+            }).addTo(map);
+            
+            L.marker([lat, lng])
+                .addTo(map)
+                .bindPopup('<strong>{{ accommodation.name|e('js') }}</strong><br>{{ accommodation.address|e('js') }}')
+                .openPopup();
+        });
+    </script>
+    {% endif %}
+{% endblock %}

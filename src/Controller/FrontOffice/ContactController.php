@@ -15,3 +15,4 @@ class ContactController extends AbstractController
         return $this->render('FrontOffice/contact.html.twig');
     }
 }
+

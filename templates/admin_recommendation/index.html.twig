@@ -1,0 +1,290 @@
+{% extends 'base_admin.html.twig' %}
+
+{% block title %}Gestion des Recommandations - Back Office{% endblock %}
+
+{% block body %}
+{% set recommendations = recommendations|default([]) %}
+<div class="content-header">
+    <div class="container-fluid">
+        <div class="row mb-2">
+            <div class="col-sm-6">
+                <h1 class="m-0">Gestion des Recommandations</h1>
+                <p class="text-muted">{{ recommendations|length }} recommandation(s) trouvée(s)</p>
+            </div>
+            <div class="col-sm-6">
+                <div class="float-right">
+                    <a href="{{ path('admin_recommendation_new') }}" class="btn btn-primary">
+                        <i class="fas fa-plus"></i> Nouveau
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<section class="content">
+    <div class="container-fluid">
+
+        {# ── Filters ── #}
+        <div class="card mb-4 shadow-sm">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0"><i class="bx bx-search"></i> Recherche avancée</h5>
+            </div>
+            <div class="card-body">
+                <form method="get" action="{{ path('admin_recommendation_index') }}">
+                    <div class="row g-3">
+                        <div class="col-md-4">
+                            <label class="form-label">Rechercher</label>
+                            <input type="text" name="q" class="form-control"
+                                   placeholder="Email utilisateur, destination..."
+                                   value="{{ currentQuery }}">
+                        </div>
+                        <div class="col-md-2">
+                            <label class="form-label">Score min</label>
+                            <input type="number" name="minScore" class="form-control"
+                                   placeholder="0" min="0" max="100" value="{{ minScore }}">
+                        </div>
+                        <div class="col-md-2">
+                            <label class="form-label">Score max</label>
+                            <input type="number" name="maxScore" class="form-control"
+                                   placeholder="100" min="0" max="100" value="{{ maxScore }}">
+                        </div>
+
+                        {# ✅ Fixed: sort select now has options #}
+                        <div class="col-md-2">
+                            <label class="form-label">Trier par</label>
+                            <select name="sort" class="form-select">
+                                <option value="createdAt" {{ currentSort == 'createdAt' ? 'selected' : '' }}>Date création</option>
+                                <option value="score"     {{ currentSort == 'score'     ? 'selected' : '' }}>Score</option>
+                                <option value="id"        {{ currentSort == 'id'        ? 'selected' : '' }}>ID</option>
+                            </select>
+                        </div>
+
+                        {# ✅ Fixed: order select now has options #}
+                        <div class="col-md-2">
+                            <label class="form-label">Ordre</label>
+                            <select name="order" class="form-select">
+                                <option value="DESC" {{ currentOrder == 'DESC' ? 'selected' : '' }}>Décroissant</option>
+                                <option value="ASC"  {{ currentOrder == 'ASC'  ? 'selected' : '' }}>Croissant</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="row g-3 mt-2">
+                        <div class="col-md-3">
+                            <label class="form-label">Utilisateur</label>
+                            <select name="userId" class="form-select">
+                                <option value="">Tous les utilisateurs</option>
+                                {% for user in users %}
+                                    <option value="{{ user.id }}"
+                                            {{ currentUserId == user.id ? 'selected' : '' }}>
+                                        {{ user.email }}
+                                    </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">Destination</label>
+                            <select name="destinationId" class="form-select">
+                                <option value="">Toutes les destinations</option>
+                                {% for destination in destinations %}
+                                    <option value="{{ destination.id }}"
+                                            {{ currentDestinationId == destination.id ? 'selected' : '' }}>
+                                        {{ destination.name }}
+                                    </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-2">
+                            <label class="form-label">Date début</label>
+                            <input type="date" name="startDate" class="form-control"
+                                   value="{{ startDate }}">
+                        </div>
+                        <div class="col-md-2">
+                            <label class="form-label">Date fin</label>
+                            <input type="date" name="endDate" class="form-control"
+                                   value="{{ endDate }}">
+                        </div>
+                        <div class="col-md-2 d-flex align-items-end gap-1">
+                            <button type="submit" class="btn btn-primary flex-fill">
+                                <i class="bx bx-search"></i>
+                            </button>
+                            <a href="{{ path('admin_recommendation_index') }}"
+                               class="btn btn-outline-secondary flex-fill">
+                                <i class="bx bx-reset"></i>
+                            </a>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        {# ── Stats ── #}
+        <div class="row mb-4">
+            <div class="col-md-3">
+                <div class="small-box bg-info">
+                    <div class="inner">
+                        <h3>{{ recommendations|length }}</h3>
+                        <p>Total Recommandations</p>
+                    </div>
+                    <div class="icon"><i class="fas fa-star"></i></div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="small-box bg-success">
+                    <div class="inner">
+                        <h3>
+                            {% set highScore = 0 %}
+                            {% for rec in recommendations %}
+                                {% if rec.score >= 85 %}{% set highScore = highScore + 1 %}{% endif %}
+                            {% endfor %}
+                            {{ highScore }}
+                        </h3>
+                        <p>Score élevé (≥85)</p>
+                    </div>
+                    <div class="icon"><i class="fas fa-trophy"></i></div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="small-box bg-warning">
+                    <div class="inner">
+                        <h3>
+                            {% if recommendations|length > 0 %}
+                                {% set total = 0 %}
+                                {% for rec in recommendations %}{% set total = total + rec.score %}{% endfor %}
+                                {{ (total / recommendations|length)|round }}
+                            {% else %}0{% endif %}
+                        </h3>
+                        <p>Score moyen</p>
+                    </div>
+                    <div class="icon"><i class="fas fa-chart-line"></i></div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="small-box bg-danger">
+                    <div class="inner">
+                        <h3>
+                            {% set uniqueUsers = [] %}
+                            {% for rec in recommendations %}
+                                {% if rec.user and rec.user.id not in uniqueUsers %}
+                                    {% set uniqueUsers = uniqueUsers|merge([rec.user.id]) %}
+                                {% endif %}
+                            {% endfor %}
+                            {{ uniqueUsers|length }}
+                        </h3>
+                        <p>Utilisateurs uniques</p>
+                    </div>
+                    <div class="icon"><i class="fas fa-users"></i></div>
+                </div>
+            </div>
+        </div>
+
+        {# ── Cards ── #}
+        <div class="row">
+            {% for rec in recommendations %}
+            {% set scoreClass = rec.score >= 85 ? 'high' : (rec.score >= 70 ? 'medium' : 'low') %}
+            {% set bgImage = rec.destination.imageName
+                ? vich_uploader_asset(rec.destination, 'imageFile')
+                : asset('FrontOffice/images/hotel-1.jpg') %}
+
+            <div class="col-md-6 col-lg-4 mb-4">
+                <div class="card h-100 shadow-sm hover-shadow recommendation-card-{{ scoreClass }}">
+                    <div class="position-relative">
+                        <img src="{{ bgImage }}"
+                             class="card-img-top"
+                             alt="{{ rec.destination.name }}"
+                             style="height:200px;object-fit:cover;">
+                        <div class="position-absolute top-0 start-0 m-3">
+                            <div class="score-badge score-badge-{{ scoreClass }}">
+                                <div class="score-value">{{ rec.score }}</div>
+                                <div class="score-label">Score</div>
+                            </div>
+                        </div>
+                        <div class="position-absolute top-0 end-0 m-3">
+                            <span class="badge bg-dark">#{{ rec.id }}</span>
+                        </div>
+                    </div>
+
+                    <div class="card-body">
+                        <h5 class="card-title mb-2">
+                            <i class="bx bx-map text-primary"></i> {{ rec.destination.name }}
+                        </h5>
+                        <div class="mb-2">
+                            <small class="text-muted">
+                                <i class="bx bx-map-pin text-danger"></i>
+                                {{ rec.destination.country ?? 'Pays inconnu' }}
+                            </small>
+                        </div>
+                        <div class="mb-3 p-2 bg-light rounded">
+<<<<<<< HEAD
+                            <i class='bx bx-user text-info'></i>
+                            <strong>Utilisateur:</strong>
+                            <small class="d-block text-muted">{{ rec.user ? rec.user.email : 'Utilisateur inconnu' }}</small>
+=======
+                            <small>
+                                <i class="bx bx-user text-info"></i>
+                                <strong>Utilisateur:</strong>
+                                {{ rec.user ? rec.user.email : '—' }}
+                            </small>
+>>>>>>> 5fbc60fb60db37cb7471e6d203660d754f40dcfd
+                        </div>
+                        {% if rec.reason %}
+                        <p class="card-text text-muted small mb-2">
+                            {{ rec.reason|length > 100 ? rec.reason|slice(0, 100) ~ '...' : rec.reason }}
+                        </p>
+                        {% endif %}
+                        <div class="text-muted small">
+                            <i class="bx bx-calendar"></i>
+                            {{ rec.createdAt ? rec.createdAt|date('d/m/Y H:i') : 'N/A' }}
+                        </div>
+                    </div>
+
+                    <div class="card-footer bg-transparent">
+                        <div class="d-flex gap-1 mb-2">
+                            <a href="{{ path('admin_recommendation_edit', {id: rec.id}) }}"
+                               class="btn btn-sm btn-outline-warning flex-fill">
+                                <i class="bx bx-edit"></i> Modifier
+                            </a>
+                        </div>
+                        <form method="post"
+                              action="{{ path('admin_recommendation_delete', {id: rec.id}) }}"
+                              class="d-inline w-100"
+                              onsubmit="return confirm('Supprimer cette recommandation ?');">
+                            <input type="hidden" name="_token"
+                                   value="{{ csrf_token('delete' ~ rec.id) }}">
+                            <button type="submit" class="btn btn-sm btn-outline-danger w-100">
+                                <i class="bx bx-trash"></i> Supprimer
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+            {% else %}
+            <div class="col-12">
+                <div class="alert alert-info text-center">
+                    <h4 class="mt-3">Aucune recommandation trouvée</h4>
+                    <a href="{{ path('admin_recommendation_new') }}" class="btn btn-primary mt-3">
+                        <i class="bx bx-plus"></i> Ajouter une recommandation
+                    </a>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+
+    </div>
+</section>
+
+<style>
+.hover-shadow { transition: all 0.3s ease; }
+.hover-shadow:hover { transform: translateY(-5px); box-shadow: 0 10px 30px rgba(0,0,0,0.15) !important; }
+.recommendation-card-high  { border-left: 4px solid #10b981 !important; }
+.recommendation-card-medium { border-left: 4px solid #f59e0b !important; }
+.recommendation-card-low   { border-left: 4px solid #ef4444 !important; }
+.score-badge { background: rgba(255,255,255,.95); padding: 10px 14px; border-radius: 10px; text-align: center; box-shadow: 0 4px 15px rgba(0,0,0,.15); min-width: 65px; }
+.score-value { font-size: 26px; font-weight: 800; line-height: 1; }
+.score-label { font-size: 10px; text-transform: uppercase; font-weight: 700; color: #666; }
+.score-badge-high   .score-value { color: #10b981; }
+.score-badge-medium .score-value { color: #f59e0b; }
+.score-badge-low    .score-value { color: #ef4444; }
+</style>
+{% endblock %}

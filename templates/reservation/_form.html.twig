@@ -1,0 +1,64 @@
+{# templates/reservation/_form.html.twig #}
+
+{{ form_start(form, { attr: { id: 'reservationForm', novalidate: 'novalidate' } }) }}
+
+  <!-- Global error summary (client-side JS fills this) -->
+  <div id="formSummary" class="alert alert-danger" hidden>
+    <strong>Veuillez corriger les erreurs suivantes :</strong>
+    <ul id="summaryList" class="mb-0"></ul>
+  </div>
+
+  <!-- TRIP -->
+  <div class="field form-group mb-3" data-field="trip">
+    {{ form_label(form.trip) }}
+    <div class="input-wrap">
+      {{ form_widget(form.trip, {
+        attr: {
+          class: 'form-select',
+          'data-field': 'trip'
+        }
+      }) }}
+    </div>
+    <div class="invalid-feedback d-block error"></div>
+    <div class="text-danger small">{{ form_errors(form.trip) }}</div>
+  </div>
+
+  <!-- NB PERSONS -->
+  <div class="field form-group mb-3" data-field="nbPersons">
+    {{ form_label(form.nbPersons) }}
+    <div class="input-wrap">
+      {{ form_widget(form.nbPersons, {
+        attr: {
+          class: 'form-control',
+          min: 1,
+          max: 10,
+          placeholder: 'Ex: 2',
+          'data-field': 'nbPersons'
+        }
+      }) }}
+    </div>
+    <div class="invalid-feedback d-block error"></div>
+    <div class="text-danger small">{{ form_errors(form.nbPersons) }}</div>
+  </div>
+
+  <!-- PAYMENT METHOD -->
+  <div class="field form-group mb-3" data-field="paymentMethod">
+    {{ form_label(form.paymentMethod) }}
+    <div class="input-wrap">
+      {{ form_widget(form.paymentMethod, {
+        attr: {
+          class: 'form-select',
+          'data-field': 'paymentMethod'
+        }
+      }) }}
+    </div>
+    <div class="invalid-feedback d-block error"></div>
+    <div class="text-danger small">{{ form_errors(form.paymentMethod) }}</div>
+  </div>
+
+  <!-- Submit button -->
+  <button class="btn btn-primary" id="submitBtn" type="submit" disabled>
+    {{ button_label|default('Valider') }}
+  </button>
+
+{{ form_end(form) }}

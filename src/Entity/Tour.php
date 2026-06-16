@@ -106,7 +106,9 @@ class Tour
 
     public function __toString(): string
     {
-        return $this->title ?? 'Tour #' . $this->id;
+        //// AVANT
+//return $this->title ?? 'Tour #' . $this->id;
+return $this->title ?? 'Tour #' . (string) $this->id;
     }
 
     #[Assert\Callback]
@@ -118,7 +120,14 @@ class Tour
         $price = (float) $this->price;
         $min   = method_exists($this->category, 'getMinPrice') ? $this->category->getMinPrice() : null;
         $max   = method_exists($this->category, 'getMaxPrice') ? $this->category->getMaxPrice() : null;
-        if ($min !== null && $max !== null && ($price < (float)$min || $price > (float)$max)) {
+        // AVANT
+//if ($min !== null && $max !== null && ($price < (float)$min || $price > (float)$max)) {
+
+// APRÈS (ajout de is_numeric() pour garantir que min/max sont des nombres)
+//if ($min !== null && $max !== null && is_numeric($min) && is_numeric($max)
+  //  && ($price < (float)$min || $price > (float)$max)) {
+
+if ($min !== null && $max !== null && is_numeric($min) && is_numeric($max) && ($price < (float)$min || $price > (float)$max)) {
             $context->buildViolation(sprintf('Price must be between %s and %s TND for this category.', $min, $max))
                 ->atPath('price')->addViolation();
         }

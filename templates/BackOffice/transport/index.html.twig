@@ -1,0 +1,198 @@
+{% extends 'base_admin.html.twig' %}
+
+{% block title %}Gestion des Transports{% endblock %}
+
+{% block body %}
+<div class="content-header">
+    <div class="container-fluid">
+        <div class="row mb-2">
+            <div class="col-sm-6">
+                <h1 class="m-0">Transports</h1>
+            </div>
+            <div class="col-sm-6">
+                <ol class="breadcrumb float-sm-right">
+                    <li class="breadcrumb-item"><a href="#">Dashboard</a></li>
+                    <li class="breadcrumb-item active">Transports</li>
+                </ol>
+            </div>
+        </div>
+    </div>
+</div>
+
+<section class="content">
+    <div class="container-fluid">
+
+        {# ── Action bar ── #}
+        <div class="row mb-3">
+            <div class="col-md-6">
+                <a href="{{ path('app_transport_new') }}" class="btn btn-primary">
+                    <i class="fas fa-plus"></i> Nouveau transport
+                </a>
+                <a href="{{ path('app_transport_dashboard') }}" class="btn btn-info ml-2">
+                    <i class="fas fa-chart-bar"></i> Tableau de bord
+                </a>
+            </div>
+            <div class="col-md-6 text-right">
+                <a href="{{ path('app_transport_export_csv') }}" class="btn btn-success btn-sm">
+                    <i class="fas fa-file-csv"></i> Export CSV
+                </a>
+                <a href="{{ path('app_transport_export_pdf') }}" class="btn btn-danger btn-sm ml-1">
+                    <i class="fas fa-file-pdf"></i> Export PDF
+                </a>
+            </div>
+        </div>
+
+        {# ── Filters ── #}
+        <div class="card card-outline card-secondary mb-3">
+            <div class="card-header">
+                <h3 class="card-title"><i class="fas fa-filter"></i> Filtres de recherche</h3>
+                <div class="card-tools">
+                    <button type="button" class="btn btn-tool" data-card-widget="collapse">
+                        <i class="fas fa-minus"></i>
+                    </button>
+                </div>
+            </div>
+            <div class="card-body">
+                <form method="GET" action="{{ path('app_transport_index') }}" class="form-inline flex-wrap gap-2">
+                    <input type="text" name="q" class="form-control form-control-sm mr-2 mb-2"
+                           placeholder="Compagnie, ville…" value="{{ currentQuery }}">
+
+                    <select name="type" class="form-control form-control-sm mr-2 mb-2">
+                        <option value="">Tous les types</option>
+                        {% for key, label in {'plane':'Avion','train':'Train','bus':'Bus','ferry':'Ferry','car_rental':'Location voiture'} %}
+                            <option value="{{ key }}" {{ currentType == key ? 'selected' : '' }}>{{ label }}</option>
+                        {% endfor %}
+                    </select>
+
+                    <input type="number" name="minPrice" class="form-control form-control-sm mr-2 mb-2"
+                           placeholder="Prix min" value="{{ minPrice }}" min="0" step="0.01">
+                    <input type="number" name="maxPrice" class="form-control form-control-sm mr-2 mb-2"
+                           placeholder="Prix max" value="{{ maxPrice }}" min="0" step="0.01">
+
+                    <input type="date" name="startDate" class="form-control form-control-sm mr-2 mb-2"
+                           value="{{ startDate }}">
+                    <input type="date" name="endDate" class="form-control form-control-sm mr-2 mb-2"
+                           value="{{ endDate }}">
+
+                    <select name="sort" class="form-control form-control-sm mr-2 mb-2">
+                        {% for key, label in {'id':'ID','price':'Prix','companyName':'Compagnie','createdAt':'Date création'} %}
+                            <option value="{{ key }}" {{ currentSort == key ? 'selected' : '' }}>Trier par {{ label }}</option>
+                        {% endfor %}
+                    </select>
+
+                    <select name="order" class="form-control form-control-sm mr-2 mb-2">
+                        <option value="ASC" {{ currentOrder == 'ASC' ? 'selected' : '' }}>Croissant</option>
+                        <option value="DESC" {{ currentOrder == 'DESC' ? 'selected' : '' }}>Décroissant</option>
+                    </select>
+
+                    <button type="submit" class="btn btn-primary btn-sm mb-2">
+                        <i class="fas fa-search"></i> Filtrer
+                    </button>
+                    <a href="{{ path('app_transport_index') }}" class="btn btn-secondary btn-sm mb-2 ml-1">
+                        <i class="fas fa-times"></i> Réinitialiser
+                    </a>
+                </form>
+            </div>
+        </div>
+
+        {# ── Table ── #}
+        <div class="card">
+            <div class="card-header">
+                <h3 class="card-title">
+                    <i class="fas fa-bus mr-1"></i>
+                    {{ transports|length }} transport(s) trouvé(s)
+                </h3>
+            </div>
+            <div class="card-body p-0">
+                {% if transports is empty %}
+                    <div class="p-4 text-center text-muted">
+                        <i class="fas fa-inbox fa-3x mb-3"></i>
+                        <p>Aucun transport trouvé.</p>
+                    </div>
+                {% else %}
+                    <div class="table-responsive">
+                        <table class="table table-hover table-striped mb-0">
+                            <thead class="thead-dark">
+                                <tr>
+                                    <th>#</th>
+                                    <th>Image</th>
+                                    <th>Compagnie</th>
+                                    <th>Type</th>
+                                    <th>Trajet</th>
+                                    <th>Prix</th>
+                                    <th>Durée</th>
+                                    <th>Places</th>
+                                    <th>Horaires</th>
+                                    <th>Créé le</th>
+                                    <th class="text-center">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for transport in transports %}
+                                <tr>
+                                    <td>{{ transport.id }}</td>
+                                    <td>
+                                        {% if transport.imagePath %}
+                                            <img src="{{ transport.imagePath }}" alt="{{ transport.companyName }}"
+                                                 class="img-thumbnail" style="width:60px;height:45px;object-fit:cover;">
+                                        {% else %}
+                                            <span class="badge badge-secondary"><i class="fas fa-image"></i></span>
+                                        {% endif %}
+                                    </td>
+                                    <td><strong>{{ transport.companyName }}</strong></td>
+                                    <td>
+                                        {% set typeColors = {'plane':'primary','train':'success','bus':'warning','ferry':'info','car_rental':'secondary'} %}
+                                        <span class="badge badge-{{ typeColors[transport.type] ?? 'secondary' }}">
+                                            {{ transport.typeLabel }}
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <i class="fas fa-map-marker-alt text-danger"></i> {{ transport.departureCity }}
+                                        <i class="fas fa-arrow-right text-muted mx-1"></i>
+                                        <i class="fas fa-map-marker-alt text-success"></i> {{ transport.arrivalCity }}
+                                    </td>
+                                    <td><strong>{{ transport.price }} €</strong></td>
+                                    <td>{{ transport.durationFormatted }}</td>
+                                    <td>
+                                        <span class="badge badge-{{ transport.availableSeats > 0 ? 'success' : 'danger' }}">
+                                            {{ transport.availableSeats }}
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <span class="badge badge-light border">
+                                            {{ transport.schedules|length }} horaire(s)
+                                        </span>
+                                    </td>
+                                    <td>{{ transport.createdAt ? transport.createdAt|date('d/m/Y') : '—' }}</td>
+                                    <td class="text-center text-nowrap">
+                                        <a href="{{ path('app_transport_show', {id: transport.id}) }}"
+                                           class="btn btn-sm btn-outline-info" title="Voir">
+                                            <i class="fas fa-eye"></i>
+                                        </a>
+                                        <a href="{{ path('app_transport_edit', {id: transport.id}) }}"
+                                           class="btn btn-sm btn-outline-warning ml-1" title="Modifier">
+                                            <i class="fas fa-edit"></i>
+                                        </a>
+                                        <form method="post"
+                                              action="{{ path('app_transport_delete', {id: transport.id}) }}"
+                                              style="display:inline-block;"
+                                              onsubmit="return confirm('Supprimer ce transport ?');">
+                                            <input type="hidden" name="_token"
+                                                   value="{{ csrf_token('delete' ~ transport.id) }}">
+                                            <button class="btn btn-sm btn-outline-danger ml-1" title="Supprimer">
+                                                <i class="fas fa-trash"></i>
+                                            </button>
+                                        </form>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+
+    </div>
+</section>
+{% endblock %}

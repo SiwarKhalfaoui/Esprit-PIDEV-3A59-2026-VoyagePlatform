@@ -1,0 +1,207 @@
+{% extends 'base_admin.html.twig' %}
+
+{% block title %}Liste des voyages{% endblock %}
+
+{% block body %}
+
+<div class="content-header">
+    <div class="container-fluid d-flex justify-content-between align-items-center">
+        <h1 class="m-0">Liste des voyages</h1>
+
+        <a href="{{ path('app_trip_new') }}" class="btn btn-primary">
+            <i class="fas fa-plus"></i> Nouveau voyage
+        </a>
+    </div>
+</div>
+
+<section class="content">
+    <div class="container-fluid">
+
+        {# --- Barre de recherche avancée --- #}
+        <div class="card mb-3">
+            <div class="card-body">
+                {# Le form est en GET pour conserver les filtres dans l'URL #}
+                {{ form_start(form, { method: 'GET', attr: { class: 'row g-2 align-items-end' } }) }}
+
+                    <div class="col-sm-6 col-md-3">
+                        {{ form_label(form.q) }}
+                        {{ form_widget(form.q, { attr: { class: 'form-control', placeholder: 'Ex : Paris' } }) }}
+                        {{ form_errors(form.q) }}
+                    </div>
+
+                    <div class="col-sm-6 col-md-2">
+                        {{ form_label(form.minPrice) }}
+                        {{ form_widget(form.minPrice, { attr: { class: 'form-control', min: 0, step: '0.01' } }) }}
+                        {{ form_errors(form.minPrice) }}
+                    </div>
+
+                    <div class="col-sm-6 col-md-2">
+                        {{ form_label(form.maxPrice) }}
+                        {{ form_widget(form.maxPrice, { attr: { class: 'form-control', min: 0, step: '0.01' } }) }}
+                        {{ form_errors(form.maxPrice) }}
+                    </div>
+
+                    <div class="col-sm-6 col-md-2">
+                        {{ form_label(form.startFrom) }}
+                        {{ form_widget(form.startFrom, { attr: { class: 'form-control' } }) }}
+                        {{ form_errors(form.startFrom) }}
+                    </div>
+
+                    <div class="col-sm-6 col-md-2">
+                        {{ form_label(form.endTo) }}
+                        {{ form_widget(form.endTo, { attr: { class: 'form-control' } }) }}
+                        {{ form_errors(form.endTo) }}
+                    </div>
+
+                    <div class="col-sm-6 col-md-2">
+                        {{ form_label(form.sort) }}
+                        {{ form_widget(form.sort, { attr: { class: 'form-select' } }) }}
+                    </div>
+
+                    <div class="col-sm-6 col-md-2">
+                        {{ form_label(form.direction) }}
+                        {{ form_widget(form.direction, { attr: { class: 'form-select' } }) }}
+                    </div>
+
+                    <div class="col-sm-6 col-md-2">
+                        {{ form_widget(form.search) }}
+                    </div>
+
+                {{ form_end(form) }}
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-body table-responsive">
+
+                <table class="table table-bordered table-striped align-middle">
+                    <thead class="thead-dark">
+                        <tr>
+                            <th>ID</th>
+                            <th>Destination</th>
+                            <th>
+                                Prix (DT)
+                                {# Mini tri par liens (préserve les filtres GET existants) #}
+                                {% set currentDir = app.request.get('direction') ?: 'asc' %}
+                                {% set newDir = currentDir == 'asc' ? 'desc' : 'asc' %}
+                                <a href="{{ path('app_trip_index', app.request.query.all | merge({'sort':'price','direction': newDir})) }}"
+                                   class="ms-1 text-decoration-none" title="Trier par prix">
+                                    <i class="fas fa-sort"></i>
+                                </a>
+                            </th>
+                            <th>
+                                Début
+                                <a href="{{ path('app_trip_index', app.request.query.all | merge({'sort':'startDate','direction': newDir})) }}"
+                                   class="ms-1 text-decoration-none" title="Trier par date de début">
+                                    <i class="fas fa-sort"></i>
+                                </a>
+                            </th>
+                            <th>
+                                Fin
+                                <a href="{{ path('app_trip_index', app.request.query.all | merge({'sort':'endDate','direction': newDir})) }}"
+                                   class="ms-1 text-decoration-none" title="Trier par date de fin">
+                                    <i class="fas fa-sort"></i>
+                                </a>
+                            </th>
+                            <th>Description</th>
+                            <th style="width: 150px;">Actions</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                    {% for trip in trips %}
+                        <tr>
+                            <td>{{ trip.id }}</td>
+                            <td>{{ trip.destination }}</td>
+                            <td>{{ trip.price }}</td>
+                            <td>{{ trip.startDate ? trip.startDate|date('Y-m-d H:i') : '' }}</td>
+                            <td>{{ trip.endDate ? trip.endDate|date('Y-m-d H:i') : '' }}</td>
+
+                            {# ✅ truncate sans le filtre "u" #}
+                            <td>
+                                {{ trip.description
+                                    ? (trip.description|length > 60
+                                        ? trip.description|slice(0, 60) ~ '...'
+                                        : trip.description)
+                                    : ''
+                                }}
+                            </td>
+
+                            <td class="d-flex gap-2">
+                                <a href="{{ path('app_trip_show', {'id': trip.id}) }}"
+                                   class="btn btn-sm btn-info text-white" title="Voir">
+                                    <i class="fas fa-eye"></i>
+                                </a>
+
+                                <a href="{{ path('app_trip_edit', {'id': trip.id}) }}"
+                                   class="btn btn-sm btn-warning text-white" title="Modifier">
+                                    <i class="fas fa-edit"></i>
+                                </a>
+
+                                {{ include('trip/_delete_form.html.twig', { trip: trip }) }}
+                            </td>
+                        </tr>
+                    {% else %}
+                        <tr>
+                            <td colspan="7" class="text-center text-muted">
+                                Aucun voyage trouvé.
+                            </td>
+                        </tr>
+                    {% endfor %}
+                    </tbody>
+
+                </table>
+
+            </div>
+        </div>
+
+        {# ===== Mini assistant IA — Recommandations ===== #}
+        <div class="card mt-3">
+          <div class="card-header">
+            <i class="fas fa-robot"></i> Assistant IA — Recommandations
+          </div>
+          <div class="card-body">
+            <div class="input-group">
+              <input id="ai-ask" class="form-control" placeholder="Ex: Un voyage en avril < 800 DT pour 5 jours">
+              <button id="ai-ask-btn" class="btn btn-outline-primary">Proposer</button>
+            </div>
+            <pre id="ai-ask-out" class="mt-3" style="white-space: pre-wrap;"></pre>
+          </div>
+        </div>
+        {# ============================================== #}
+
+    </div>
+</section>
+
+{% endblock %}
+
+{% block javascripts %}
+  {{ parent() }}
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const ask = document.getElementById('ai-ask');
+      const btn = document.getElementById('ai-ask-btn');
+      const out = document.getElementById('ai-ask-out');
+
+      if (btn && ask && out) {
+        btn.addEventListener('click', async () => {
+          out.textContent = 'Analyse du catalogue...';
+          btn.disabled = true;
+          try {
+            const res = await fetch('/api/ai/recommend', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ ask: ask.value || '' })
+            });
+            const data = await res.json();
+            out.textContent = data.ok ? data.answer : '❌ Aucune recommandation.';
+          } catch (e) {
+            out.textContent = '❌ Erreur réseau.';
+          } finally {
+            btn.disabled = false;
+          }
+        });
+      }
+    });
+  </script>
+{% endblock %}
